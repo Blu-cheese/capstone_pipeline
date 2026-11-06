@@ -1,0 +1,122 @@
+{
+  "_generated_by": "continual/export_paper.py from source files; line numbers at the commit that added this file",
+  "student": {
+    "architecture": {
+      "value": "Linear(1152 -> 256) -> ReLU -> Dropout(0.2) -> Linear(256 -> 17)",
+      "source": "continual/student.py:49",
+      "line": "self.net = nn.Sequential("
+    },
+    "layers": "two linear layers, one hidden layer",
+    "hidden_size": {
+      "value": 256,
+      "source": "continual/config.py:27",
+      "line": "HIDDEN_DIM = 256"
+    },
+    "activation": {
+      "value": "ReLU",
+      "source": "continual/student.py:51",
+      "line": "nn.ReLU(),"
+    },
+    "dropout": {
+      "value": 0.2,
+      "source": "continual/config.py:28",
+      "line": "DROPOUT = 0.2"
+    },
+    "optimiser": {
+      "value": "Adam (torch.optim.Adam), fresh per task and per replay stage",
+      "sources": [
+        "continual/harness.py:291",
+        "continual/regimes.py:304",
+        "continual/student.py:125"
+      ]
+    },
+    "learning_rate": {
+      "value": 0.001,
+      "source": "continual/config.py:40",
+      "line": "LEARNING_RATE = 1e-3"
+    },
+    "weight_decay": {
+      "value": 0.0,
+      "source": "continual/config.py:41",
+      "line": "WEIGHT_DECAY = 0.0"
+    },
+    "loss": {
+      "value": "cross-entropy (nn.CrossEntropyLoss)",
+      "source": "continual/student.py:128",
+      "line": "criterion = nn.CrossEntropyLoss()"
+    },
+    "batch_size": {
+      "value": 32,
+      "source": "continual/config.py:42",
+      "line": "BATCH_SIZE = 32"
+    },
+    "max_epochs": {
+      "value": 120,
+      "source": "continual/config.py:51",
+      "line": "MAX_EPOCHS_PER_TASK = 120",
+      "note": "joint_baseline_seed1234.json records 60: it ran before the 60 -> 120 raise and early-stopped at epoch 33 (teacher) and 27 (gold), so the cap did not bind"
+    },
+    "early_stopping_patience": {
+      "value": 5,
+      "source": "continual/config.py:52",
+      "line": "EARLY_STOPPING_PATIENCE = 5"
+    }
+  },
+  "teacher": {
+    "model_id": {
+      "value": "gemini-2.5-flash-lite",
+      "source": "extractors/llm_extractor.py:26",
+      "line": "DEFAULT_MODEL = \"gemini-2.5-flash-lite\"",
+      "selected_at": "labeling/label_corpus.py:254",
+      "verified": "data/labeled/dialogre_train.json (2018 rows) is rebuilt exactly from the teacher cache keyed on this model and prompt v2; cache entries: {'gemini-2.5-flash-lite / prompt v1': 400, 'gemini-2.5-flash-lite / prompt v2': 400}"
+    },
+    "endpoint": {
+      "value": "Gemini's OpenAI-compatible chat completions (https://generativelanguage.googleapis.com/v1beta/openai)",
+      "source": "extractors/llm_extractor.py:29",
+      "line": "GEMINI_BASE = \"https://generativelanguage.googleapis.com/v1beta/openai\""
+    },
+    "temperature": {
+      "value": 0.0,
+      "source": "labeling/label_corpus.py:193",
+      "line": "\"temperature\": 0.0,"
+    },
+    "top_p": {
+      "value": null,
+      "note": "not set; the request body has model, messages, temperature, max_tokens and response_format only",
+      "source": "labeling/label_corpus.py:189"
+    },
+    "max_tokens": {
+      "value": 2000,
+      "source": "labeling/label_corpus.py:194",
+      "line": "\"max_tokens\": 2000,"
+    },
+    "one_call_per_dialogue": {
+      "value": true,
+      "source": "labeling/label_corpus.py:11",
+      "line": "* One API call per DIALOGUE, not per pair. Dialogues average 5.6 annotated",
+      "call_site": "labeling/label_corpus.py:287"
+    },
+    "schema_mechanism": {
+      "value": "response_format {type: json_schema, json_schema: {name: relation_labels, strict: true, schema: LABEL_SCHEMA}}; LABEL_SCHEMA is an object with an array 'labels' of {index: integer, relation: string with enum = DIALOGRE_RELATIONS}, additionalProperties false",
+      "source": "labeling/label_corpus.py:196",
+      "line": "\"type\": \"json_schema\",",
+      "schema_source": "labeling/label_corpus.py:162",
+      "enum_source": "labeling/label_corpus.py:171"
+    },
+    "enum_size": {
+      "value": 37,
+      "note": "all 37 DialogRE relation strings including unanswerable, not the 17 kept classes",
+      "source": "preprocessing/dialogre_parser.py:38",
+      "line": "DIALOGRE_RELATIONS = ["
+    },
+    "prompt_version": {
+      "value": "v2",
+      "source": "labeling/label_corpus.py:47",
+      "line": "PROMPT_VERSION = \"v2\""
+    },
+    "confidence_field": {
+      "value": null,
+      "note": "the DialogRE label schema has no confidence field; the teacher returns index and relation only"
+    }
+  }
+}
