@@ -300,7 +300,7 @@ def main():
             "one_call_per_dialogue": {"value": True,
                                       **src("labeling/label_corpus.py", r"One API call per DIALOGUE"),
                                       "call_site": src("labeling/label_corpus.py",
-                                                       r"raw = call_teacher\(")["source"]},
+                                                       r"entry = request_dialogue\(")["source"]},
             "schema_mechanism": {
                 "value": "response_format {type: json_schema, json_schema: {name: relation_labels, "
                          "strict: true, schema: LABEL_SCHEMA}}; LABEL_SCHEMA is an object with an "

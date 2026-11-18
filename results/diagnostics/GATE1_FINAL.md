@@ -139,3 +139,124 @@ Kept test rows: 1,144, matching the eval set. births_in_place and place_of_birth
 ---
 
 **STOP (Gate 1).** Waiting on decisions 1 to 5 before PREREG part A, any code, or relabelling.
+
+---
+
+# Gate 1 follow-up (18 Nov 2026): decisions, 3.8 Flash smoke test, pre-relabelling work
+
+The report above is committed as pipeline `ea2400f`. This section was added after Adithya's decisions on it.
+
+## Decisions (Adithya, 18 Nov)
+
+1. **Flash teacher:** `gemini-3.8-flash`, pinned. Try thinking level `minimal` first; if the API rejects it, use the lowest level it accepts and record it in the cache metadata and the deviation list. Same smoke checks as before, cost estimate included, with thinking tokens counted.
+2. **gpt-oss-20b stays, with retries:** at most 3 attempts per dialogue. Log every 400 and every empty answer. A dialogue that fails all 3 stays unlabelled, is excluded like an abstention, and is counted in the recap. Declared as a deviation. The Llama fallback isn't used.
+3. **Groq:** paid Developer plan.
+4. **`single_near`:** no cap, on either worst-case track. Gate 2 still shows every class's count for every condition.
+5. **T19:** run the 6 joint-baseline reproduction runs; each must match the saved per-class F1 exactly, or stop.
+
+Before any relabelling: tar backup of `data/labeled/` and `data/cache/` with its sha256; the labeller writes each teacher to its own path; a test that the frozen labelled file's digest survives a labelling run; the User-Agent fix. After relabelling: commit a sha256 manifest of each new cache.
+
+## 3.8 Flash smoke test (dialogues 0 to 9)
+
+**Verdict: passes every check. Runs at thinking level `low`, because 3.8 Flash rejects `minimal`.**
+
+**Thinking level.** The setting goes in `"extra_body": {"google": {"thinking_config": {"thinking_level": ...}}}` on Gemini's OpenAI-compatible endpoint. Four probe calls on dialogue 0:
+
+| request | result |
+|---|---|
+| `thinking_level: "minimal"` in `extra_body` | **400**: "Thinking level MINIMAL is not supported for this model. Please retry with other thinking level." The model rejected the value, so the field is being read. |
+| `minimal` as a top-level `google` key | 400: unknown field `google`. Wrong shape; not used. |
+| `thinking_level: "low"` in `extra_body` | 200; total 1,503 = prompt 1,406 + completion 97, so 0 thinking tokens |
+| no thinking setting (model default, `medium`) | 200 but **`finish_reason: length`**: 1,917 thinking tokens + 69 content tokens hit `max_tokens: 2000`, and the JSON was cut off |
+
+The docs agree: "`minimal` is not supported and returns an error" (3.8 Flash model page); supported levels are low, medium (default) and high; reasoning "cannot be turned off for ... Gemini 3" models. **`low` is the lowest level 3.8 Flash accepts.** The usage block has no reasoning-tokens field, so thinking tokens are counted as total − prompt − completion. The default-level control shows that this difference does pick up thinking.
+
+**Main run and repeat** (`low`, 20 calls, request body checked byte for byte against the labeller's plus the reasoning field):
+
+| dialogue | pairs | prompt tok | completion tok | thinking tok (run / repeat) | labels changed on repeat |
+|---|---|---|---|---|---|
+| train_0000 | 6 | 1,406 | 97 | 0 / 0 | 0 |
+| train_0001 | 16 | 1,727 | 256 | 0 / 0 | 1 |
+| train_0002 | 1 | 1,271 | 20 / 18 | 410 / 757 | 1 |
+| train_0003 | 9 | 1,362 | 134 | 0 / 0 | 0 |
+| train_0004 | 6 | 1,220 | 98 / 97 | 0 / 0 | 1 |
+| train_0005 | 4 | 1,104 | 62 | 0 / 0 | 0 |
+| train_0006 | 5 | 1,269 | 80 | 0 / 0 | 0 |
+| train_0007 | 4 | 1,245 | 60 | 0 / 0 | 0 |
+| train_0008 | 4 | 1,359 | 64 | 0 / 0 | 0 |
+| train_0009 | 7 | 1,277 | 108 / 186 | 0 / 0 | 2 |
+
+- **All 20 calls returned 200** with `finish_reason: stop`. 0 parse failures, **0 labels outside the 37**, 0 duplicate, missing or out-of-range indices. Every pair labelled (62 of 62, both runs). No 429s.
+- **Thinking at `low` is mostly zero:** 18 of 20 calls reported none; dialogue 2 thought 410, then 757 tokens.
+- **Not deterministic at temperature 0:** 5 of 62 labels changed on the repeat, across 4 dialogues, three of which had zero thinking tokens both times. Same as gpt-oss: **the cache is the only record of its labels.**
+- **`max_tokens: 2000` covers thinking as well as the answer.** At `low` the most used was 757 + 18. The largest of the 400 dialogues has 21 pairs, about 340 answer tokens, which leaves about 1,650 for thinking. A truncated answer counts as a failed attempt under the retry rule (below).
+- **Agreement with gold** (single-label pairs; reported, not used): **38 of 60 (63%)**, repeat 37 of 60. Same pairs: Flash-Lite v2 27 of 60 (45%), gpt-oss 14 of 60 (23%). 3.8 Flash agrees with Flash-Lite on 17 of 60. I have not summarised its label distribution, since PREREG line 18 predicts it; the raw labels are in `final_gate1/smoke_flash38*.json`.
+- Responses carry an `extra_content.google.thought_signature` (an opaque reasoning token for multi-turn use). The labeller ignores it.
+
+**Cost and time for all 400.** Price: $0.75 per 1M input and $3.75 per 1M output, thinking included in output (through Dec 31, 2026; both double on Jan 1, 2027). Scaled from prompt characters and pair counts, as for gpt-oss:
+
+| | tokens | cost |
+|---|---|---|
+| expected: 520K prompt, 35K completion, 23K thinking (mean) | 579K | **about US$0.61** |
+| if every dialogue thought 757 tokens | | US$1.66 |
+| hard ceiling, one pass: every call uses all 2,000 output tokens | | US$3.39 |
+
+**All three are under the US$5 stop line.** About 28 minutes of wall time at 1 s between calls. The expected cost is roughly ₹50 of the ~₹489 Gemini balance. Model status: stable, no deprecation date listed.
+
+## Pre-relabelling work (done)
+
+**Backup.** `data/backups/labeled_cache_pre_relabel_20261118.tar.gz` (gitignored), archive sha256 `224695bd3ae024b01d7e2d49f970310e2d4a66064ab21083b501e11803f85db3`. It covers 801 files: the frozen labelled file and the 800 Flash-Lite cache entries. Per-file hashes are in `final_gate1/backup_pre_relabel.txt`. Extracted and checked: all 801 match. Frozen labelled file sha256 `861f403f…a2d1dc`; Flash-Lite cache digest `dfddab49…eb4b`. **It's on the same disk; copy it somewhere else.**
+
+**Labeller (`labeling/label_corpus.py`).**
+- A `TEACHERS` registry, one entry per teacher. All three share the prompt, schema, temperature and max_tokens; each has its own model, endpoint, key and reasoning fields. An unregistered model is refused.
+- **Flash-Lite is read-only.** Its request body is byte for byte what it was before, and its cache key and directory are unchanged. A cache miss refuses without making a call, and `write_cache` refuses its directory.
+- **Each teacher writes to its own path:**
+  - output in `data/labeled/<slug>/dialogre_<split>.json`
+  - cache in `data/cache/teacher_cache/<slug>/`
+  - nothing writes `data/labeled/dialogre_train.json`; `output_path` refuses it explicitly.
+- **User-Agent** `capstone-labeller/1.0` on every request. It's a header, so request bodies are unchanged.
+- **Retry rule.** Up to 3 definitive answers per dialogue. These count as failed attempts:
+  - any HTTP status other than 429 or 5xx
+  - an empty answer
+  - a truncated answer (`finish_reason: length`)
+  - unparseable JSON
+  - a label outside the 37
+
+  429s, 5xx and network errors back off and don't count. If they outlast the backoff, the dialogue is deferred and picked up on rerun. Every attempt goes into an append-only `attempts.jsonl` in the teacher's cache directory, with the full error text. On resume, attempts logged by an interrupted run count toward the 3. A dialogue that fails 3 times is cached as `failed`, gives no rows, is listed in the summary, and is never requested again.
+  - **Applied to 3.8 Flash as well as gpt-oss.** That's my call, not one of the decisions: truncation is a real failure mode for a thinking model. It's one number in `TEACHERS` if you'd rather Flash get a single attempt.
+- **Cache metadata** on every new entry:
+  - model, endpoint, prompt version
+  - temperature and max_tokens, read off the bytes actually sent
+  - the reasoning fields, plus a readable setting (`thinking_level=low`, `reasoning_effort=low`)
+  - usage, finish reason, answer checks, the attempts, and the labeller's git hash
+
+  An entry made under other settings is refused on reuse.
+- **After each run,** `results/teacher_caches/<slug>_train_summary.json` and `results/teacher_caches/<slug>.sha256` are written. The summary has the recap counts: failed dialogues, attempt outcomes, attempts per dialogue, transport errors and usage totals. The `.sha256` file covers every cache file, attempt log included, in `shasum -a 256 -c` format. Both get committed after relabelling.
+- **PREREG guard.** A new teacher's full run refuses unless PREREG.md at HEAD has a `## Final packet, part A` section with lines 18, 19 and 20 and no `____` or `YYYY-MM-DD` in it. Checked live: it refuses now. Dry runs are allowed.
+- `continual/export_paper.py`: one source-line anchor moved from `raw = call_teacher(` to `entry = request_dialogue(`. Its cache rebuild still reproduces the frozen 2,018 rows exactly.
+
+**Tests.** New `tests/test_labeller.py`, 48 checks, no network (urlopen is faked). It covers:
+- the frozen file and Flash-Lite cache digests, recorded as literals, checked before and after labelling runs of all three teachers
+- a copy of the frozen file in the run's output directory, untouched
+- per-teacher paths
+- the Flash-Lite rebuild equal to the frozen rows
+- request bytes, the User-Agent and endpoints
+- every branch of the retry rule
+- metadata, the manifest, and the part A guard
+
+All six suites pass: test_fkd 59, test_conditions 106, test_harness 16, test_parsers 38, test_pipeline_fixes 87, test_labeller 48 (354).
+
+**Live check through the new code**: one call per new teacher on dialogue 0, cached to the scratchpad, logs in `final_gate1/live_check/`.
+- 3.8 Flash: ok first time.
+- gpt-oss: **the same enum violation on dialogue 0 again** (attempt 1, HTTP 400), then ok on attempt 2. With the error text no longer cut off, the value it tried is `per:students` (twice). That isn't one of the 37; the real label is `org:students`. Groq returns the whole failed generation, and the attempt log keeps it, so the recap can report gpt-oss's invalid-label rate.
+
+## Relabelling commands (after PREREG part A is committed)
+
+```
+caffeinate -i venv/bin/python -m labeling.label_corpus --model gemini-3.8-flash --limit 400
+caffeinate -i venv/bin/python -m labeling.label_corpus --model openai/gpt-oss-20b --limit 400
+```
+
+Both resume where they stopped. Then commit `results/teacher_caches/`, and back up the two new caches the same way. The manifests prove what the caches held, but they can't restore them.
+
+**STOP.** Next: Adithya writes and commits PREREG part A (lines 18 to 20). No relabelling before that commit.
