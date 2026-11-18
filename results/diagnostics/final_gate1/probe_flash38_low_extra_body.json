@@ -1,0 +1,48 @@
+{
+  "teacher": "flash38",
+  "model": "gemini-3.8-flash",
+  "k": 0,
+  "extra_request_fields": {
+    "extra_body": {
+      "google": {
+        "thinking_config": {
+          "thinking_level": "low"
+        }
+      }
+    }
+  },
+  "status": 200,
+  "seconds": 2.07,
+  "error": null,
+  "usage": {
+    "completion_tokens": 97,
+    "prompt_tokens": 1406,
+    "total_tokens": 1503
+  },
+  "finish_reason": "stop",
+  "message_keys": [
+    "content",
+    "extra_content",
+    "role"
+  ],
+  "content": "{\"labels\": [{\"index\": 0, \"relation\": \"per:alumni\"}, {\"index\": 1, \"relation\": \"per:alternate_names\"}, {\"index\": 2, \"relation\": \"per:alumni\"}, {\"index\": 3, \"relation\": \"per:alternate_names\"}, {\"index\": 4, \"relation\": \"per:alternate_names\"}, {\"index\": 5, \"relation\": \"per:alumni\"}]}",
+  "n_pairs": 6,
+  "parse_ok": true,
+  "n_items": 6,
+  "out_of_set": [],
+  "duplicate_indices": 0,
+  "out_of_range": [],
+  "missing_indices": [],
+  "labelled": 6,
+  "single_label_pairs": 5,
+  "single_labelled": 5,
+  "single_agree": 4,
+  "labels": {
+    "0": "per:alumni",
+    "1": "per:alternate_names",
+    "2": "per:alumni",
+    "3": "per:alternate_names",
+    "4": "per:alternate_names",
+    "5": "per:alumni"
+  }
+}

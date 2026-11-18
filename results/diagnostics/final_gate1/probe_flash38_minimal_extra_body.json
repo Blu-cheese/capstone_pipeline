@@ -1,0 +1,17 @@
+{
+  "teacher": "flash38",
+  "model": "gemini-3.8-flash",
+  "k": 0,
+  "extra_request_fields": {
+    "extra_body": {
+      "google": {
+        "thinking_config": {
+          "thinking_level": "minimal"
+        }
+      }
+    }
+  },
+  "status": 400,
+  "seconds": 0.8,
+  "error": "[{\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"Thinking level MINIMAL is not supported for this model. Please retry with other thinking level.\",\n    \"status\": \"INVALID_ARGUMENT\"\n  }\n}\n]"
+}

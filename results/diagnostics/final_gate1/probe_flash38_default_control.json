@@ -1,0 +1,23 @@
+{
+  "teacher": "flash38",
+  "model": "gemini-3.8-flash",
+  "k": 0,
+  "extra_request_fields": null,
+  "status": 200,
+  "seconds": 19.76,
+  "error": null,
+  "usage": {
+    "completion_tokens": 69,
+    "prompt_tokens": 1406,
+    "total_tokens": 3392
+  },
+  "finish_reason": "length",
+  "message_keys": [
+    "content",
+    "extra_content",
+    "role"
+  ],
+  "content": "{\n  \"labels\": [\n    {\n      \"index\": 0,\n      \"relation\": \"unanswerable\"\n    },\n    {\n      \"index\": 1,\n      \"relation\": \"per:alternate_names\"\n    },\n    {\n      \"index\": 2,\n",
+  "n_pairs": 6,
+  "parse_ok": false
+}

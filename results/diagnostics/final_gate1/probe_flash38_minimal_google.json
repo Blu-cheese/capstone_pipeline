@@ -1,0 +1,15 @@
+{
+  "teacher": "flash38",
+  "model": "gemini-3.8-flash",
+  "k": 0,
+  "extra_request_fields": {
+    "google": {
+      "thinking_config": {
+        "thinking_level": "minimal"
+      }
+    }
+  },
+  "status": 400,
+  "seconds": 0.11,
+  "error": "[{\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"Invalid JSON payload received. Unknown name \\\"google\\\": Cannot find field.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.BadRequest\",\n        \"fieldViolations\": [\n          {\n            \"description\": \"Invalid JSON payload received. Unknown name \\\"google\\\": Cannot find field.\"\n          }\n        ]\n      }\n    ]\n  }\n}\n]"
+}

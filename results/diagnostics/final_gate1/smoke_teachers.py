@@ -26,7 +26,42 @@ TEACHERS = {
     "gptoss": dict(model="openai/gpt-oss-20b", base="https://api.groq.com/openai/v1",
                    key_env="GROQ_API_KEY",
                    extra={"reasoning_effort": "low", "include_reasoning": False}, sleep=2.0),
+    # Gate 1 decision 1 (Nov 18): 2.5 Flash is closed to this account; 3.8 Flash replaces it
+    # at the lowest thinking level the API accepts. Level via SMOKE_LEVEL (default "low").
+    "flash38": dict(model="gemini-3.8-flash", base=default_base_url("gemini-3.8-flash"),
+                    key_env="OPENAI_API_KEY",
+                    extra={"extra_body": {"google": {"thinking_config": {
+                        "thinking_level": os.environ.get("SMOKE_LEVEL", "low")}}}},
+                    sleep=1.0),
 }
+
+
+def thinking_extra(level, shape):
+    """Request fields that set a Gemini thinking level. shape 'extra_body' nests the
+    google block under extra_body (the docs' form); shape 'google' puts it top level."""
+    block = {"google": {"thinking_config": {"thinking_level": level}}}
+    return {"extra_body": block} if shape == "extra_body" else block
+
+
+def probe(name, extra, tag, k=0):
+    """One call on dialogue k with the given extra fields (None = model default)."""
+    cfg = TEACHERS[name]
+    body = base_body(UNITS[k], cfg["model"])
+    if extra:
+        body.update(extra)
+    status, resp, hdr, secs, waits = post(cfg["base"], os.environ[cfg["key_env"]], body)
+    rec = {"teacher": name, "model": cfg["model"], "k": k, "extra_request_fields": extra,
+           "status": status, "seconds": round(secs, 2), "error": resp.get("error")}
+    if status == 200:
+        ch = resp["choices"][0]
+        rec.update(usage=resp.get("usage"), finish_reason=ch.get("finish_reason"),
+                   message_keys=sorted(ch["message"].keys()),
+                   content=ch["message"].get("content"))
+        rec.update(analyse(UNITS[k], ch["message"].get("content") or ""))
+    (OUT / f"probe_{tag}.json").write_text(json.dumps(rec, indent=2))
+    print(f"  probe {tag}: {status} {secs:.1f}s usage={rec.get('usage')} "
+          f"err={str(rec.get('error'))[:400]}")
+    return rec
 
 
 def base_body(unit, model):
@@ -75,7 +110,7 @@ def post(base, key, body):
                        if k.lower().startswith("x-ratelimit")}
                 return resp.status, json.loads(resp.read().decode("utf-8")), hdr, time.time() - t0, waits
         except urllib.error.HTTPError as e:
-            txt = e.read().decode("utf-8", "replace")[:600]
+            txt = e.read().decode("utf-8", "replace")[:3000]
             hdr = {k.lower(): v for k, v in e.headers.items()
                    if k.lower().startswith("x-ratelimit") or k.lower() == "retry-after"}
             if e.code == 429 and attempt < 7:
@@ -170,6 +205,13 @@ if __name__ == "__main__":
     which = sys.argv[1:] or ["flash", "gptoss"]
     if "control" in which:
         flash_thinking_control()
+    if "probe38" in which:
+        # minimal in both request shapes (docs: unsupported on 3.8 Flash, so an error means
+        # the field is read), then low in the docs' shape, then the default level as control
+        probe("flash38", thinking_extra("minimal", "extra_body"), "flash38_minimal_extra_body")
+        probe("flash38", thinking_extra("minimal", "google"), "flash38_minimal_google")
+        probe("flash38", thinking_extra("low", "extra_body"), "flash38_low_extra_body")
+        probe("flash38", None, "flash38_default_control")
     for name in which:
         if name in TEACHERS:
             run(name)

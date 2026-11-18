@@ -31,3 +31,6 @@ output/*/
 
 # Phase 7 per-run predictions are results, not caches (PHASE6_7_SPEC §4.1)
 !results/*/predictions.npz
+
+# Local backups of gitignored data (FINAL_PACKET_SPEC Gate 1); hashes are committed in results/diagnostics/
+data/backups/
