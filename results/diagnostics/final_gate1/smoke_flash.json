@@ -1,0 +1,22 @@
+{
+  "teacher": "flash",
+  "model": "gemini-2.5-flash",
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai",
+  "extra_request_fields": {
+    "reasoning_effort": "none"
+  },
+  "prompt_version": "v2",
+  "temperature": 0.0,
+  "records": [
+    {
+      "k": 0,
+      "dialogue_id": "train_0000",
+      "status": 404,
+      "seconds": 0.53,
+      "rate_limit_waits": [],
+      "ratelimit_headers": {},
+      "error": "[{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\n    \"status\": \"NOT_FOUND\"\n  }\n}\n]"
+    }
+  ],
+  "body_matches_call_teacher": true
+}

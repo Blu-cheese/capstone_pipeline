@@ -1,0 +1,151 @@
+{
+  "teacher": "gptoss",
+  "model": "openai/gpt-oss-20b",
+  "endpoint": "https://api.groq.com/openai/v1",
+  "extra_request_fields": {
+    "reasoning_effort": "low",
+    "include_reasoning": false
+  },
+  "prompt_version": "v2",
+  "temperature": 0.0,
+  "records": [
+    {
+      "k": 0,
+      "dialogue_id": "train_0000",
+      "status": 400,
+      "seconds": 0.88,
+      "rate_limit_waits": [],
+      "ratelimit_headers": {
+        "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "988",
+        "x-ratelimit-remaining-tokens": "1471",
+        "x-ratelimit-reset-requests": "17m16.8s",
+        "x-ratelimit-reset-tokens": "48.967s"
+      },
+      "error": "{\"error\":{\"message\":\"Generated JSON does not match the expected schema. Please adjust your prompt. See 'failed_generation' for more details. Error: jsonschema: '/labels/2/relation' does not validate with /properties/labels/items/properties/relation/enum: value must be one of 'gpe:births_in_place', 'gpe:residents_of_place', 'gpe:visitors_of_place', 'org:employees_or_members', 'org:students', 'per:acquaintance', 'per:age', 'per:alternate_names', 'per:alumni', 'per:boss', 'per:children', 'per:client', 'per:date_of_birth', 'per:dates', 'per:employee_or_member_of', 'per:friends', 'per:girl/boyfrien"
+    },
+    {
+      "k": 1,
+      "dialogue_id": "train_0001",
+      "status": 200,
+      "seconds": 1.34,
+      "rate_limit_waits": [
+        8.0
+      ],
+      "ratelimit_headers": {
+        "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "987",
+        "x-ratelimit-remaining-tokens": "339",
+        "x-ratelimit-reset-requests": "18m43.2s",
+        "x-ratelimit-reset-tokens": "57.457s"
+      },
+      "usage": {
+        "queue_time": 0.369047844,
+        "prompt_tokens": 1992,
+        "prompt_time": 0.117960615,
+        "completion_tokens": 665,
+        "completion_time": 0.743636062,
+        "total_tokens": 2657,
+        "total_time": 0.861596677,
+        "completion_tokens_details": {
+          "reasoning_tokens": 472
+        }
+      },
+      "finish_reason": "stop",
+      "message_keys": [
+        "content",
+        "role"
+      ],
+      "content": "{\"labels\":[{\"index\":0,\"relation\":\"per:dates\"},{\"index\":1,\"relation\":\"per:place_of_residence\"},{\"index\":2,\"relation\":\"per:place_of_work\"},{\"index\":3,\"relation\":\"per:dates\"},{\"index\":4,\"relation\":\"per:dates\"},{\"index\":5,\"relation\":\"per:alternate_names\"},{\"index\":6,\"relation\":\"per:title\"},{\"index\":7,\"relation\":\"per:dates\"},{\"index\":8,\"relation\":\"per:negative_impression\"},{\"index\":9,\"relation\":\"per:dates\"},{\"index\":10,\"relation\":\"per:place_of_work\"},{\"index\":11,\"relation\":\"per:place_of_residence\"},{\"index\":12,\"relation\":\"per:dates\"},{\"index\":13,\"relation\":\"unanswerable\"},{\"index\":14,\"relation\":\"per:negative_impression\"},{\"index\":15,\"relation\":\"unanswerable\"}]}",
+      "n_pairs": 16,
+      "parse_ok": true,
+      "n_items": 16,
+      "out_of_set": [],
+      "duplicate_indices": 0,
+      "out_of_range": [],
+      "missing_indices": [],
+      "labelled": 16,
+      "single_label_pairs": 16,
+      "single_labelled": 16,
+      "single_agree": 4,
+      "labels": {
+        "0": "per:dates",
+        "1": "per:place_of_residence",
+        "2": "per:place_of_work",
+        "3": "per:dates",
+        "4": "per:dates",
+        "5": "per:alternate_names",
+        "6": "per:title",
+        "7": "per:dates",
+        "8": "per:negative_impression",
+        "9": "per:dates",
+        "10": "per:place_of_work",
+        "11": "per:place_of_residence",
+        "12": "per:dates",
+        "13": "unanswerable",
+        "14": "per:negative_impression",
+        "15": "unanswerable"
+      }
+    },
+    {
+      "k": 3,
+      "dialogue_id": "train_0003",
+      "status": 200,
+      "seconds": 0.82,
+      "rate_limit_waits": [
+        13.0
+      ],
+      "ratelimit_headers": {
+        "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "986",
+        "x-ratelimit-remaining-tokens": "159",
+        "x-ratelimit-reset-requests": "20m9.6s",
+        "x-ratelimit-reset-tokens": "58.807s"
+      },
+      "usage": {
+        "queue_time": 0.047041696,
+        "prompt_tokens": 1638,
+        "prompt_time": 0.111979589,
+        "completion_tokens": 486,
+        "completion_time": 0.569059541,
+        "total_tokens": 2124,
+        "total_time": 0.68103913,
+        "completion_tokens_details": {
+          "reasoning_tokens": 378
+        }
+      },
+      "finish_reason": "stop",
+      "message_keys": [
+        "content",
+        "role"
+      ],
+      "content": "{\"labels\":[{\"index\":0,\"relation\":\"per:parents\"},{\"index\":1,\"relation\":\"per:parents\"},{\"index\":2,\"relation\":\"per:friends\"},{\"index\":3,\"relation\":\"unanswerable\"},{\"index\":4,\"relation\":\"per:friends\"},{\"index\":5,\"relation\":\"per:friends\"},{\"index\":6,\"relation\":\"per:children\"},{\"index\":7,\"relation\":\"per:parents\"},{\"index\":8,\"relation\":\"per:friends\"}]}",
+      "n_pairs": 9,
+      "parse_ok": true,
+      "n_items": 9,
+      "out_of_set": [],
+      "duplicate_indices": 0,
+      "out_of_range": [],
+      "missing_indices": [],
+      "labelled": 9,
+      "single_label_pairs": 9,
+      "single_labelled": 9,
+      "single_agree": 0,
+      "labels": {
+        "0": "per:parents",
+        "1": "per:parents",
+        "2": "per:friends",
+        "3": "unanswerable",
+        "4": "per:friends",
+        "5": "per:friends",
+        "6": "per:children",
+        "7": "per:parents",
+        "8": "per:friends"
+      }
+    }
+  ],
+  "body_matches_call_teacher": true
+}

@@ -1,0 +1,225 @@
+{
+  "teacher": "gptoss",
+  "model": "openai/gpt-oss-20b",
+  "endpoint": "https://api.groq.com/openai/v1",
+  "extra_request_fields": {
+    "reasoning_effort": "low",
+    "include_reasoning": false
+  },
+  "prompt_version": "v2",
+  "temperature": 0.0,
+  "records": [
+    {
+      "k": 6,
+      "dialogue_id": "train_0006",
+      "status": 200,
+      "seconds": 1.17,
+      "rate_limit_waits": [],
+      "ratelimit_headers": {
+        "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "992",
+        "x-ratelimit-remaining-tokens": "1814",
+        "x-ratelimit-reset-requests": "11m31.2s",
+        "x-ratelimit-reset-tokens": "46.394s"
+      },
+      "usage": {
+        "queue_time": 0.323246379,
+        "prompt_tokens": 1538,
+        "prompt_time": 0.154539397,
+        "completion_tokens": 434,
+        "completion_time": 0.474889986,
+        "total_tokens": 1972,
+        "total_time": 0.629429383,
+        "completion_tokens_details": {
+          "reasoning_tokens": 364
+        }
+      },
+      "finish_reason": "stop",
+      "message_keys": [
+        "content",
+        "role"
+      ],
+      "content": "{\"labels\":[{\"index\":0,\"relation\":\"unanswerable\"},{\"index\":1,\"relation\":\"per:positive_impression\"},{\"index\":2,\"relation\":\"unanswerable\"},{\"index\":3,\"relation\":\"unanswerable\"},{\"index\":4,\"relation\":\"unanswerable\"}]}",
+      "n_pairs": 5,
+      "parse_ok": true,
+      "n_items": 5,
+      "out_of_set": [],
+      "duplicate_indices": 0,
+      "out_of_range": [],
+      "missing_indices": [],
+      "labelled": 5,
+      "single_label_pairs": 5,
+      "single_labelled": 5,
+      "single_agree": 1,
+      "labels": {
+        "0": "unanswerable",
+        "1": "per:positive_impression",
+        "2": "unanswerable",
+        "3": "unanswerable",
+        "4": "unanswerable"
+      }
+    },
+    {
+      "k": 7,
+      "dialogue_id": "train_0007",
+      "status": 200,
+      "seconds": 1.6,
+      "rate_limit_waits": [],
+      "ratelimit_headers": {
+        "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "991",
+        "x-ratelimit-remaining-tokens": "287",
+        "x-ratelimit-reset-requests": "12m57.599s",
+        "x-ratelimit-reset-tokens": "57.847s"
+      },
+      "usage": {
+        "queue_time": 1.047028918,
+        "prompt_tokens": 1512,
+        "prompt_time": 0.105948632,
+        "completion_tokens": 319,
+        "completion_time": 0.358371164,
+        "total_tokens": 1831,
+        "total_time": 0.464319796,
+        "completion_tokens_details": {
+          "reasoning_tokens": 262
+        }
+      },
+      "finish_reason": "stop",
+      "message_keys": [
+        "content",
+        "role"
+      ],
+      "content": "{\"labels\":[{\"index\":0,\"relation\":\"per:parents\"},{\"index\":1,\"relation\":\"per:parents\"},{\"index\":2,\"relation\":\"per:parents\"},{\"index\":3,\"relation\":\"per:title\"}]}",
+      "n_pairs": 4,
+      "parse_ok": true,
+      "n_items": 4,
+      "out_of_set": [],
+      "duplicate_indices": 0,
+      "out_of_range": [],
+      "missing_indices": [],
+      "labelled": 4,
+      "single_label_pairs": 4,
+      "single_labelled": 4,
+      "single_agree": 1,
+      "labels": {
+        "0": "per:parents",
+        "1": "per:parents",
+        "2": "per:parents",
+        "3": "per:title"
+      }
+    },
+    {
+      "k": 8,
+      "dialogue_id": "train_0008",
+      "status": 200,
+      "seconds": 0.73,
+      "rate_limit_waits": [
+        10.0
+      ],
+      "ratelimit_headers": {
+        "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "990",
+        "x-ratelimit-remaining-tokens": "254",
+        "x-ratelimit-reset-requests": "14m24s",
+        "x-ratelimit-reset-tokens": "58.095s"
+      },
+      "usage": {
+        "queue_time": 0.284498239,
+        "prompt_tokens": 1609,
+        "prompt_time": 0.05946005,
+        "completion_tokens": 214,
+        "completion_time": 0.2401256,
+        "total_tokens": 1823,
+        "total_time": 0.29958565,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 156
+        }
+      },
+      "finish_reason": "stop",
+      "message_keys": [
+        "content",
+        "role"
+      ],
+      "content": "{\"labels\":[{\"index\":0,\"relation\":\"per:parents\"},{\"index\":1,\"relation\":\"unanswerable\"},{\"index\":2,\"relation\":\"per:children\"},{\"index\":3,\"relation\":\"unanswerable\"}]}",
+      "n_pairs": 4,
+      "parse_ok": true,
+      "n_items": 4,
+      "out_of_set": [],
+      "duplicate_indices": 0,
+      "out_of_range": [],
+      "missing_indices": [],
+      "labelled": 4,
+      "single_label_pairs": 4,
+      "single_labelled": 4,
+      "single_agree": 0,
+      "labels": {
+        "0": "per:parents",
+        "1": "unanswerable",
+        "2": "per:children",
+        "3": "unanswerable"
+      }
+    },
+    {
+      "k": 9,
+      "dialogue_id": "train_0009",
+      "status": 200,
+      "seconds": 0.81,
+      "rate_limit_waits": [
+        3.0
+      ],
+      "ratelimit_headers": {
+        "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "989",
+        "x-ratelimit-remaining-tokens": "211",
+        "x-ratelimit-reset-requests": "15m50.4s",
+        "x-ratelimit-reset-tokens": "58.417s"
+      },
+      "usage": {
+        "queue_time": 0.156744465,
+        "prompt_tokens": 1558,
+        "prompt_time": 0.092553242,
+        "completion_tokens": 433,
+        "completion_time": 0.448832601,
+        "total_tokens": 1991,
+        "total_time": 0.541385843,
+        "completion_tokens_details": {
+          "reasoning_tokens": 341
+        }
+      },
+      "finish_reason": "stop",
+      "message_keys": [
+        "content",
+        "role"
+      ],
+      "content": "{\"labels\":[{\"index\":0,\"relation\":\"unanswerable\"},{\"index\":1,\"relation\":\"per:friends\"},{\"index\":2,\"relation\":\"unanswerable\"},{\"index\":3,\"relation\":\"unanswerable\"},{\"index\":4,\"relation\":\"per:friends\"},{\"index\":5,\"relation\":\"per:negative_impression\"},{\"index\":6,\"relation\":\"per:negative_impression\"}]}",
+      "n_pairs": 7,
+      "parse_ok": true,
+      "n_items": 7,
+      "out_of_set": [],
+      "duplicate_indices": 0,
+      "out_of_range": [],
+      "missing_indices": [],
+      "labelled": 7,
+      "single_label_pairs": 7,
+      "single_labelled": 7,
+      "single_agree": 0,
+      "labels": {
+        "0": "unanswerable",
+        "1": "per:friends",
+        "2": "unanswerable",
+        "3": "unanswerable",
+        "4": "per:friends",
+        "5": "per:negative_impression",
+        "6": "per:negative_impression"
+      }
+    }
+  ],
+  "body_matches_call_teacher": true
+}
