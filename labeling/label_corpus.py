@@ -40,6 +40,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -82,11 +83,12 @@ FROZEN_LABELED = OUTPUT_DIR / "dialogre_train.json"
 
 TEACHERS: Dict[str, dict] = {
     # The frozen teacher. No reasoning fields, so the request body is byte for
-    # byte what produced the cache. Read-only: a cache miss is an error.
+    # byte what produced the cache. Read-only: a cache miss is an error. Its
+    # cache was built with no retry rule (deviation 20); max_attempts is moot.
     "gemini-2.5-flash-lite": dict(
         endpoint=GEMINI_BASE, key_env="OPENAI_API_KEY", reasoning={},
         reasoning_setting="none (Flash-Lite does not think by default)",
-        cache_dir=CACHE_DIR, max_attempts=1, frozen=True),
+        cache_dir=CACHE_DIR, max_attempts=1, frozen=True, prereg=None, price=None),
     # Replaces gemini-2.5-flash, which is closed to this account (404). Thinking
     # can't be turned off on 3.x; `minimal` is rejected by 3.8 Flash, so it runs
     # at `low`, the lowest level it accepts (Gate 1 follow-up, 18 Nov).
@@ -94,14 +96,21 @@ TEACHERS: Dict[str, dict] = {
         endpoint=GEMINI_BASE, key_env="OPENAI_API_KEY",
         reasoning={"extra_body": {"google": {"thinking_config": {"thinking_level": "low"}}}},
         reasoning_setting="thinking_level=low",
-        cache_dir=TEACHER_CACHE_ROOT / "gemini-3.8-flash", max_attempts=3, frozen=False),
+        cache_dir=TEACHER_CACHE_ROOT / "gemini-3.8-flash", max_attempts=3, frozen=False,
+        prereg="A",           # primary extra teacher: PREREG part A gates it
+        price=dict(input=0.75, output=3.75,
+                   note="USD per 1M tokens, Gemini API paid tier through 2026-12-31 "
+                        "(doubles 2027-01-01); output includes thinking")),
     # Strict mode on Groq is not constrained decoding: an out-of-enum answer
     # comes back as a 400. Retried, at most 3 attempts (Gate 1 decision 2).
     "openai/gpt-oss-20b": dict(
         endpoint=GROQ_BASE, key_env="GROQ_API_KEY",
         reasoning={"reasoning_effort": "low", "include_reasoning": False},
         reasoning_setting="reasoning_effort=low",
-        cache_dir=TEACHER_CACHE_ROOT / "openai__gpt-oss-20b", max_attempts=3, frozen=False),
+        cache_dir=TEACHER_CACHE_ROOT / "openai__gpt-oss-20b", max_attempts=3, frozen=False,
+        prereg="A2",          # secondary: its own PREREG part A2 gates it
+        price=dict(input=0.075, output=0.30,
+                   note="USD per 1M tokens, Groq Developer plan; output includes reasoning")),
 }
 
 
@@ -626,6 +635,9 @@ def label_corpus(split: str = "train", limit: Optional[int] = None,
             json.dumps(summary, indent=2) + "\n", encoding="utf-8")
         manifest = write_manifest(cfg, model, record_dir)
         print(f"summary and cache manifest -> {record_dir}/ ({manifest.name})")
+        print(f"recap: {json.dumps(summary['recap_counts'])}")
+        print(f"failed dialogues: {summary['failed_dialogues']}  tokens: {summary['tokens']}  "
+              f"cost ~US${summary['cost_estimate_usd']}")
 
     _report(rows, out_path, hits, misses, len(failed_dialogues), multilabel_dropped)
     if deferred:
@@ -654,6 +666,27 @@ def run_summary(model, cfg, split, limit, units, rows, hits, misses, deferred,
                     for k2, v2 in v.items():
                         if isinstance(v2, (int, float)):
                             usage[f"{k}.{k2}"] += v2
+    rejections = {k: v for k, v in sorted(outcomes.items()) if k.startswith("http_")}
+    recap = {"attempts_total": sum(outcomes.values()),
+             "answers_ok": outcomes.get("ok", 0),
+             # the API refused the answer (HTTP 4xx other than 429), e.g. Groq's
+             # json_validate_failed on an out-of-set label
+             "rejections": sum(rejections.values()),
+             "rejections_by_status": rejections,
+             # finish_reason "length": the answer hit max_tokens (thinking counts)
+             "cut_off_answers": outcomes.get("truncated", 0),
+             "empty_answers": outcomes.get("empty", 0),
+             "unparseable_answers": outcomes.get("unparseable", 0),
+             "out_of_set_answers": outcomes.get("out_of_set", 0),
+             "malformed_responses": outcomes.get("malformed_response", 0),
+             "dialogues_needing_retry": sum(v for k, v in attempts_per_dialogue.items() if k > 1)}
+    prompt_tok, total_tok = usage.get("prompt_tokens", 0), usage.get("total_tokens", 0)
+    output_tok = total_tok - prompt_tok                 # completion + thinking / reasoning
+    hidden_tok = (total_tok - prompt_tok - usage.get("completion_tokens", 0)
+                  + usage.get("completion_tokens_details.reasoning_tokens", 0))
+    price = cfg.get("price")
+    cost = None if not price else round(prompt_tok * price["input"] / 1e6
+                                        + output_tok * price["output"] / 1e6, 4)
     transport = 0
     if attempts_log(cfg).exists():
         for line in attempts_log(cfg).read_text(encoding="utf-8").splitlines():
@@ -674,7 +707,11 @@ def run_summary(model, cfg, split, limit, units, rows, hits, misses, deferred,
             "transport_errors_logged": transport,
             "unlabelled_pairs_in_ok_dialogues": unlabelled_pairs,
             "multilabel_dropped": multilabel_dropped, "rows": len(rows),
+            "recap_counts": recap,
             "usage_totals_over_all_attempts": dict(sorted(usage.items())),
+            "tokens": {"prompt": prompt_tok, "output_billed": output_tok,
+                       "thinking_or_reasoning": hidden_tok},
+            "cost_estimate_usd": cost, "price": price,
             "labeller_git": _git_head(), "written_utc": _utc()}
 
 
@@ -704,32 +741,59 @@ def _report(rows, out_path, hits, misses, failed, multilabel_dropped=0):
         print(f"\nfewer than 20 examples ({len(thin)}) - Phase 3 must merge or drop: {thin}")
 
 
-PART_A_HEADING = "## Final packet, part A"
+# FINAL_PACKET_SPEC §1.4 and Gate 1 decisions: each new teacher relabels only
+# after its own predictions are committed. Part A (lines 18 to 20) covers
+# gemini-3.8-flash, the primary extra teacher. gpt-oss is secondary and needs
+# its own part A2. The colon keeps "part A2" from matching part A.
+PART_A_HEADING = "## Final packet, part A:"
+PART_A2_HEADING = "## Final packet, part A2: gpt-oss"
 
 
-def relabel_allowed() -> Tuple[bool, str]:
-    """FINAL_PACKET_SPEC §1.4: PREREG part A (lines 18 to 20) must be committed,
-    with no blanks, before a new teacher relabels the corpus."""
+def relabel_allowed(model: str) -> Tuple[bool, str]:
+    """Is the PREREG section that gates `model` committed, with no blanks?"""
+    which = teacher_config(model).get("prereg")
+    if which is None:
+        return False, f"{model} has no PREREG section and may not relabel"
     try:
         text = subprocess.run(["git", "show", "HEAD:PREREG.md"], cwd=REPO,
                               capture_output=True, text=True, check=True).stdout
     except Exception:
         return False, "PREREG.md is not committed"
-    return part_a_ready(text)
+    return part_a_ready(text) if which == "A" else part_a2_ready(text)
+
+
+def prereg_section(text: str, heading: str) -> Optional[List[str]]:
+    """Lines from `heading` up to the next '## ' heading, or None."""
+    lines = text.splitlines()
+    start = next((i for i, l in enumerate(lines) if l.startswith(heading)), None)
+    if start is None:
+        return None
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    return lines[start:end]
 
 
 def part_a_ready(text: str) -> Tuple[bool, str]:
-    lines = text.splitlines()
-    start = next((i for i, l in enumerate(lines) if l.startswith(PART_A_HEADING)), None)
-    if start is None:
+    """Part A: the Flash lines 18, 19 and 20, no blanks."""
+    sec = prereg_section(text, PART_A_HEADING)
+    if sec is None:
         return False, f"PREREG.md at HEAD has no '{PART_A_HEADING}' section"
-    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
-    section = "\n".join(lines[start:end])
-    if "____" in section or "YYYY-MM-DD" in section:
+    if "____" in "\n".join(sec) or "YYYY-MM-DD" in "\n".join(sec):
         return False, "PREREG part A at HEAD still has blanks"
     for n in (18, 19, 20):
-        if not any(l.lstrip().startswith(f"{n}.") for l in lines[start:end]):
+        if not any(l.lstrip().startswith(f"{n}.") for l in sec):
             return False, f"PREREG part A at HEAD has no line {n}"
+    return True, ""
+
+
+def part_a2_ready(text: str) -> Tuple[bool, str]:
+    """Part A2 (gpt-oss): the heading, at least one numbered prediction, no blanks."""
+    sec = prereg_section(text, PART_A2_HEADING)
+    if sec is None:
+        return False, f"PREREG.md at HEAD has no '{PART_A2_HEADING}' section"
+    if "____" in "\n".join(sec) or "YYYY-MM-DD" in "\n".join(sec):
+        return False, "PREREG part A2 at HEAD still has blanks"
+    if not any(re.match(r"\s*\d+[a-z]?\.\s", l) for l in sec[1:]):
+        return False, "PREREG part A2 at HEAD has no numbered prediction"
     return True, ""
 
 
@@ -745,7 +809,7 @@ def main():
     args = ap.parse_args()
     model = args.model or os.getenv("LLM_MODEL") or DEFAULT_MODEL
     if not teacher_config(model)["frozen"] and not args.dry_run:
-        ok, why = relabel_allowed()
+        ok, why = relabel_allowed(model)
         if not ok:
             sys.exit(f"refusing to relabel with {model}: {why}")
     label_corpus(args.split, args.limit, model, args.sleep, args.dry_run)

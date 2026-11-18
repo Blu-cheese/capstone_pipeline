@@ -18,7 +18,9 @@ covers the labeller side of spec §3 test 4). No network: urlopen is faked.
   5. Metadata. Every new cache entry records model, endpoint, prompt
      version, temperature, max_tokens and the reasoning setting; reusing an
      entry made under other settings refuses. The manifest covers every file.
-  6. PREREG part A guard (on sample text).
+  6. PREREG guard per teacher (on sample text): part A with Flash lines only
+     unlocks gemini-3.8-flash; gpt-oss needs its own part A2.
+  7. Run summary: rejections and cut-off answers counted separately, cost.
 
 Run:  venv/bin/python tests/test_labeller.py
 """
@@ -307,6 +309,16 @@ def test_retry_rule():
             check("4 summary counts the failed dialogue",
                   summ["failed_dialogues"] == [units[0].dialogue_id]
                   and summ["attempt_outcomes"].get("http_400") == 3, str(summ["attempt_outcomes"]))
+            rc = summ["recap_counts"]
+            check("7 summary: 3 rejections (by status 400), 0 cut-off, 1 dialogue retried",
+                  rc["rejections"] == 3 and rc["rejections_by_status"] == {"http_400": 3}
+                  and rc["cut_off_answers"] == 0 and rc["dialogues_needing_retry"] == 1
+                  and rc["attempts_total"] == 4 and rc["answers_ok"] == 1, str(rc))
+            # 1 ok answer with usage prompt 100, total 110 -> 100*0.075/1e6 + 10*0.30/1e6
+            check("7 summary: cost from prompt and billed output tokens at the teacher's price",
+                  summ["tokens"] == {"prompt": 100, "output_billed": 10, "thinking_or_reasoning": 0}
+                  and abs(summ["cost_estimate_usd"] - round(100 * 0.075e-6 + 10 * 0.30e-6, 4)) < 1e-12,
+                  str((summ["tokens"], summ["cost_estimate_usd"])))
             run(GPTOSS, tmp, limit=2)
             check("4 rerun does not re-request a failed dialogue", len(net.requests) == calls)
 
@@ -345,6 +357,10 @@ def test_retry_rule():
             check("4 truncated / unparseable / out-of-set each count as an attempt",
                   [a["outcome"] for a in e0["attempts"]] == ["truncated", "unparseable", "out_of_set"]
                   and e0["status"] == "failed", str([a["outcome"] for a in e0["attempts"]]))
+            rc = json.loads((tmp / "records" / "gemini-3.8-flash_train_summary.json").read_text())["recap_counts"]
+            check("7 summary: cut-off, unparseable and out-of-set counted apart from rejections",
+                  rc["cut_off_answers"] == 1 and rc["unparseable_answers"] == 1
+                  and rc["out_of_set_answers"] == 1 and rc["rejections"] == 0, str(rc))
 
 
 def test_metadata_and_manifest():
@@ -386,22 +402,43 @@ def test_metadata_and_manifest():
                 check("5 reuse of an entry made under other settings refuses", True)
 
 
-def test_part_a_guard():
-    good = ("# PREREG\n\n## Final packet, part A: teachers (written 2026-11-19, after Gate 1)\n\n"
-            "18. Both collapse: ratio above 3.\n\n19. Error rate: flash 0.35, gptoss 0.6.\n\n"
-            "20. Rowset sizes: 700, 500.\n\n## Final packet, part B: runs (written YYYY-MM-DD)\n\n21. ____\n")
-    check("6 part A guard accepts a filled part A (part B blanks don't matter)",
+def test_prereg_guard():
+    part_a = ("## Final packet, part A: teachers (written 2026-11-18, after Gate 1, before relabelling)\n\n"
+              "18. Collapse: gemini-3.8-flash ratio at least 3.0.\n\n"
+              "19. Error rate: gemini-3.8-flash between 0.20 and 0.35.\n\n"
+              "20. Rowset size: |I_flash| between 800 and 1,100.\n")
+    part_a2 = ("## Final packet, part A2: gpt-oss (written 2026-11-25, before its relabel)\n\n"
+               "18b. Collapse: gpt-oss ratio at least 3.0.\n")
+    part_b = "## Final packet, part B: runs (written YYYY-MM-DD)\n\n21. ____\n"
+    rq3 = "# PREREG\n\n## RQ3 predictions\n\nrq3-scoring:\n  line11 = lower\n\n"
+    good = rq3 + part_a + "\n" + part_b
+    check("6 part A with Flash lines only passes (part B blanks don't matter)",
           L.part_a_ready(good) == (True, ""), str(L.part_a_ready(good)))
     check("6 part A guard refuses when the section is missing",
-          not L.part_a_ready("# PREREG\n\n## RQ3 predictions\n\n10. x\n")[0])
+          not L.part_a_ready(rq3)[0])
     check("6 part A guard refuses blanks in part A",
-          not L.part_a_ready(good.replace("ratio above 3", "ratio above ____"))[0])
+          not L.part_a_ready(good.replace("at least 3.0", "at least ____"))[0])
     check("6 part A guard refuses an undated part A",
-          not L.part_a_ready(good.replace("2026-11-19", "YYYY-MM-DD"))[0])
+          not L.part_a_ready(good.replace("2026-11-18", "YYYY-MM-DD"))[0])
     check("6 part A guard refuses a missing line 19",
           not L.part_a_ready(good.replace("19. Error", "Error"))[0])
-    ok, why = L.relabel_allowed()
-    check("6 relabel_allowed reads PREREG.md at HEAD without error", isinstance(ok, bool), why)
+    check("6 a part A2 heading alone does not satisfy part A",
+          not L.part_a_ready(rq3 + part_a2)[0])
+    check("6 gpt-oss: part A alone does not satisfy part A2",
+          not L.part_a2_ready(good)[0])
+    with_a2 = rq3 + part_a + "\n" + part_a2
+    check("6 gpt-oss: committed part A2 with a numbered line passes",
+          L.part_a2_ready(with_a2) == (True, ""), str(L.part_a2_ready(with_a2)))
+    check("6 gpt-oss: part A2 with blanks refuses",
+          not L.part_a2_ready(with_a2.replace("at least 3.0.\n", "at least ____.\n"))[0])
+    check("6 gpt-oss: part A2 with no numbered prediction refuses",
+          not L.part_a2_ready(rq3 + "## Final packet, part A2: gpt-oss (written 2026-11-25)\n\nTBD\n")[0])
+    check("6 each new teacher names its section: Flash part A, gpt-oss part A2",
+          L.TEACHERS[FLASH]["prereg"] == "A" and L.TEACHERS[GPTOSS]["prereg"] == "A2")
+    check("6 the frozen teacher may not relabel", not L.relabel_allowed(LITE)[0])
+    for m in (FLASH, GPTOSS):
+        ok, why = L.relabel_allowed(m)
+        check(f"6 relabel_allowed({m}) reads PREREG.md at HEAD without error", isinstance(ok, bool), why)
 
 
 if __name__ == "__main__":
@@ -410,7 +447,7 @@ if __name__ == "__main__":
     test_request_bytes()
     test_retry_rule()
     test_metadata_and_manifest()
-    test_part_a_guard()
+    test_prereg_guard()
     check("1 frozen labelled file has its recorded digest (after all tests)",
           sha256_file(REPO / L.FROZEN_LABELED) == FROZEN_LABELED_SHA256)
     check("1 Flash-Lite cache has its recorded digest (after all tests)",
