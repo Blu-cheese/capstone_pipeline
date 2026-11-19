@@ -109,3 +109,29 @@ rq3-scoring:
   line15_expect              = holds
   line17_pct                 = 60
   line17_expect              = holds
+
+## Final packet, part A: teachers (written 2026-11-18, after Gate 1, before relabelling)
+
+Written after the 10-dialogue smoke tests (dialogues 0 to 9). On those pairs,
+gold agreement was 63% for gemini-3.8-flash (thinking level low), 45% for
+Flash-Lite and 23% for gpt-oss-20b (reasoning effort low). These predictions
+are informed by that. gemini-3.8-flash is the primary extra teacher; gpt-oss
+predictions go in part A2, committed before its relabel.
+
+Definitions: computed on the 2,018 frozen feature rows. "Both-in-17" means gold
+and teacher are both single-label and inside the 17 classes. For line 18, the
+count ratio of class c = (rows the teacher labels c) / (rows gold labels c),
+counted over all 2,018 rows, the same measure RQ1 used for Flash-Lite
+(per:other_family 144 / 26 = 5.5). Only the 17 classes are scored; classes
+outside them (e.g. per:acquaintance) are reported but don't count. A dialogue
+left unlabelled after 3 attempts counts as an abstention.
+
+18. Collapse: (a) gemini-3.8-flash has at least one of the 17 classes with a
+    count ratio of at least 3.0. (b) The class with its highest ratio among the
+    17 is per:other_family. Parts (a) and (b) are scored separately.
+
+19. Error rate on the both-in-17 rows: gemini-3.8-flash between 0.20 and 0.35
+    (Flash-Lite: 0.397), so lower than Flash-Lite.
+
+20. Rowset size: |I_flash| between 800 and 1,100 (Flash-Lite: 710; upper limit
+    1,327, the gold rows in the 17).
