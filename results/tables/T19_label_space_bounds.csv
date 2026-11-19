@@ -1,0 +1,37 @@
+scope,track,seed,model,dropped test rows,m,macro-F1 (17),"accuracy (full, exact)",macro-F1 lower,macro-F1 upper
+17 + (a),gold,1234,joint (reproduced),125,4,0.451,0.5232,0.1406,0.3651
+17 + (a),gold,1234,"replay, final row",125,4,0.4065,0.4082,0.1285,0.3291
+17 + (a),gold,1,joint (reproduced),125,4,0.4851,0.5193,0.1505,0.3927
+17 + (a),gold,1,"replay, final row",125,4,0.4143,0.4019,0.1304,0.3354
+17 + (a),gold,2,joint (reproduced),125,4,0.4843,0.5351,0.152,0.3921
+17 + (a),gold,2,"replay, final row",125,4,0.4107,0.3924,0.1312,0.3325
+17 + (a),teacher,1234,joint (reproduced),125,4,0.3119,0.3806,0.1012,0.2525
+17 + (a),teacher,1234,"replay, final row",125,4,0.2983,0.2758,0.0963,0.2415
+17 + (a),teacher,1,joint (reproduced),125,4,0.3276,0.379,0.1038,0.2652
+17 + (a),teacher,1,"replay, final row",125,4,0.3496,0.3278,0.1104,0.283
+17 + (a),teacher,2,joint (reproduced),125,4,0.3444,0.3885,0.1104,0.2788
+17 + (a),teacher,2,"replay, final row",125,4,0.2617,0.2167,0.0835,0.2118
+17 + (a) + (b),gold,1234,joint (reproduced),277,17,0.451,0.4673,0.0585,0.2255
+17 + (a) + (b),gold,1234,"replay, final row",277,17,0.4065,0.3645,0.0524,0.2033
+17 + (a) + (b),gold,1,joint (reproduced),277,17,0.4851,0.4638,0.062,0.2425
+17 + (a) + (b),gold,1,"replay, final row",277,17,0.4143,0.3589,0.0528,0.2071
+17 + (a) + (b),gold,2,joint (reproduced),277,17,0.4843,0.4778,0.0627,0.2422
+17 + (a) + (b),gold,2,"replay, final row",277,17,0.4107,0.3505,0.0527,0.2054
+17 + (a) + (b),teacher,1234,joint (reproduced),277,17,0.3119,0.3399,0.0431,0.1559
+17 + (a) + (b),teacher,1234,"replay, final row",277,17,0.2983,0.2463,0.0389,0.1492
+17 + (a) + (b),teacher,1,joint (reproduced),277,17,0.3276,0.3385,0.0438,0.1638
+17 + (a) + (b),teacher,1,"replay, final row",277,17,0.3496,0.2928,0.0447,0.1748
+17 + (a) + (b),teacher,2,joint (reproduced),277,17,0.3444,0.3469,0.0464,0.1722
+17 + (a) + (b),teacher,2,"replay, final row",277,17,0.2617,0.1935,0.0332,0.1308
+17 + (a) + (b) + (c),gold,1234,joint (reproduced),665,18,0.451,0.3671,0.0337,0.2191
+17 + (a) + (b) + (c),gold,1234,"replay, final row",665,18,0.4065,0.2863,0.0291,0.1974
+17 + (a) + (b) + (c),gold,1,joint (reproduced),665,18,0.4851,0.3643,0.035,0.2356
+17 + (a) + (b) + (c),gold,1,"replay, final row",665,18,0.4143,0.2819,0.0291,0.2012
+17 + (a) + (b) + (c),gold,2,joint (reproduced),665,18,0.4843,0.3753,0.0355,0.2352
+17 + (a) + (b) + (c),gold,2,"replay, final row",665,18,0.4107,0.2753,0.0287,0.1995
+17 + (a) + (b) + (c),teacher,1234,joint (reproduced),665,18,0.3119,0.267,0.0251,0.1515
+17 + (a) + (b) + (c),teacher,1234,"replay, final row",665,18,0.2983,0.1935,0.0211,0.1449
+17 + (a) + (b) + (c),teacher,1,joint (reproduced),665,18,0.3276,0.2659,0.0253,0.1591
+17 + (a) + (b) + (c),teacher,1,"replay, final row",665,18,0.3496,0.23,0.0245,0.1698
+17 + (a) + (b) + (c),teacher,2,joint (reproduced),665,18,0.3444,0.2725,0.0265,0.1673
+17 + (a) + (b) + (c),teacher,2,"replay, final row",665,18,0.2617,0.152,0.0176,0.1271
