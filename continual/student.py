@@ -102,6 +102,29 @@ def _predict(model: Student, X: torch.Tensor,
         return logits.argmax(dim=1).numpy()
 
 
+def forward_corrected_nll(logits: torch.Tensor, targets: torch.Tensor,
+                          log_T: torch.Tensor) -> torch.Tensor:
+    """
+    Forward correction (Patrini et al. 2017; FINAL_PACKET_SPEC §2.3): NLL of the
+    noisy label under log(softmax(z) . T), with T per row (log_T: [B, C, C], rows =
+    gold class, columns = noisy label). Computed as logsumexp over the gold class of
+    log_softmax(z) + log T, so T = I gives log_softmax(z) and its gradient exactly
+    (-inf entries contribute exp(-inf) = 0), i.e. plain cross entropy bit for bit.
+    """
+    logp = torch.log_softmax(logits, dim=1)
+    q = torch.logsumexp(logp.unsqueeze(2) + log_T, dim=1)
+    return nn.functional.nll_loss(q, targets)
+
+
+def correction_tensors(correction) -> Optional[Tuple[torch.Tensor, torch.Tensor]]:
+    """(matrices [m, C, C], matrix id per row) -> (log T float32, ids), or None."""
+    if correction is None:
+        return None
+    mats, ids = correction
+    log_T = torch.log(torch.as_tensor(np.asarray(mats), dtype=torch.float32))
+    return log_T, torch.as_tensor(np.asarray(ids), dtype=torch.long)
+
+
 def train_joint(
     X_train: np.ndarray,
     y_train: np.ndarray,
@@ -110,9 +133,13 @@ def train_joint(
     n_classes: int,
     seed: int = 1234,
     verbose: bool = True,
+    correction=None,
 ) -> Tuple[Student, Dict]:
     """
     Joint training: every class at once, no continual learning.
+
+    correction: None (the default, unchanged path) or (matrices, matrix id per
+    training row) for forward correction (FINAL_PACKET_SPEC §2.3).
 
     Uses the same optimizer, batch size, epoch cap and early-stopping rule as
     the CL regimes (config.py), so the upper bound is measured under identical
@@ -126,6 +153,7 @@ def train_joint(
                                  lr=config.LEARNING_RATE,
                                  weight_decay=config.WEIGHT_DECAY)
     criterion = nn.CrossEntropyLoss()
+    fc = correction_tensors(correction)
 
     Xtr = torch.from_numpy(X_train)
     ytr = torch.from_numpy(y_train)
@@ -141,7 +169,10 @@ def train_joint(
         for i in range(0, len(perm), config.BATCH_SIZE):
             idx = perm[i:i + config.BATCH_SIZE]
             optimizer.zero_grad()
-            loss = criterion(model(Xtr[idx]), ytr[idx])
+            if fc is None:
+                loss = criterion(model(Xtr[idx]), ytr[idx])
+            else:
+                loss = forward_corrected_nll(model(Xtr[idx]), ytr[idx], fc[0][fc[1][idx]])
             loss.backward()
             optimizer.step()
             total_loss += float(loss) * len(idx)
@@ -187,6 +218,7 @@ def train_joint_balanced(
     n_classes: int,
     seed: int = 1234,
     verbose: bool = True,
+    correction=None,
 ) -> Tuple[Student, Dict]:
     """
     joint_balanced (RQ3_SPEC §2.3, our addition, declared in PREREG): joint
@@ -208,6 +240,7 @@ def train_joint_balanced(
                                  weight_decay=config.WEIGHT_DECAY)
     criterion = nn.CrossEntropyLoss()
     sampler = balanced_sampler(y_train, len(y_train))
+    fc = correction_tensors(correction)       # forward correction (§2.3), None by default
 
     Xtr = torch.from_numpy(X_train)
     ytr = torch.from_numpy(y_train)
@@ -223,7 +256,10 @@ def train_joint_balanced(
         for i in range(0, len(order), config.BATCH_SIZE):
             idx = order[i:i + config.BATCH_SIZE]
             optimizer.zero_grad()
-            loss = criterion(model(Xtr[idx]), ytr[idx])
+            if fc is None:
+                loss = criterion(model(Xtr[idx]), ytr[idx])
+            else:
+                loss = forward_corrected_nll(model(Xtr[idx]), ytr[idx], fc[0][fc[1][idx]])
             loss.backward()
             optimizer.step()
             total_loss += loss.item() * len(idx)

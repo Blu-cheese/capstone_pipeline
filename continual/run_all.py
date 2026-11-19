@@ -7,6 +7,21 @@ Phase 7 sweep (PHASE6_7_SPEC §4.1 and §4.4, v4).
     venv/bin/python -m continual.run_all --plan rq3         # RQ3_SPEC §2.4: 5 label
                                                             # conditions x their regimes x
                                                             # 3 seeds x 3 replicates
+    venv/bin/python -m continual.run_all --plan t19         # FINAL_PACKET_SPEC §2.8: the 6
+                                                            # joint baselines, reproduced
+    venv/bin/python -m continual.run_all --plan tolerance   # §2.1, 189 runs
+    venv/bin/python -m continual.run_all --plan flash       # §2.2 for gemini-3.8-flash, 108
+    venv/bin/python -m continual.run_all --plan common      # Flash-Lite vs Flash on shared rows, 54
+    venv/bin/python -m continual.run_all --plan correction  # §2.3, 72
+    venv/bin/python -m continual.run_all --plan worstcase   # §2.4, 54
+    venv/bin/python -m continual.run_all --plan partb       # §2.5 Part B, 300
+
+Final packet (FINAL_PACKET_SPEC, Gate 2). Every plan but t19 refuses unless
+PREREG.md at HEAD has part B with a parseable final-scoring block that covers
+the plan (continual/prereg_final.py). Runs record spec FINAL_PACKET_SPEC and a
+part, so the Phase 7 and RQ3 table code never selects them. t19 reruns the six
+joint baselines through run_joint (which saves predictions) and stops unless
+each reproduces joint_baseline_seed*.json's per-class F1 exactly.
 
 RQ3 (RQ3_SPEC, Gate 1 amendments). Tracks are label conditions
 (continual/conditions.py). Two more regimes, joint and joint_balanced, write
@@ -55,6 +70,9 @@ from continual import config
 from continual.conditions import (
     PHASE7_TRACKS, RQ3_TRACKS, RQ3_REGIMES, REPLICATES, check_saved,
     draw_seed_for, init_seed_for, train_rows, head_labels,
+    CONDITION_TRACKS, FINAL_TRACKS, FINAL_REGIMES, TOL_TRACKS, FLASH_TRACKS, FC_TRACKS,
+    WORST_TRACKS, COMMON_TRACKS, PARTB_TRACKS, PARTB_DRAWS, PARTB_SPLIT_SEED, JOINT2,
+    check_saved_correction, check_saved_partb, correction_for, partb_init_seeds,
 )
 from continual.eval_sets import build_eval_sets
 from continual.features import build_features
@@ -64,6 +82,7 @@ from continual.regimes import (
     resolve_feature_rows,
 )
 from continual.prereg_rq3 import prereg_rq3_ready
+from continual.prereg_final import prereg_final_ready
 from continual.student import (
     macro_f1, accuracy, train_joint, train_joint_balanced, _predict,
 )
@@ -76,6 +95,13 @@ SCHEDULE_REGIMES = {"primary": ["naive", "replay", "fkd"],
                     "fixed": ["replay", "fkd", "kd"]}
 DEGENERATE_CLASS = "per:alternate_names"
 JOINT_REGIMES = ("joint", "joint_balanced")
+FINAL_SPEC = "FINAL_PACKET_SPEC"
+FINAL_PLANS = {"tolerance": TOL_TRACKS, "flash": FLASH_TRACKS, "common": COMMON_TRACKS,
+               "correction": FC_TRACKS, "worstcase": WORST_TRACKS}
+FINAL_PART = {**{t: "2.1" for t in TOL_TRACKS}, **{t: "2.2-flash" for t in FLASH_TRACKS},
+              **{t: "2.2-common" for t in COMMON_TRACKS}, **{t: "2.3" for t in FC_TRACKS},
+              **{t: "2.4" for t in WORST_TRACKS}}
+T19_SCHEDULE = "t19"
 
 
 # ------------------------------------------------------------ provenance
@@ -249,56 +275,91 @@ def make_regime(name: str, track: str, seed: int, schedule: str,
 
 
 def _meta(track: str, regime_name: str, run_name: str, seed: int, schedule: str,
-          git_hash: str, replicate: int, started: str, lam=None) -> Dict:
+          git_hash: str, replicate: int, started: str, lam=None,
+          partb: Optional[Tuple[int, int]] = None) -> Dict:
     meta = {"track": track, "regime": regime_name, "seed": seed,
             "schedule": schedule, "run_name": run_name,
             "git_hash": git_hash, "dirty": False,
             "hash_recorded_before_run": True, "started": started,
             "lambda": lam, "spec": "PHASE6_7_SPEC v4"}
-    if track in RQ3_TRACKS:
+    if partb is not None:                         # §2.5 Part B: explicit draw and init
+        d, init = partb
+        meta.update({"spec": FINAL_SPEC, "part": "2.5B", "replicate": f"d{d}i{init}",
+                     "init_seed": init, "draw_seed": None if track == "teacher_I" else d,
+                     "partb_draw": d})
+    elif schedule == T19_SCHEDULE:
+        meta.update({"spec": FINAL_SPEC, "part": "2.8-T19", "replicate": 0})
+    elif track in CONDITION_TRACKS:
         init = init_seed_for(seed, replicate)
-        meta.update({"spec": "RQ3_SPEC", "replicate": replicate,
+        meta.update({"spec": "RQ3_SPEC" if track in RQ3_TRACKS else FINAL_SPEC,
+                     "replicate": replicate,
                      "init_seed": seed if init is None else init,
                      "draw_seed": draw_seed_for(track, seed, replicate)})
+        if track in FINAL_TRACKS:
+            meta["part"] = FINAL_PART[track]
     return meta
 
 
 def _check_condition(track: str, seed: int, replicate: int, feats: Dict, ci: Dict,
                      require_committed: bool) -> None:
-    if track in RQ3_TRACKS:
-        rows, y = train_rows(track, feats, ci, draw_seed_for(track, seed, replicate))
+    if track in CONDITION_TRACKS:
+        draw = draw_seed_for(track, seed, replicate)
+        rows, y = train_rows(track, feats, ci, draw)
         check_saved(track, seed, replicate, rows, y, require_committed=require_committed)
+        if track in FC_TRACKS:
+            check_saved_correction(track, seed, correction_for(track, feats, ci, draw))
 
 
 def run_joint(track: str, regime_name: str, seed: int, git_hash: str,
               results_root: Path = config.RESULTS_DIR, replicate: int = 0,
-              require_committed: bool = False) -> Path:
+              require_committed: bool = False,
+              partb: Optional[Tuple[int, int]] = None, schedule: str = "primary") -> Path:
     """
     joint / joint_balanced as a run dir (RQ3_SPEC §2.3, Gate 1). joint calls
     the unchanged student.train_joint, so for gold and teacher it reproduces
     joint_baseline_seed*.json exactly (tests/test_conditions.py, test 1).
     Deterministic algorithms are switched on as in the harness, so a joint
     run's result doesn't depend on what ran before it in the process.
+
+    Final packet: the fc tracks pass their correction matrices (§2.3); partb =
+    (draw d, init) runs a Part B cell with that draw and an explicit init seed,
+    never the r = 0 default path (§2.5); schedule "t19" marks a §2.8 reproduction.
     """
     assert regime_name in JOINT_REGIMES, regime_name
     if replicate:
-        assert track in RQ3_TRACKS, "replicates are an RQ3 notion"
+        assert track in CONDITION_TRACKS, "replicates are an RQ3 / final-packet notion"
     torch.use_deterministic_algorithms(True)
     split = load_split(seed)
     ci = class_index(split)
     names = sorted(ci, key=ci.get)
     feats = build_features(config.CORPUS)
     ev = build_eval_sets(seed)
-    _check_condition(track, seed, replicate, feats, ci, require_committed)
-    init = init_seed_for(seed, replicate)
-    draw = draw_seed_for(track, seed, replicate) if track in RQ3_TRACKS else None
-    rows, y = train_rows(track, feats, ci, draw)
+    if partb is not None:
+        assert track in PARTB_TRACKS and seed == PARTB_SPLIT_SEED and replicate == 0
+        assert regime_name in JOINT2 and schedule == "primary"
+        d, init = partb
+        assert init in partb_init_seeds(d), (d, init)
+        draw = None if track == "teacher_I" else d
+        rows, y = train_rows(track, feats, ci, draw)
+        if draw is None:
+            check_saved(track, seed, 0, rows, y, require_committed=require_committed)
+        else:
+            check_saved_partb(track, d, rows, y, require_committed=require_committed)
+    else:
+        if schedule == T19_SCHEDULE:
+            assert track in PHASE7_TRACKS and regime_name == "joint" and replicate == 0
+        _check_condition(track, seed, replicate, feats, ci, require_committed)
+        init = init_seed_for(seed, replicate)
+        draw = draw_seed_for(track, seed, replicate) if track in CONDITION_TRACKS else None
+        rows, y = train_rows(track, feats, ci, draw)
+    correction = correction_for(track, feats, ci, draw)
 
     started = time.strftime("%Y-%m-%dT%H:%M:%S")
     t0 = time.time()
     fn = train_joint if regime_name == "joint" else train_joint_balanced
     model, info = fn(feats["X"][rows], y, ev["dev"]["X"], ev["dev"]["y"], len(ci),
-                     seed=seed if init is None else init, verbose=False)
+                     seed=seed if init is None else init, verbose=False,
+                     correction=correction)
 
     Xte = torch.from_numpy(ev["test"]["X"])
     pred = _predict(model, Xte)
@@ -327,10 +388,12 @@ def run_joint(track: str, regime_name: str, seed: int, git_hash: str,
         "init_seed": seed if init is None else init, "draw_seed": draw,
         "train_examples": int(len(y)), "n_classes": len(ci),
         "sampler": info.get("sampler"), "wall_seconds": round(time.time() - t0, 1),
+        "forward_correction": None if correction is None else {
+            "matrices": correction[0].tolist(), "row_matrix": [int(v) for v in correction[1]]},
         **config.summary()}, indent=2, sort_keys=True))
     metrics = {
-        "meta": _meta(track, regime_name, regime_name, seed, "primary", git_hash,
-                      replicate, started),
+        "meta": _meta(track, regime_name, regime_name, seed, schedule, git_hash,
+                      replicate, started, partb=partb),
         "final_macro_f1_all": round(f1, 6), "final_accuracy": round(acc, 6),
         "test_macro_f1_exact": f1, "test_accuracy_exact": acc,
         "best_dev_macro_f1": info["best_dev_macro_f1"], "best_epoch": info["best_epoch"],
@@ -349,14 +412,15 @@ def run_one(track: str, regime_name: str, seed: int, schedule: str,
         return run_joint(track, regime_name, seed, git_hash, results_root, replicate,
                          require_committed)
     if replicate:
-        assert track in RQ3_TRACKS, "replicates are an RQ3 notion"
+        assert track in CONDITION_TRACKS, "replicates are an RQ3 / final-packet notion"
+    assert track not in FC_TRACKS + COMMON_TRACKS, f"{track} runs joint regimes only"
     split = load_split(seed)
     ci = class_index(split)
     class_names = {i: r for r, i in ci.items()}
     degenerate = next(t["task"] for t in split["tasks"]
                       if DEGENERATE_CLASS in t["relations"])
     init = init_seed_for(seed, replicate)
-    draw = draw_seed_for(track, seed, replicate) if track in RQ3_TRACKS else None
+    draw = draw_seed_for(track, seed, replicate) if track in CONDITION_TRACKS else None
     _check_condition(track, seed, replicate, build_features(config.CORPUS), ci,
                      require_committed)
     regime = make_regime(regime_name, track, seed, schedule, draw_seed=draw)
@@ -386,9 +450,36 @@ def rq3_plan(seeds: List[int], replicates: List[int]) -> List[Tuple[str, str, in
             for rg in RQ3_REGIMES[tr] for sd in seeds]
 
 
+def final_plan(name: str, seeds: List[int], replicates: List[int]) -> List[Tuple]:
+    """(track, regime, seed, replicate) for one final-packet plan, 9 runs per cell."""
+    return [(tr, rg, sd, r) for r in replicates for tr in FINAL_PLANS[name]
+            for rg in FINAL_REGIMES[tr] for sd in seeds]
+
+
+def partb_plan() -> List[Tuple[str, str, int, int]]:
+    """(track, regime, draw d, init), §2.5 Part B: 3 x 2 x 10 x 5 = 300 runs."""
+    return [(tr, rg, d, i) for tr in PARTB_TRACKS for rg in JOINT2
+            for d in PARTB_DRAWS for i in partb_init_seeds(d)]
+
+
+def t19_check(out: Path, track: str, seed: int) -> Optional[str]:
+    """None if the rerun's per-class F1 equals joint_baseline_seed{seed}.json's, else why."""
+    ref = json.loads((config.RESULTS_DIR / f"joint_baseline_seed{seed}.json")
+                     .read_text(encoding="utf-8"))["tracks"][track]
+    m = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
+    checks = {"per_class_f1": m["per_class_f1"] == ref["per_class_f1"],
+              "test_macro_f1": m["test_macro_f1_exact"] == ref["test_macro_f1"],
+              "test_accuracy": m["test_accuracy_exact"] == ref["test_accuracy"],
+              "best_epoch": m["best_epoch"] == ref["best_epoch"],
+              "epochs_run": m["epochs_run"] == ref["epochs_run"]}
+    bad = [k for k, v in checks.items() if not v]
+    return None if not bad else f"{track}/{seed} differs from the saved baseline in {bad}"
+
+
 def main():
     ap = argparse.ArgumentParser(description="Phase 7 sweep, or the RQ3 sweep (--plan rq3)")
-    ap.add_argument("--plan", choices=["phase7", "rq3"], default="phase7")
+    ap.add_argument("--plan", choices=["phase7", "rq3", "t19", "partb"] + sorted(FINAL_PLANS),
+                    default="phase7")
     ap.add_argument("--schedule", choices=sorted(SCHEDULE_REGIMES), default="primary")
     ap.add_argument("--tracks", nargs="+", default=TRACKS)
     ap.add_argument("--seeds", nargs="+", type=int, default=config.SEEDS)
@@ -401,38 +492,67 @@ def main():
     ok, why = prereg_committed()
     if not ok:
         sys.exit(f"refusing to run: {why}")
-    if args.plan == "rq3":
+    final = args.plan in FINAL_PLANS or args.plan == "partb"
+    if args.plan in ("rq3", "t19") or final:
         if args.schedule != "primary":
-            sys.exit("the rq3 plan runs the primary replay schedule only")
+            sys.exit(f"the {args.plan} plan runs the primary replay schedule only")
+    if args.plan == "rq3":
         ok, why = prereg_rq3_ready()
         if not ok:
             sys.exit(f"refusing to run the RQ3 sweep: {why}")
+    if final:
+        ok, why = prereg_final_ready(plan=args.plan)
+        if not ok:
+            sys.exit(f"refusing to run the {args.plan} sweep: {why}")
     head, dirty, status = git_state()
     if dirty:
         sys.exit(f"refusing to run: tree is dirty outside results/:\n{status}")
 
     done = completed_runs(config.RESULTS_DIR)
+    schedule = T19_SCHEDULE if args.plan == "t19" else args.schedule
     if args.plan == "rq3":
         plan = rq3_plan(args.seeds, args.replicates)
+    elif args.plan in FINAL_PLANS:
+        plan = final_plan(args.plan, args.seeds, args.replicates)
+    elif args.plan == "partb":
+        plan = partb_plan()
+    elif args.plan == "t19":
+        plan = [(tr, "joint", sd, 0) for tr in ("gold", "teacher") for sd in args.seeds]
     else:
         regimes = args.regimes or SCHEDULE_REGIMES[args.schedule]
         plan = [(tr, rg, sd, 0) for tr in args.tracks for rg in regimes for sd in args.seeds]
-    print(f"sweep: plan={args.plan} schedule={args.schedule} commit={head} runs={len(plan)}")
-    for track, regime_name, seed, r in plan:
+    print(f"sweep: plan={args.plan} schedule={schedule} commit={head} runs={len(plan)}")
+    for job in plan:
         h, d, status = git_state()                 # before EACH run (v4)
         if h != head or d:
             sys.exit(f"tree changed mid-sweep (hash {h}, dirty={d}):\n{status}")
-        key = (track, regime_name, seed, args.schedule, h, r)
+        if args.plan == "partb":
+            track, regime_name, draw, init = job
+            seed, r, partb = PARTB_SPLIT_SEED, f"d{draw}i{init}", (draw, init)
+        else:
+            (track, regime_name, seed, r), partb = job, None
+        key = (track, regime_name, seed, schedule, h, r)
         if key in done:
-            print(f"  skip  {track:9s} {regime_name:14s} {seed:5d} r{r}  ({done[key].name})")
+            print(f"  skip  {track:16s} {regime_name:14s} {seed:5d} r{r}  ({done[key].name})")
             continue
         t0 = time.time()
-        out = run_one(track, regime_name, seed, args.schedule, h, replicate=r,
-                      require_committed=args.plan == "rq3")
+        if partb is not None:
+            out = run_joint(track, regime_name, seed, h, require_committed=True, partb=partb)
+        elif args.plan == "t19":
+            out = run_joint(track, regime_name, seed, h, schedule=T19_SCHEDULE)
+        else:
+            out = run_one(track, regime_name, seed, args.schedule, h, replicate=r,
+                          require_committed=args.plan == "rq3" or final)
         m = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
-        score = (f"ACC_f1={m['ACC_f1']:.4f} BWT_f1={m['BWT_f1']:+.4f}" if "ACC_f1" in m
-                 else f"macro_f1={m['final_macro_f1_all']:.4f}")
-        print(f"  done  {track:9s} {regime_name:14s} {seed:5d} r{r}  {score}  "
+        if args.plan == "t19":
+            why = t19_check(out, track, seed)
+            if why:
+                sys.exit(f"STOP (FINAL_PACKET_SPEC §2.8): {why}. Run dir kept: {out.name}")
+            score = "per-class F1 matches the saved baseline exactly"
+        else:
+            score = (f"ACC_f1={m['ACC_f1']:.4f} BWT_f1={m['BWT_f1']:+.4f}" if "ACC_f1" in m
+                     else f"macro_f1={m['final_macro_f1_all']:.4f}")
+        print(f"  done  {track:16s} {regime_name:14s} {seed:5d} r{r}  {score}  "
               f"{time.time() - t0:4.1f}s  -> {out.name}")
     print("sweep complete. Commit all outputs once now (no commits between runs).")
 

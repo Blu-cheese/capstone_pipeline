@@ -12,7 +12,11 @@ every (track, regime, seed) must have exactly one clean run at one git hash
 Writes results/tables/{T1..T6, D1, prereg_outcomes}.{md,csv} and
 results/figures/*.png, then the RQ3 tables (T7 to T11, prereg_outcomes_rq3)
 and figures (rq3_*.png); the RQ3 definitions sit with the RQ3 code below.
---only phase7 / --only rq3 builds one half.
+Then the final packet (FINAL_PACKET_SPEC): T13 (teachers), PREREG 18-20, the
+condition statistics, T19 once its reproduction runs exist, §2.5 Part A once
+PREREG part B is committed, and PREREG 21-29 once sweep runs exist; its
+definitions sit with the final-packet code below.
+--only phase7 / --only rq3 / --only final builds one part.
 
 Definitions, fixed here BEFORE the sweep ran, so that the open wording in
 PREREG lines 4, 6 and 8 is measured by a rule chosen without seeing results:
@@ -1429,9 +1433,721 @@ def rq3(hash_: Optional[str] = None) -> None:
     prereg_rq3(R)
     print(f"rq3 tables -> {TABLE_DIR}   figures -> {FIG_DIR}")
 
+# =========================================================== final packet
+"""
+Final packet (FINAL_PACKET_SPEC, Gate 2). Definitions, fixed before the sweep:
+
+  T13            RQ1 breakdown per teacher (continual/rq1.py, row_accounting's
+                 definitions; Flash-Lite reproduces row_accounting.json), all over
+                 the 2,018 frozen feature rows. The 23 pairs Flash-Lite never
+                 labelled have no features and are reported separately.
+  PREREG 18-20   thresholds read from the committed prose (prereg_final.parse_part_a).
+                 18(a) max over the 17 of teacher count / gold count >= the ratio;
+                 18(b) the argmax class equals the named class; 19 error rate on
+                 the both-in-17 rows inside [lo, hi]; 20 |I_flash| inside [lo, hi].
+                 Bounds inclusive. Verdict HELD / FAILED.
+  real           as RQ3 (lines 16 and make_tables.real_sign): a seed's difference is
+                 real if replicate 0 clears 0.03 and the replicate range doesn't
+                 cross zero; direction = 2 of 3 seeds with the same sign. Differences
+                 are paired by replicate r (init seed s + 100r).
+  levels         tmix: 71, 142, 213, 282 (= teacher_I); umix: 71, 142, 213, 282
+                 (= rand_I), 355. Level 0 = gold_I. Rates 0.10 / 0.20 / 0.30 /
+                 0.397 / 0.50. Endpoints come from the RQ3 runs.
+  21             per n in 71/142/213, direction of tmix_n - umix_n, joint. not_real:
+                 all three not real. real_from n0 dir: not real below n0, real in dir
+                 (higher = positive) at n0 and above.
+  22             curve X, drop D_n = gold_I - X_n, joint. flat: no level real-positive.
+                 flat_until n0: not real-positive below n0, real-positive at n0 and
+                 every level above. linear: real-positive at every level and the
+                 replicate-mean drop strictly increasing in n on >= 2 of 3 seeds.
+                 Tolerance rate: the largest level rate with D < 0.05 on every
+                 replicate on >= 2 of 3 seeds at that level and every lower one;
+                 holds if it equals the predicted rate.
+  23             share of per:other_family in joint test predictions; a level
+                 exceeds when share > 2x the gold test share on every replicate on
+                 >= 2 of 3 seeds. "from n0": not below n0, yes at n0 and above.
+                 "never": no level exceeds.
+  24             direction of teacher_I_flash - rand_I_flash, joint (24b: gpt-oss).
+  25             beats = direction of fc_S (or fc_S_relabel) - relabel_S is
+                 real-positive, joint. Oracle recovery = (fc_oracle - teacher_I) /
+                 (gold_I - teacher_I) per replicate; a seed counts when its gap is
+                 real-positive and every replicate's recovery >= pct; holds on >= 2.
+  26             gaps: teacher_I - single_X > gap on every replicate on >= 2 of 3
+                 seeds. Balanced recovery = (single_near jb - single_near joint) /
+                 (gold_I joint - single_near joint), counted like 25's oracle.
+  27             Part B, joint: per draw d the mean over its 5 inits of teacher_I -
+                 rand_I (paired by init); continual/final_stats.resolution over the
+                 10 draws. TOST verdicts must equal the predictions; cost bound
+                 max(0, -L) <= the predicted bound; |MDE - predicted| <= tolerance.
+  29             direction of flash_common - flashlite_common, joint: higher /
+                 same (not real) / lower.
+  T19            FINAL_PACKET_SPEC §2.8 bounds from saved predictions: the six
+                 reproduced joint baselines (part 2.8-T19) and the Phase 7 primary
+                 replay runs' final row.
+"""
+
+FINAL_TAG = "FINAL_PACKET_SPEC"
+FINAL_REPS = (0, 1, 2)
+PART_OF = {"tolerance": "2.1", "flash": "2.2-flash", "common": "2.2-common",
+           "correction": "2.3", "worstcase": "2.4", "partb": "2.5B"}
+LEVEL_RATE_F = {0: 0.0, 71: 0.10, 142: 0.20, 213: 0.30, 282: 0.397, 355: 0.50}
+CURVE_LEVELS = {"umix": (71, 142, 213, 282, 355), "tmix": (71, 142, 213, 282)}
+
+
+def level_track(curve: str, n: int) -> str:
+    if n == 0:
+        return "gold_I"
+    if n == 282:
+        return "teacher_I" if curve == "tmix" else "rand_I"
+    return f"{curve}_{n}"
+
+
+def _teacher_names(table):
+    from preprocessing.dialogre_parser import DIALOGRE_RELATIONS as REL
+    from continual.teacher_labels import teacher_vector
+    gold = [m["gold"] for m in table["meta"]]
+    lite = [m["teacher"] for m in table["meta"]]
+    flash = [REL[v] if v >= 0 else None for v in teacher_vector("flash")]
+    return gold, {"gemini-2.5-flash-lite": lite, "gemini-3.8-flash": flash}
+
+
+def final_part_a() -> Dict:
+    """T13 (teachers), the count-ratio table and PREREG 18-20, from labels only."""
+    from continual.rq3_diagnostics import build_row_table, Space
+    from continual.rq1 import breakdown
+    from continual.prereg_final import head_prereg, parse_part_a
+    from continual.teacher_labels import rows_path
+    table = build_row_table()
+    names = Space(table).names
+    gold, teachers = _teacher_names(table)
+    B = {k: breakdown(v, gold, names) for k, v in teachers.items()}
+    cols = list(B)
+    pct = lambda v: f"{100 * v:.1f}%"
+
+    def row(label, fn):
+        return [label] + [fn(B[c]) for c in cols] + ["not run"]
+
+    lost = lambda b: f"{b['lost_gold_rows']['n']} (" + ", ".join(
+        f"{_short(k)} {v}" for k, v in list(b["lost_gold_rows"]["by_teacher_label"].items())[:4]) + ")"
+    rows = [
+        row("labelled rows of 2,018", lambda b: b["labelled_rows"]),
+        row("agreement, all rows", lambda b: pct(b["agreement"]["all_rows"])),
+        row("agreement, both-in-17 rows", lambda b: pct(b["agreement"]["on_both"])),
+        row("I_T size (both in 17)", lambda b: b["I"]["size"]),
+        row("error rate on I_T", lambda b: f"{b['I']['epsilon']:.4f} ({b['I']['errors']})"),
+        row("teacher track (teacher in 17)", lambda b: b["teacher_track"]["rows"]),
+        row("  correct", lambda b: b["teacher_track"]["correct"]),
+        row("  wrong in space", lambda b: b["teacher_track"]["wrong_in_space"]),
+        row("  asserted where gold is unanswerable", lambda b: b["teacher_track"]["gold_unanswerable"]),
+        row("  gold outside the 17, other", lambda b: b["teacher_track"]["gold_outside_17_other"]),
+        row("gold-in-17 rows lost (teacher label outside the 17)", lost),
+        row("gold unanswerable rows", lambda b: b["unanswerable"]["gold_unanswerable_rows"]),
+        row("teacher 'unanswerable' answers", lambda b: b["unanswerable"]["teacher_unanswerable_answers"]),
+        row("  of which gold unanswerable (correct abstentions)",
+            lambda b: b["unanswerable"]["teacher_unanswerable_gold_unanswerable"]),
+        row("  of which gold in the 17 (lost rows)",
+            lambda b: b["unanswerable"]["teacher_unanswerable_gold_in_17"]),
+        row("  of which gold outside the 17, other",
+            lambda b: b["unanswerable"]["teacher_unanswerable_gold_outside_17_other"]),
+        row("top 3 over-predicted (count ratio, all rows)", lambda b: ", ".join(
+            f"{_short(c)} {b['count_ratio'][c]['ratio']:.2f}" for c in b["top3_over_predicted"])),
+        row("teacher labels outside the 17 (top 4)", lambda b: ", ".join(
+            f"{_short(k)} {v}" for k, v in list(b["outside_17_teacher_counts"].items())[:4])),
+    ]
+    flash_rows = json.loads(rows_path("flash").read_text(encoding="utf-8"))
+    skipped = flash_rows["flashlite_unlabelled_pairs"]
+    agree23 = sum(s["flash"] == s["gold"] for s in skipped)
+    write_table("T13_teachers", "T13: teacher labels, RQ1 breakdown side by side",
+                ["measure"] + cols + ["openai/gpt-oss-20b"], rows,
+                ["All counts over the 2,018 frozen feature rows (continual/rq1.py; Flash-Lite's "
+                 "column reproduces results/diagnostics/row_accounting.json).",
+                 "The 17-class space is Flash-Lite's (frozen), which mildly favours it.",
+                 f"The {len(skipped)} pairs Flash-Lite never labelled have no features and are in "
+                 f"no rowset. gemini-3.8-flash labels all {len(skipped)}; {agree23} agree with "
+                 "gold (" + ", ".join(f"{k} {v}" for k, v in Counter(
+                     s["flash"] for s in skipped).most_common(4)) + ").",
+                 "gpt-oss-20b: not relabelled (part A2 not committed)."],
+                [{"measure": r[0], **{c: r[i + 1] for i, c in enumerate(cols)}} for r in rows])
+
+    ratio_rows = []
+    for c in names:
+        ratio_rows.append([c, B[cols[0]]["count_ratio"][c]["gold"]] +
+                          [f"{B[k]['count_ratio'][c]['teacher']} ({B[k]['count_ratio'][c]['ratio']:.2f})"
+                           for k in cols])
+    write_table("T13_count_ratios", "T13b: per-class teacher / gold count ratio (PREREG 18's measure)",
+                ["class", "gold rows"] + [f"{k}: rows (ratio)" for k in cols], ratio_rows,
+                ["Count ratio = rows the teacher labels c / rows gold labels c, over all 2,018 "
+                 "feature rows (PREREG line 18 as committed)."])
+
+    # PREREG 18-20
+    pa = parse_part_a(head_prereg())
+    fb = B["gemini-3.8-flash"]
+    mx = fb["max_ratio_class"]
+    mx_r = fb["count_ratio"][mx]["ratio"]
+    eps, n_I = fb["I"]["epsilon"], fb["I"]["size"]
+    v = lambda ok: "HELD" if ok else "FAILED"
+    out = [
+        {"line": "18(a)", "prediction": f"a class with count ratio ≥ {pa['line18_ratio']:g}",
+         "outcome": f"highest ratio {mx_r:.3f} ({mx})", "verdict": v(mx_r >= pa["line18_ratio"])},
+        {"line": "18(b)", "prediction": f"highest-ratio class is {pa['line18_class']}",
+         "outcome": f"{mx} ({mx_r:.3f}); {pa['line18_class']} "
+                    f"{fb['count_ratio'][pa['line18_class']]['ratio']:.3f}",
+         "verdict": v(mx == pa["line18_class"])},
+        {"line": "19", "prediction": f"error rate on both-in-17 rows in "
+                                     f"[{pa['line19_lo']:g}, {pa['line19_hi']:g}]",
+         "outcome": f"{eps:.4f} ({fb['I']['errors']} of {n_I})",
+         "verdict": v(pa["line19_lo"] <= eps <= pa["line19_hi"])},
+        {"line": "20", "prediction": f"I_flash size in [{pa['line20_lo']}, {pa['line20_hi']}]",
+         "outcome": str(n_I), "verdict": v(pa["line20_lo"] <= n_I <= pa["line20_hi"])},
+    ]
+    header = ["line", "prediction", "outcome", "verdict"]
+    write_table("prereg_outcomes_final_a", "PREREG lines 18–20 (part A, gemini-3.8-flash) against outcomes",
+                header, [[o[k] for k in header] for o in out],
+                ["Thresholds read from PREREG.md at HEAD (prereg_final.parse_part_a). Labels "
+                 "only, no runs. Over the 2,018 frozen feature rows; the 23 rows Flash-Lite "
+                 "never labelled are out of scoring and out of I_flash."], out)
+    return {"breakdown": B, "outcomes": out}
+
+
+def condition_stats() -> None:
+    """Gate 2: every new track, task order and draw, and the Part B draws; every class."""
+    from continual.conditions import (
+        final_condition_keys, load_condition, partb_keys, partb_path, PARTB_SPLIT_SEED,
+        FLASH_TRACKS, FC_TRACKS, SEED_DRAWN_TRACKS)
+    from continual.rq1 import breakdown
+    from continual.rq3_diagnostics import build_row_table, Space
+    table = build_row_table()
+    names = Space(table).names
+    gold, teachers = _teacher_names(table)
+    own = {"flashlite": breakdown(teachers["gemini-2.5-flash-lite"], gold, names)["max_ratio_class"],
+           "flash": breakdown(teachers["gemini-3.8-flash"], gold, names)["max_ratio_class"]}
+    head = None
+    rows, csv_rows, zero = [], [], []
+
+    def add(p, label):
+        nonlocal head
+        order = p["head_order"]
+        head = head or order
+        assert order == head
+        y = np.array(p["labels"])
+        cnt = np.bincount(y, minlength=len(order))
+        z = [_short(order[c]) for c in range(len(order)) if cnt[c] == 0]
+        if z:
+            zero.append(f"{label}: {', '.join(z)}")
+        extra = ""
+        if p["track"] in ("perm_I_flash",):
+            g, t = np.array(p["gold"]), np.array(p["teacher_flash"])
+            assert (_confusion(g, y, len(order)) == _confusion(g, t, len(order))).all(), label
+            extra = "C = teacher_I_flash's (asserted)"
+        if p["track"] == "perm_I" and p.get("part") == "B":
+            g, t = np.array(p["gold"]), np.array(p["teacher"])
+            assert (_confusion(g, y, len(order)) == _confusion(g, t, len(order))).all(), label
+            extra = "C = teacher_I's (asserted)"
+        if "correction" in p:
+            mats = np.array(p["correction"]["matrices"])
+            ident = int(sum(np.allclose(mats[0][c], np.eye(len(order))[c]) for c in range(len(order))))
+            extra = f"T rows that are identity: {ident}" + (
+                f"; S = {len(p['S_row_ids'])} rows" if "S_row_ids" in p else "")
+        elif "S_row_ids" in p:
+            extra = f"S = {len(p['S_row_ids'])} rows"
+        rec = {"condition": label, "rows": p["n_rows"], "noise_vs_gold": p["n_differ_from_gold"],
+               "rate": round(p["noise_rate_vs_gold"], 4),
+               "other_family": int(cnt[order.index(BROAD)]),
+               f"flash_own ({_short(own['flash'])})": int(cnt[order.index(own["flash"])]),
+               **{_short(order[c]): int(cnt[c]) for c in range(len(order))},
+               "note": extra}
+        csv_rows.append(rec)
+        rows.append(list(rec.values()))
+
+    for track, seed, r in final_condition_keys():
+        p = load_condition(track, seed, r)
+        add(p, f"{track} s{seed}" + (f" r{r}" if track not in SEED_DRAWN_TRACKS and p["replicate"] else "")
+            + (f" d{p['draw_seed']}" if p["draw_seed"] is not None else ""))
+    for track, d in partb_keys():
+        add(json.loads(partb_path(track, d).read_text(encoding="utf-8")), f"partB {track} d{d}")
+    header = list(csv_rows[0].keys())
+    write_table("final_condition_stats", "Final packet condition statistics (Gate 2)", header, rows,
+                [f"Every class's row count per condition, task order and draw. Classes in head "
+                 "order; short names.",
+                 f"Broad classes: Flash-Lite's own = {own['flashlite']} (= other_family); "
+                 f"Flash's own (its highest count ratio) = {own['flash']}.",
+                 "Zero-count classes: " + ("; ".join(zero) if zero else "none."),
+                 "Part B teacher_I has no draw: it is RQ3's teacher_I file (split 1234)."],
+                csv_rows)
+
+
+# ------------------------------------------------------------------- T19
+
+def _t19_runs() -> Dict:
+    out = {}
+    for p in sorted(config.RESULTS_DIR.glob("*/metrics.json")):
+        m = json.loads(p.read_text(encoding="utf-8"))
+        meta = m.get("meta", {})
+        if meta.get("spec") == FINAL_TAG and meta.get("part") == "2.8-T19" and meta.get("dirty") is False:
+            key = (meta["track"], meta["seed"])
+            if key in out:
+                sys.exit(f"T19: two reproduction runs for {key}")
+            out[key] = Run(p.parent, meta, m)
+    return out
+
+
+def label_space_groups(names: List[str]) -> Dict[str, List[str]]:
+    """§2.8 groups of dropped classes: (a) >= 15 gold train rows, (b) other, (c) unanswerable."""
+    feats = build_features(config.CORPUS)
+    gc = Counter(DIALOGRE_RELATIONS[v] for v in feats["y_gold"])
+    dropped = [r for r in DIALOGRE_RELATIONS if r not in names]
+    a = sorted(r for r in dropped if r != "unanswerable" and gc.get(r, 0) >= 15)
+    b = sorted(r for r in dropped if r != "unanswerable" and r not in a)
+    return {"a": a, "b": b, "c": ["unanswerable"]}
+
+
+def dropped_test_rows() -> Counter:
+    """Single-label DialogRE test pairs per gold class (multi-label dropped)."""
+    from preprocessing.dialogre_parser import load_dialogre
+    c = Counter()
+    for u in load_dialogre("data/raw/dialogre/test.json"):
+        for pr in u.pairs:
+            if not pr.is_multilabel:
+                c[pr.gold] += 1
+    return c
+
+
+def t19_bounds(y: np.ndarray, pred: np.ndarray, n_classes: int, n_drop: int, m: int) -> Dict:
+    f1s, low = [], []
+    for c in range(n_classes):
+        tp = int(((pred == c) & (y == c)).sum())
+        fp = int(((pred == c) & (y != c)).sum())
+        fn = int(((pred != c) & (y == c)).sum())
+        if tp + fn == 0:
+            continue
+        f1s.append(2 * tp / (2 * tp + fp + fn) if tp else 0.0)
+        low.append(2 * tp / (2 * tp + fp + fn + n_drop) if tp else 0.0)
+    k = len(f1s)
+    return {"acc_full": float((pred == y).sum()) / (len(y) + n_drop),
+            "macro_upper": sum(f1s) / (k + m), "macro_lower": sum(low) / (k + m),
+            "macro_17": sum(f1s) / k}
+
+
+def table_T19() -> None:
+    runs = _t19_runs()
+    if len(runs) != 6:
+        print(f"final: T19 skipped ({len(runs)} of 6 reproduction runs present)")
+        return
+    P, h = select_runs("primary", PRIMARY, None)
+    names17 = sorted(SplitInfo(SEEDS[0]).ci, key=SplitInfo(SEEDS[0]).ci.get)
+    groups = label_space_groups(names17)
+    test = dropped_test_rows()
+    scopes = {"17 + (a)": groups["a"], "17 + (a) + (b)": groups["a"] + groups["b"],
+              "17 + (a) + (b) + (c)": groups["a"] + groups["b"] + groups["c"]}
+    rows = []
+    for scope, cls in scopes.items():
+        n_drop = sum(test.get(c, 0) for c in cls)
+        m = sum(1 for c in cls if test.get(c, 0) > 0)
+        for tr in ("gold", "teacher"):
+            for s in SEEDS:
+                for src, (y, pred) in (
+                        ("joint (reproduced)", (runs[(tr, s)].P["test_gold"], runs[(tr, s)].P["test_pred"][-1])),
+                        ("replay, final row", (P[(tr, "replay", s)].P["test_gold"],
+                                               P[(tr, "replay", s)].P["test_pred"][-1]))):
+                    b = t19_bounds(np.asarray(y), np.asarray(pred), len(names17), n_drop, m)
+                    rows.append([scope, tr, s, src, n_drop, m, round(b["macro_17"], 4),
+                                 round(b["acc_full"], 4), round(b["macro_lower"], 4),
+                                 round(b["macro_upper"], 4)])
+    write_table("T19_label_space_bounds", "T19: full-label-space bounds (FINAL_PACKET_SPEC §2.8)",
+                ["scope", "track", "seed", "model", "dropped test rows", "m", "macro-F1 (17)",
+                 "accuracy (full, exact)", "macro-F1 lower", "macro-F1 upper"], rows,
+                ["Group (a): " + ", ".join(_short(c) for c in groups["a"]) + "; (b): "
+                 + ", ".join(_short(c) for c in groups["b"]) + "; (c): unanswerable.",
+                 "Dropped test rows: single-label DialogRE test pairs whose gold class is in scope.",
+                 "Joint rows: the six reproduction runs (each matched the saved per-class F1 "
+                 f"exactly); replay rows: Phase 7 primary runs at {h}, final row.",
+                 "Bounds, not exact full-space scores: a dropped-class row has no output unit."])
+
+
+# ------------------------------------------------------- part B scoring
+
+def select_final_runs(hash_by_part: Optional[Dict[str, str]] = None):
+    """(runs keyed (track, regime, seed, replicate), Part B runs keyed (track, regime, d, init))."""
+    by_part = defaultdict(list)
+    for p in sorted(config.RESULTS_DIR.glob("*/metrics.json")):
+        m = json.loads(p.read_text(encoding="utf-8"))
+        meta = m.get("meta", {})
+        if meta.get("spec") == FINAL_TAG and meta.get("dirty") is False and \
+                meta.get("part") != "2.8-T19":
+            by_part[meta["part"]].append(Run(p.parent, meta, m))
+    runs, partb, hashes = {}, {}, {}
+    for part, rs in by_part.items():
+        hs = sorted({r.meta["git_hash"] for r in rs})
+        h = (hash_by_part or {}).get(part) or (hs[0] if len(hs) == 1 else None)
+        if h is None:
+            sys.exit(f"final: part {part} has runs at {hs}; choose one")
+        hashes[part] = h
+        for r in rs:
+            if r.meta["git_hash"] != h:
+                continue
+            if part == "2.5B":
+                key = (r.meta["track"], r.meta["regime"], r.meta["partb_draw"], r.meta["init_seed"])
+                dest = partb
+            else:
+                key = (r.meta["track"], r.meta["regime"], r.meta["seed"], r.meta["replicate"])
+                dest = runs
+            if key in dest:
+                sys.exit(f"final: two runs for {key} at {h}")
+            dest[key] = r
+    return runs, partb, hashes
+
+
+class Final:
+    """Accessors over the final-packet runs plus the RQ3 endpoints."""
+
+    def __init__(self, runs: Dict, partb: Dict, rq3: Dict, infos: Dict[int, SplitInfo]):
+        self.runs = {**(rq3 or {}), **runs}
+        self.partb, self.infos = partb, infos
+        self.reps = list(FINAL_REPS)
+        any_run = next(iter(self.runs.values()))
+        y = any_run.P["test_gold"]
+        self.gold_share = {s: float(np.mean(y == infos[s].ci[BROAD])) for s in SEEDS}
+
+    def has(self, tracks, regimes=("joint",)) -> bool:
+        return all((t, g, s, r) in self.runs for t in tracks for g in regimes
+                   for s in SEEDS for r in self.reps)
+
+    def F(self, c, g, s, r):
+        return self.runs[(c, g, s, r)].m["final_macro_f1_all"]
+
+    def S(self, c, g, s, r):
+        return float(np.mean(self.runs[(c, g, s, r)].P["test_pred"][-1] == self.infos[s].ci[BROAD]))
+
+    def d(self, a, b, s, g="joint"):
+        return [self.F(a, g, s, r) - self.F(b, g, s, r) for r in self.reps]
+
+    def dirn(self, a, b, g="joint"):
+        return direction([real_sign(self.d(a, b, s, g), True) for s in SEEDS])
+
+
+WORD = {"real-positive": "real_positive", "real-negative": "real_negative", "not real": "not_real"}
+
+
+def score_final(Fn: "Final", pred: Dict, b2: Optional[Dict]) -> List[Dict]:
+    out = []
+
+    def add(line, prediction, outcome, verdict):
+        out.append({"line": line, "prediction": prediction, "outcome": outcome, "verdict": verdict})
+
+    seeds_ok = lambda xs: sum(bool(x) for x in xs) >= 2
+    per_seed = lambda fn: ", ".join(f"{s}: {fv(fn(s), signed=True)}" for s in SEEDS)
+    tol_ok = Fn.has([f"{k}_{n}" for k in ("tmix", "umix") for n in (71, 142, 213)] + ["umix_355"]) \
+        and Fn.has(["gold_I", "teacher_I", "rand_I"])
+
+    # 21
+    if tol_ok:
+        dirs = {n: Fn.dirn(f"tmix_{n}", f"umix_{n}") for n in (71, 142, 213)}
+        kind, n0, dirw = pred["line21"]
+        if kind == "not_real":
+            ok = all(v == "not real" for v in dirs.values())
+            ptxt = "tmix_n − umix_n not real at every n"
+        else:
+            want = "real-positive" if dirw == "higher" else "real-negative"
+            ok = all((dirs[n] == want) if n >= n0 else (dirs[n] == "not real") for n in dirs)
+            ptxt = f"tmix_n − umix_n real from n = {n0}, tmix {dirw}"
+        add(21, ptxt, "; ".join(f"n={n}: {per_seed(lambda s, n=n: Fn.d(f'tmix_{n}', f'umix_{n}', s))} "
+                                 f"({dirs[n]})" for n in dirs), "holds" if ok else "fails")
+    else:
+        add(21, "", "runs missing", "not scored")
+
+    # 22
+    if tol_ok:
+        curve = pred["line22_curve"]
+        levels = CURVE_LEVELS[curve]
+        D = {n: {s: [Fn.F("gold_I", "joint", s, r) - Fn.F(level_track(curve, n), "joint", s, r)
+                     for r in Fn.reps] for s in SEEDS} for n in levels}
+        real_pos = {n: direction([real_sign(D[n][s], True) for s in SEEDS]) == "real-positive"
+                    for n in levels}
+        means = {s: [float(np.mean(D[n][s])) for n in levels] for s in SEEDS}
+        mono = seeds_ok([all(b > a for a, b in zip(means[s], means[s][1:])) for s in SEEDS])
+        shape, n0 = pred["line22_shape"]
+        if shape == "flat":
+            ok_shape = not any(real_pos.values())
+        elif shape == "flat_until":
+            ok_shape = all(real_pos[n] == (n >= n0) for n in levels)
+        else:
+            ok_shape = all(real_pos.values()) and mono
+        under = {n: seeds_ok([all(x < 0.05 for x in D[n][s]) for s in SEEDS]) for n in levels}
+        tol = 0.0
+        for n in levels:
+            if not under[n]:
+                break
+            tol = LEVEL_RATE_F[n]
+        ok_tol = abs(tol - pred["line22_tol_rate"]) < 1e-9
+        add(22, f"{curve}: shape {shape}{'' if n0 is None else ' ' + str(n0)}; loses < 0.05 up "
+                f"to rate {pred['line22_tol_rate']:g}",
+            "; ".join(f"n={n} drop {', '.join(f'{s}: {fv(D[n][s], signed=True)}' for s in SEEDS)}"
+                      f"{' (real)' if real_pos[n] else ''}" for n in levels)
+            + f"; drop increasing on ≥ 2 seeds: {'yes' if mono else 'no'}; tolerance rate {tol:g}",
+            "holds" if ok_shape and ok_tol else
+            "fails: " + ", ".join(k for k, v in (("shape", ok_shape), ("tolerance", ok_tol)) if not v))
+    else:
+        add(22, "", "runs missing", "not scored")
+
+    # 23
+    if tol_ok:
+        gs = Fn.gold_share
+
+        def exceeds(track):
+            return seeds_ok([all(Fn.S(track, "joint", s, r) > 2 * gs[s] for r in Fn.reps) for s in SEEDS])
+
+        ex = {c: {n: exceeds(level_track(c, n)) for n in CURVE_LEVELS[c]} for c in ("tmix", "umix")}
+
+        def from_ok(c, n0):
+            return (not any(ex[c].values())) if n0 is None else \
+                all(ex[c][n] == (n >= n0) for n in CURVE_LEVELS[c])
+
+        okt, oku = from_ok("tmix", pred["line23_tmix_from"]), from_ok("umix", pred["line23_umix"])
+        add(23, f"tmix exceeds 2× gold share from {pred['line23_tmix_from'] or 'never'}; umix "
+                f"{'never' if pred['line23_umix'] is None else 'from ' + str(pred['line23_umix'])}",
+            "; ".join(f"{c} exceeds at " + (", ".join(str(n) for n, v in ex[c].items() if v) or "none")
+                      for c in ex),
+            "holds" if okt and oku else
+            "fails: " + ", ".join(k for k, v in (("tmix", okt), ("umix", oku)) if not v))
+    else:
+        add(23, "", "runs missing", "not scored")
+
+    # 24, 24b
+    for line, sfx, want in ((24, "flash", pred["line24"]), ("24b", "gptoss", (b2 or {}).get("line24b"))):
+        a, b = f"teacher_I_{sfx}", f"rand_I_{sfx}"
+        if want is None:
+            add(line, "", "part B2 not committed (gpt-oss not run)", "not scored")
+        elif not Fn.has([a, b]):
+            add(line, f"{a} − {b} {want}", "runs missing", "not scored")
+        else:
+            obs = Fn.dirn(a, b)
+            add(line, f"{a} − {b} {want}", f"{per_seed(lambda s: Fn.d(a, b, s))} → {obs}",
+                "holds" if WORD[obs] == want else "fails")
+
+    # 25
+    if Fn.has(["relabel_S", "fc_S", "fc_S_relabel", "fc_oracle", "gold_I", "teacher_I"]):
+        parts, txt = {}, []
+        for k, tr in (("line25_fc_S", "fc_S"), ("line25_fc_S_relabel", "fc_S_relabel")):
+            obs = Fn.dirn(tr, "relabel_S")
+            parts[f"{tr} {pred[k]}"] = (obs == "real-positive") == (pred[k] == "beats")
+            txt.append(f"{tr} − relabel_S {per_seed(lambda s, tr=tr: Fn.d(tr, 'relabel_S', s))} ({obs})")
+        pct = pred["line25_oracle_pct"] / 100.0
+        n_gap, counted = 0, 0
+        for s in SEEDS:
+            gap = Fn.d("gold_I", "teacher_I", s)
+            if real_sign(gap, True) != 1:
+                continue
+            n_gap += 1
+            rec = [(Fn.F("fc_oracle", "joint", s, r) - Fn.F("teacher_I", "joint", s, r)) / g
+                   for r, g in zip(Fn.reps, gap)]
+            counted += all(x >= pct for x in rec)
+            txt.append(f"{s}: oracle recovery {fv(rec)}")
+        parts["oracle"] = n_gap >= 2 and counted >= 2
+        add(25, f"fc_S {pred['line25_fc_S']}, fc_S_relabel {pred['line25_fc_S_relabel']} "
+                f"relabel_S; fc_oracle recovers ≥ {pred['line25_oracle_pct']:g}% of gold_I − teacher_I",
+            "; ".join(txt) + ("" if n_gap >= 2 else f"; gap real on {n_gap} of 3 seeds"),
+            "holds" if all(parts.values()) else "fails: " + ", ".join(k for k, v in parts.items() if not v))
+    else:
+        add(25, "", "runs missing", "not scored")
+
+    # 26
+    if Fn.has(["single_near", "single_rand"], ("joint", "joint_balanced")) and \
+            Fn.has(["teacher_I", "gold_I"]):
+        parts, txt = {}, []
+        for tr, k in (("single_near", "line26_near_gap"), ("single_rand", "line26_rand_gap")):
+            gaps = {s: Fn.d("teacher_I", tr, s) for s in SEEDS}
+            parts[tr] = seeds_ok([all(x > pred[k] for x in gaps[s]) for s in SEEDS])
+            txt.append(f"teacher_I − {tr} " + ", ".join(f"{s}: {fv(gaps[s], signed=True)}" for s in SEEDS))
+        pct = pred["line26_bal_pct"] / 100.0
+        n_loss, counted = 0, 0
+        for s in SEEDS:
+            loss = Fn.d("gold_I", "single_near", s)
+            if real_sign(loss, True) != 1:
+                continue
+            n_loss += 1
+            rec = [(Fn.F("single_near", "joint_balanced", s, r) - Fn.F("single_near", "joint", s, r)) / L
+                   for r, L in zip(Fn.reps, loss)]
+            counted += all(x >= pct for x in rec)
+            txt.append(f"{s}: balanced recovery {fv(rec)}")
+        parts["balanced recovery"] = n_loss >= 2 and counted >= 2
+        add(26, f"single_near below teacher_I by > {pred['line26_near_gap']:g}; single_rand by > "
+                f"{pred['line26_rand_gap']:g}; joint_balanced recovers ≥ {pred['line26_bal_pct']:g}% "
+                "of single_near's loss (vs gold_I)",
+            "; ".join(txt),
+            "holds" if all(parts.values()) else "fails: " + ", ".join(k for k, v in parts.items() if not v))
+    else:
+        add(26, "", "runs missing", "not scored")
+
+    # 27
+    res = partb_resolution(Fn.partb, "teacher_I", "rand_I", "joint")
+    if res is None:
+        add(27, "", "Part B runs missing", "not scored")
+    else:
+        parts = {"δ = 0.03": res["tost"][0.03] == pred["line27_d03"],
+                 "δ = 0.05": res["tost"][0.05] == pred["line27_d05"],
+                 "bound": res["cost_bound"] <= pred["line27_bound"],
+                 "MDE": abs(res["mde"] - pred["line27_mde"]) <= pred["line27_mde_tol"]}
+        add(27, f"teacher_I vs rand_I: {pred['line27_d03']} at 0.03, {pred['line27_d05']} at 0.05; "
+                f"cost ≤ {pred['line27_bound']:g}; MDE ≈ {pred['line27_mde']:g} ± {pred['line27_mde_tol']:g}",
+            f"n = {res['n']} draws, mean {res['mean']:+.4f}, 90% CI [{res['ci90'][0]:+.4f}, "
+            f"{res['ci90'][1]:+.4f}] → {res['tost'][0.03]} at 0.03, {res['tost'][0.05]} at 0.05; "
+            f"cost bound {res['cost_bound']:.4f}; MDE {res['mde']:.4f}",
+            "holds" if all(parts.values()) else "fails: " + ", ".join(k for k, v in parts.items() if not v))
+    add(28, "every 'not real' stated with its MDE or TOST result", "reporting rule", "applied")
+
+    # 29
+    if Fn.has(["flash_common", "flashlite_common"]):
+        obs = Fn.dirn("flash_common", "flashlite_common")
+        word = {"real-positive": "higher", "not real": "same", "real-negative": "lower"}[obs]
+        add(29, f"flash_common {pred['line29']} than flashlite_common",
+            f"{per_seed(lambda s: Fn.d('flash_common', 'flashlite_common', s))} → {word}",
+            "holds" if word == pred["line29"] else "fails")
+    else:
+        add(29, "", "runs missing", "not scored")
+    return out
+
+
+def partb_resolution(partb: Dict, a: str, b: str, regime: str) -> Optional[Dict]:
+    from continual.conditions import PARTB_DRAWS, partb_init_seeds
+    from continual.final_stats import resolution
+    keys = [(t, regime, d, i) for t in (a, b) for d in PARTB_DRAWS for i in partb_init_seeds(d)]
+    if not all(k in partb for k in keys):
+        return None
+    diffs = [float(np.mean([partb[(a, regime, d, i)].m["final_macro_f1_all"]
+                            - partb[(b, regime, d, i)].m["final_macro_f1_all"]
+                            for i in partb_init_seeds(d)])) for d in PARTB_DRAWS]
+    return resolution(diffs)
+
+
+def partA_resolution(rq3: Dict, a: str, b: str, regime: str) -> Dict:
+    """§2.5 Part A: unit = task order, 3 inits averaged (primary); 9 runs pooled (secondary)."""
+    from continual.final_stats import resolution
+    per_order = [float(np.mean([rq3[(a, regime, s, r)].m["final_macro_f1_all"]
+                                - rq3[(b, regime, s, r)].m["final_macro_f1_all"] for r in FINAL_REPS]))
+                 for s in SEEDS]
+    pooled = [rq3[(a, regime, s, r)].m["final_macro_f1_all"] - rq3[(b, regime, s, r)].m["final_macro_f1_all"]
+              for s in SEEDS for r in FINAL_REPS]
+    return {"per_order": resolution(per_order), "pooled_9": resolution(pooled)}
+
+
+def framing_final(Fn: "Final", out: List[Dict], part_a: Dict) -> List[str]:
+    """The framing map committed with part B, keyed on observed outcomes."""
+    v = {o["line"]: o["verdict"] for o in out}
+    br = []
+    if v.get(21) == "holds" and v.get(24) == "holds":
+        br.append("21 and 24 hold: 'same rate, same cost' generalises across rates and teachers; "
+                  "keep the title.")
+    if v.get(21, "").startswith("fails"):
+        br.append("21 fails: the headline becomes 'the cost depends on the rate'; report the "
+                  "crossover point.")
+    if v.get(24, "").startswith("fails"):
+        br.append("24 fails for gemini-3.8-flash: the result is teacher-specific; give the error "
+                  "rates and collapse class side by side.")
+    if Fn.has(["relabel_S", "fc_S", "fc_S_relabel"]):
+        win = any(Fn.dirn(t, "relabel_S") == "real-positive" for t in ("fc_S", "fc_S_relabel"))
+        br.append("Correction beats relabelling: the paper's positive result, in the abstract."
+                  if win else "Correction does not beat relabel_S: the practical recipe stays "
+                  "'balance the classes'; report the correction as a negative result.")
+    if Fn.has(["teacher_I_flash"]):
+        own = part_a["breakdown"]["gemini-3.8-flash"]["max_ratio_class"]
+        over = {}
+        for cls in (BROAD, own):
+            over[cls] = sum(all(float(np.mean(Fn.runs[("teacher_I_flash", "joint", s, r)].P["test_pred"][-1]
+                                              == Fn.infos[s].ci[cls]))
+                                > 2 * float(np.mean(Fn.runs[("teacher_I_flash", "joint", s, r)].P["test_gold"]
+                                                    == Fn.infos[s].ci[cls])) for r in Fn.reps)
+                            for s in SEEDS) >= 2
+        if not any(over.values()):
+            br.append(f"Flash abstains rather than collapses: its joint student shows no broad-class "
+                      f"over-prediction ({_short(BROAD)} and its own top class {_short(own)} both "
+                      "≤ 2× gold share), so the 'different shape' claim is Flash-Lite-specific.")
+        else:
+            br.append("Flash's joint student over-predicts a broad class ("
+                      + ", ".join(_short(c) for c, x in over.items() if x)
+                      + "): the collapse shape is not specific to Flash-Lite.")
+    o27 = next((o for o in out if o["line"] == 27 and o["verdict"] != "not scored"), None)
+    if o27 is not None:
+        res = partb_resolution(Fn.partb, "teacher_I", "rand_I", "joint")
+        t3, t5 = res["tost"][0.03], res["tost"][0.05]
+        bound = f" One-sided bound: teacher noise costs at most {res['cost_bound']:.3f} more."
+        if t3 == "equivalent":
+            br.append("Equivalent within 0.03: claim equivalence within 0.03." + bound)
+        elif t5 == "equivalent":
+            br.append("Equivalent within 0.05 only: claim that, and say it does not rule out gaps "
+                      "of 3 to 5 points." + bound)
+        else:
+            br.append("Inconclusive at both margins: keep the resolution wording." + bound)
+    if v.get(29) in ("holds", "fails") and Fn.has(["flash_common", "flashlite_common"]):
+        obs = Fn.dirn("flash_common", "flashlite_common")
+        br.append("On the shared rows Flash's labels train a better student than Flash-Lite's: "
+                  "label quality, not only rowset, separates the teachers." if obs == "real-positive"
+                  else "On the shared rows the two teachers' labels are not really different: the "
+                  "teacher gap comes from which rows each keeps, not label quality there."
+                  if obs == "not real" else "On the shared rows Flash-Lite's labels do better.")
+    return br
+
+
+def prereg_final_b(Fn: "Final", part_a: Dict) -> None:
+    from continual.prereg_final import head_prereg, section, parse_scoring, parse_b2, PART_B_HEADING
+    text = head_prereg()
+    pred = parse_scoring(section(text, PART_B_HEADING))
+    out = score_final(Fn, pred, parse_b2(text))
+    br = framing_final(Fn, out, part_a)
+    header = ["line", "prediction", "outcome", "verdict"]
+    write_table("prereg_outcomes_final", "PREREG lines 21–29 against outcomes", header,
+                [[o[k] for k in header] for o in out],
+                ["Computed by make_tables.py with the final-packet definitions in its source, fixed "
+                 "at Gate 2. Predictions read from PREREG.md at HEAD (final-scoring block).",
+                 "Values: replicate 0, replicate range in brackets."] +
+                ["Framing map, branches that apply: " + " | ".join(br)], out)
+
+
+def table_T18_partA(rq3: Dict) -> None:
+    """§2.5 Part A on the RQ3 runs. Held back until part B is committed (Gate 2 item 4)."""
+    from continual.prereg_final import head_prereg, section, PART_B_HEADING
+    try:
+        section(head_prereg(), PART_B_HEADING)
+    except ValueError:
+        print("final: §2.5 Part A held back until PREREG part B is committed")
+        return
+    rows = []
+    for g in ("joint", "joint_balanced"):
+        for X in ("rand_I", "perm_I"):
+            res = partA_resolution(rq3, "teacher_I", X, g)
+            for unit, r in (("task order (n = 3), primary", res["per_order"]),
+                            ("9 runs pooled, secondary", res["pooled_9"])):
+                rows.append([g, f"teacher_I − {X}", unit, round(r["mean"], 4), round(r["sd"], 4),
+                             f"[{r['ci90'][0]:+.4f}, {r['ci90'][1]:+.4f}]", r["tost"][0.03],
+                             r["tost"][0.05], round(r["cost_bound"], 4), round(r["mde"], 4)])
+    write_table("T18_resolution_partA", "T18 (Part A): resolution and equivalence on the RQ3 runs",
+                ["regime", "comparison", "unit", "mean", "sd", "90% CI", "TOST 0.03", "TOST 0.05",
+                 "cost bound", "MDE"], rows,
+                ["continual/final_stats.py. Cost bound = max(0, −L), L the lower end of the 90% CI.",
+                 "The 9-run version pools across task orders; joint doesn't use the task split, "
+                 "so its runs are close to independent."])
+
+
+def final(hash_rq3: Optional[str] = None) -> None:
+    part_a = final_part_a()
+    print("final: T13, T13b, PREREG 18-20 written")
+    condition_stats()
+    print("final: condition stats written")
+    table_T19()
+    rq3, _, _ = select_rq3_runs(hash_rq3)
+    if rq3 is not None:
+        table_T18_partA(rq3)
+    runs, partb, hashes = select_final_runs()
+    if not runs and not partb:
+        print("final: no final-packet sweep runs yet; PREREG 21-29 not scored")
+        return
+    infos = {s: SplitInfo(s) for s in SEEDS}
+    prereg_final_b(Final(runs, partb, rq3, infos), part_a)
+    print(f"final: PREREG 21-29 scored (runs at {hashes})")
+
+
 def main():
     ap = argparse.ArgumentParser(description="Phase 7 and RQ3 tables and figures")
-    ap.add_argument("--only", choices=["all", "phase7", "rq3"], default="all")
+    ap.add_argument("--only", choices=["all", "phase7", "rq3", "final"], default="all")
     ap.add_argument("--hash-primary", default=None)
     ap.add_argument("--hash-fixed", default=None)
     ap.add_argument("--hash-rq3", default=None)
@@ -1440,6 +2156,8 @@ def main():
         phase7(args.hash_primary, args.hash_fixed)
     if args.only in ("all", "rq3"):
         rq3(args.hash_rq3)
+    if args.only in ("all", "final"):
+        final(args.hash_rq3)
 
 
 if __name__ == "__main__":

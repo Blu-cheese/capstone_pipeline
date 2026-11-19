@@ -322,7 +322,10 @@ def test_9_phase7_tables_unchanged():
     new_tables = sorted((root / "tables").iterdir())
     phase7_names = {p.name for p in (real / "tables").iterdir()
                     if not p.name.startswith(("T7", "T8", "T9", "T10", "T11", "T12", "E1", "E2",
-                                              "prereg_outcomes_rq3"))}
+                                              "prereg_outcomes_rq3",
+                                              # final packet (FINAL_PACKET_SPEC)
+                                              "T13", "T14", "T15", "T16", "T17", "T18", "T19",
+                                              "final_", "prereg_outcomes_final"))}
     diffs = [p.name for p in new_tables if p.read_bytes() != (real / "tables" / p.name).read_bytes()]
     check(f"9: all {len(new_tables)} Phase 7 table files rebuild byte-identical (the full set)",
           not diffs and {p.name for p in new_tables} == phase7_names and len(new_tables) == 22,
