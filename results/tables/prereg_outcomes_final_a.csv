@@ -1,0 +1,5 @@
+line,prediction,outcome,verdict
+18(a),a class with count ratio ≥ 3,highest ratio 1.629 (per:friends),FAILED
+18(b),highest-ratio class is per:other_family,per:friends (1.629); per:other_family 1.077,FAILED
+19,"error rate on both-in-17 rows in [0.2, 0.35]",0.1613 (181 of 1122),FAILED
+20,"I_flash size in [800, 1100]",1122,FAILED

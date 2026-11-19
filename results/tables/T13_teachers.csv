@@ -1,0 +1,19 @@
+measure,gemini-2.5-flash-lite,gemini-3.8-flash
+"labelled rows of 2,018",2018,2018
+"agreement, all rows",37.4%,71.8%
+"agreement, both-in-17 rows",60.3%,83.9%
+I_T size (both in 17),710,1122
+error rate on I_T,0.3972 (282),0.1613 (181)
+teacher track (teacher in 17),879,1231
+  correct,428,941
+  wrong in space,282,181
+  asserted where gold is unanswerable,125,85
+"  gold outside the 17, other",44,24
+gold-in-17 rows lost (teacher label outside the 17),"617 (acquaintance 319, unanswerable 274, dates 7, origin 4)","205 (unanswerable 126, dates 68, client 4, boss 2)"
+gold unanswerable rows,471,471
+teacher 'unanswerable' answers,606,545
+  of which gold unanswerable (correct abstentions),277,378
+  of which gold in the 17 (lost rows),274,126
+"  of which gold outside the 17, other",55,41
+"top 3 over-predicted (count ratio, all rows)","other_family 5.54, works 1.53, employee_or_member_of 1.28","friends 1.63, spouse 1.40, title 1.17"
+teacher labels outside the 17 (top 4),"unanswerable 606, acquaintance 442, residents_of_place 19, visitors_of_place 14","unanswerable 545, dates 76, siblings 61, visitors_of_place 20"
