@@ -1,0 +1,7 @@
+gemini-3.8-flash cache backup (FINAL_PACKET_SPEC §1.4, after the full relabel, Nov 19 2026)
+archive: data/backups/gemini-3.8-flash_cache_20261119.tar.gz (gitignored; copy it off this machine)
+created: 2026-11-19T07:16:27Z
+contents: data/cache/teacher_cache/gemini-3.8-flash/ and data/labeled/gemini-3.8-flash/ (402 files)
+archive sha256: 0c30659ba0168ca43bbcfc15cd9b9d182e7cbb8d7c80f662879d6ca338274381
+per-file sha256 of the cache: results/teacher_caches/gemini-3.8-flash.sha256 (sha256 a80bfb853b95b42ea40bbfd158cb1c31d717ac0f532cdfa7797f45451a1f9e3c)
+data/labeled/gemini-3.8-flash/dialogre_train.json sha256: ed6643fb7053d6e03a92a8c623a01d5b0b040427f79602a4cdf9dc2f4c032e35

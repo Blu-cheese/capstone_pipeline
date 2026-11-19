@@ -1,0 +1,56 @@
+{
+  "model": "gemini-3.8-flash",
+  "reasoning_setting": "thinking_level=low",
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai",
+  "prompt_version": "v2",
+  "split": "train",
+  "limit": 400,
+  "dialogues": 400,
+  "pairs": 2144,
+  "cache_hits": 0,
+  "new_requests": 400,
+  "deferred": 0,
+  "failed_dialogues": [],
+  "failed_dialogue_pairs": 0,
+  "max_attempts": 3,
+  "attempt_outcomes": {
+    "ok": 400
+  },
+  "attempts_per_dialogue": {
+    "1": 400
+  },
+  "transport_errors_logged": 0,
+  "unlabelled_pairs_in_ok_dialogues": 0,
+  "multilabel_dropped": 103,
+  "rows": 2041,
+  "recap_counts": {
+    "attempts_total": 400,
+    "answers_ok": 400,
+    "rejections": 0,
+    "rejections_by_status": {},
+    "cut_off_answers": 0,
+    "empty_answers": 0,
+    "unparseable_answers": 0,
+    "out_of_set_answers": 0,
+    "malformed_responses": 0,
+    "dialogues_needing_retry": 0
+  },
+  "usage_totals_over_all_attempts": {
+    "completion_tokens": 35432,
+    "prompt_tokens": 518887,
+    "total_tokens": 570145
+  },
+  "tokens": {
+    "prompt": 518887,
+    "output_billed": 51258,
+    "thinking_or_reasoning": 15826
+  },
+  "cost_estimate_usd": 0.5814,
+  "price": {
+    "input": 0.75,
+    "output": 3.75,
+    "note": "USD per 1M tokens, Gemini API paid tier through 2026-12-31 (doubles 2027-01-01); output includes thinking"
+  },
+  "labeller_git": "a5039ac",
+  "written_utc": "2026-11-19T07:15:38Z"
+}
