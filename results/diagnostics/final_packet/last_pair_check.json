@@ -1,0 +1,210 @@
+{
+  "gemini-2.5-flash-lite": {
+    "counts": {
+      "dialogues_ok": 400,
+      "pairs_asked": 2144,
+      "items_returned": 2121,
+      "answers_short": 23,
+      "dialogues_with_gap": 23,
+      "unlabelled_pairs": 23,
+      "unlabelled_last_pair": 23,
+      "unlabelled_in_answer_one_short": 23,
+      "min_pairs_in_dialogue_with_gap": 7
+    },
+    "dialogue_sizes_with_gap": {
+      "7": 11,
+      "8": 4,
+      "9": 5,
+      "10": 1,
+      "12": 1,
+      "14": 1
+    },
+    "missing": [
+      {
+        "dialogue_id": "train_0014",
+        "index": 6,
+        "n_pairs": 7,
+        "n_items": 6,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0020",
+        "index": 7,
+        "n_pairs": 8,
+        "n_items": 7,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0021",
+        "index": 13,
+        "n_pairs": 14,
+        "n_items": 13,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0061",
+        "index": 6,
+        "n_pairs": 7,
+        "n_items": 6,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0089",
+        "index": 7,
+        "n_pairs": 8,
+        "n_items": 7,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0094",
+        "index": 7,
+        "n_pairs": 8,
+        "n_items": 7,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0095",
+        "index": 8,
+        "n_pairs": 9,
+        "n_items": 8,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0112",
+        "index": 6,
+        "n_pairs": 7,
+        "n_items": 6,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0114",
+        "index": 6,
+        "n_pairs": 7,
+        "n_items": 6,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0135",
+        "index": 7,
+        "n_pairs": 8,
+        "n_items": 7,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0145",
+        "index": 8,
+        "n_pairs": 9,
+        "n_items": 8,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0154",
+        "index": 6,
+        "n_pairs": 7,
+        "n_items": 6,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0175",
+        "index": 6,
+        "n_pairs": 7,
+        "n_items": 6,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0200",
+        "index": 6,
+        "n_pairs": 7,
+        "n_items": 6,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0205",
+        "index": 6,
+        "n_pairs": 7,
+        "n_items": 6,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0224",
+        "index": 8,
+        "n_pairs": 9,
+        "n_items": 8,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0238",
+        "index": 6,
+        "n_pairs": 7,
+        "n_items": 6,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0255",
+        "index": 8,
+        "n_pairs": 9,
+        "n_items": 8,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0278",
+        "index": 6,
+        "n_pairs": 7,
+        "n_items": 6,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0296",
+        "index": 8,
+        "n_pairs": 9,
+        "n_items": 8,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0335",
+        "index": 9,
+        "n_pairs": 10,
+        "n_items": 9,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0371",
+        "index": 11,
+        "n_pairs": 12,
+        "n_items": 11,
+        "is_last": true
+      },
+      {
+        "dialogue_id": "train_0380",
+        "index": 6,
+        "n_pairs": 7,
+        "n_items": 6,
+        "is_last": true
+      }
+    ]
+  },
+  "gemini-3.8-flash": {
+    "counts": {
+      "dialogues_ok": 400,
+      "pairs_asked": 2144,
+      "items_returned": 2144,
+      "unlabelled_pairs": 0,
+      "unlabelled_last_pair": 0,
+      "unlabelled_in_answer_one_short": 0,
+      "min_pairs_in_dialogue_with_gap": null
+    },
+    "dialogue_sizes_with_gap": {},
+    "missing": []
+  },
+  "overlap": {
+    "dialogues_answered_by_both": 400,
+    "lite_gaps": 23,
+    "flash_gaps": 0,
+    "lite_gaps_flash_labelled": 23,
+    "both_unlabelled": 0
+  },
+  "dialogues_with_7plus_pairs": {
+    "n": 125,
+    "pairs": 1209
+  }
+}
