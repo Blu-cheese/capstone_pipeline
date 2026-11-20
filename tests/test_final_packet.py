@@ -602,6 +602,8 @@ def test_tables_and_figures_build():
         pred = parse_scoring(section(with_b(), PART_B_HEADING))
         outc = MT.score_final(Fn, pred, None)
         br = MT.framing_final(Fn, outc, MT.final_part_a())
+        partial = MT.final_tables(MT.Final({k: v for k, v in Fn.runs.items() if not k[0].startswith("tmix")},
+                                           {}, {}, Fn.infos))
     finally:
         MT.TABLE_DIR, MT.FIG_DIR = real_t, real_f
     check("tables: T14, T15, T16, T17, T18 Part B and F3 build from a full synthetic grid",
@@ -616,9 +618,11 @@ def test_tables_and_figures_build():
     check("scoring: every line 21-29 gets a verdict on the full grid",
           all(o["verdict"] != "not scored" for o in outc if o["line"] != "24b"))
     check("framing: branches computed on the full grid", len(br) >= 3, str(len(br)))
-    check("tables: a missing part is skipped, not crashed",
-          MT.final_tables(MT.Final({k: v for k, v in Fn.runs.items() if not k[0].startswith("tmix")},
-                                   {}, {}, Fn.infos)) == ["T15", "T16", "T17"])
+    check("tables: a missing part is skipped, not crashed", partial == ["T15", "T16", "T17"], str(partial))
+    check("tables: nothing synthetic written to results/",
+          not any((real_t / f"{n}.md").exists() for n in ("T14_tolerance", "T15_flash", "T16_correction",
+                                                          "T17_worst_case", "T18_resolution_partB"))
+          and not (real_f / "F3_tolerance_curve.png").exists())
 
 
 if __name__ == "__main__":
