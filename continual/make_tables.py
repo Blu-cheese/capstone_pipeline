@@ -2127,9 +2127,297 @@ def table_T18_partA(rq3: Dict) -> None:
                  "so its runs are close to independent."])
 
 
+# --------------------------------------------- T14 to T18 and F3 / F4
+# Presentation only (written at Gate 2, before any sweep run): PREREG 21-29 are
+# scored by score_final above. Values: replicate 0 with the replicate range in
+# brackets; per task order, no cross-seed mean.
+
+CL3_REGIMES = ("joint", "joint_balanced", "replay")
+FLASH_OWN = "per:friends"          # Flash's highest count ratio (T13b), asserted in final()
+
+
+def _acc(Fn: "Final", c, g, s, r) -> float:
+    m = Fn.runs[(c, g, s, r)].m
+    return m["final_accuracy"] if g in RQ3_JOINT else m["observed_accuracy_after_task"][-1]
+
+
+def _share(Fn: "Final", c, g, s, r, cls: str = BROAD) -> float:
+    return float(np.mean(Fn.runs[(c, g, s, r)].P["test_pred"][-1] == Fn.infos[s].ci[cls]))
+
+
+def _vals(Fn, fn, c, g, s, **kw):
+    return [fn(Fn, c, g, s, r, **kw) if kw else fn(Fn, c, g, s, r) for r in Fn.reps]
+
+
+def _cells(Fn, fn, c, g, pct=False, **kw):
+    return [fv(_vals(Fn, fn, c, g, s, **kw), pct=pct) for s in SEEDS]
+
+
+def _diff_cells(Fn, a, b, g="joint"):
+    out = []
+    for s in SEEDS:
+        d = Fn.d(a, b, s, g)
+        out.append(fv(d, signed=True) + (" real" if real_sign(d, True) else ""))
+    return out + [Fn.dirn(a, b, g)]
+
+
+def _F(Fn, c, g, s, r):
+    return Fn.F(c, g, s, r)
+
+
+def _csv(Fn, tracks, regimes, extra=None):
+    rows = []
+    for c in tracks:
+        for g in regimes:
+            for s in SEEDS:
+                for r in Fn.reps:
+                    run = Fn.runs[(c, g, s, r)]
+                    rows.append({"track": c, "regime": g, "seed": s, "replicate": r,
+                                 "macro_f1": run.m["final_macro_f1_all"],
+                                 "accuracy": round(_acc(Fn, c, g, s, r), 6),
+                                 "share_other_family": round(_share(Fn, c, g, s, r), 6),
+                                 **({k: fn(Fn, c, g, s, r) for k, fn in extra.items()} if extra else {}),
+                                 "run_dir": run.dir.name})
+    return rows
+
+
+def table_T14(Fn: "Final") -> bool:
+    tracks = [f"{k}_{n}" for k in ("tmix", "umix") for n in (71, 142, 213)] + ["umix_355"]
+    if not Fn.has(tracks + ["gold_I", "teacher_I", "rand_I"], CL3_REGIMES):
+        return False
+    header = ["curve", "n", "rate", "track", "regime"] + \
+             [f"{s} F1" for s in SEEDS] + [f"{s} acc" for s in SEEDS] + [f"{s} share %" for s in SEEDS]
+    rows, seen = [], []
+    for curve in ("tmix", "umix"):
+        for n in (0,) + CURVE_LEVELS[curve]:
+            tr = level_track(curve, n)
+            seen.append(tr)
+            for g in CL3_REGIMES:
+                rows.append([curve, n, f"{LEVEL_RATE_F[n]:g}", tr, g] + _cells(Fn, _F, tr, g)
+                            + _cells(Fn, _acc, tr, g) + _cells(Fn, _share, tr, g, pct=True))
+    write_table("T14_tolerance", "T14: noise-tolerance curve on I (§2.1)", header, rows,
+                ["n = noisy rows of 710; n = 0 is gold_I and n = 282 is teacher_I (tmix) or "
+                 "rand_I (umix), from the RQ3 runs. tmix: teacher labels on n of the 282 "
+                 "teacher-error rows; umix: n uniform flips. Nested within each draw.",
+                 "F1 = final 17-class test macro-F1; acc = test accuracy; share = % of test "
+                 f"predictions to {BROAD} (gold test share {100 * Fn.gold_share[SEEDS[0]]:.1f}%).",
+                 "Replicate 0 with the replicate range in brackets (init s + 100r; the draw "
+                 "changes with r too)."],
+                _csv(Fn, list(dict.fromkeys(seen)), CL3_REGIMES))
+    return True
+
+
+def table_T15(Fn: "Final") -> bool:
+    from continual.conditions import FLASH_TRACKS
+    if not Fn.has(list(FLASH_TRACKS), CL3_REGIMES):
+        return False
+    own = lambda F_, c, g, s, r: _share(F_, c, g, s, r, FLASH_OWN)
+    header = ["track", "regime"] + [f"{s} F1" for s in SEEDS] + \
+             [f"{s} other_family %" for s in SEEDS] + [f"{s} {_short(FLASH_OWN)} %" for s in SEEDS]
+    rows = [[c, g] + _cells(Fn, _F, c, g) + _cells(Fn, _share, c, g, pct=True)
+            + _cells(Fn, own, c, g, pct=True) for c in FLASH_TRACKS for g in CL3_REGIMES]
+    gold = Fn.runs[("gold_I_flash", "joint", SEEDS[0], 0)].P["test_gold"]
+    gs_own = float(np.mean(gold == Fn.infos[SEEDS[0]].ci[FLASH_OWN]))
+    write_table("T15_flash", "T15: gemini-3.8-flash label conditions on I_flash (§2.2)", header, rows,
+                [f"I_flash = 1,122 rows (gold and Flash both in the 17), ε = 0.161 (181 errors).",
+                 f"Shares: % of test predictions to {BROAD} (gold share "
+                 f"{100 * Fn.gold_share[SEEDS[0]]:.1f}%) and to Flash's own most over-predicted "
+                 f"class {FLASH_OWN} (gold share {100 * gs_own:.1f}%).",
+                 "Replicate 0 with the replicate range in brackets."],
+                _csv(Fn, list(FLASH_TRACKS), CL3_REGIMES, {"share_flash_own": lambda F_, c, g, s, r:
+                                                           round(own(F_, c, g, s, r), 6)}))
+    comps = [("teacher_I_flash − rand_I_flash", "teacher_I_flash", "rand_I_flash", "joint"),
+             ("teacher_I_flash − perm_I_flash", "teacher_I_flash", "perm_I_flash", "joint"),
+             ("teacher_I_flash − gold_I_flash", "teacher_I_flash", "gold_I_flash", "joint")]
+    rows2 = [[name, g] + _diff_cells(Fn, a, b, g) for name, a, b, g in comps]
+    for c in FLASH_TRACKS:
+        rows2.append([f"Δ_replay {c}", "replay − joint"] + _diff_cells2(Fn, c, "replay", "joint"))
+        rows2.append([f"Δ_bal {c}", "joint_balanced − joint"] + _diff_cells2(Fn, c, "joint_balanced", "joint"))
+    write_table("T15b_flash_comparisons", "T15b: Flash comparisons (T10's equivalents)",
+                ["comparison", "regime"] + [str(s) for s in SEEDS] + ["2 of 3"], rows2,
+                ["real = |Δ| > 0.03 and the replicate range doesn't cross zero; the last column "
+                 "applies the 2-of-3 rule. Paired by replicate."])
+    return True
+
+
+def _diff_cells2(Fn, c, ga, gb):
+    out, signs = [], []
+    for s in SEEDS:
+        d = [Fn.F(c, ga, s, r) - Fn.F(c, gb, s, r) for r in Fn.reps]
+        sg = real_sign(d, True)
+        signs.append(sg)
+        out.append(fv(d, signed=True) + (" real" if sg else ""))
+    return out + [direction(signs)]
+
+
+def table_T16(Fn: "Final") -> bool:
+    tracks = ["gold_I", "teacher_I", "relabel_S", "fc_S", "fc_S_relabel", "fc_oracle"]
+    if not Fn.has(tracks, JOINT2_REGIMES):
+        return False
+    rows = [[c, g] + _cells(Fn, _F, c, g) for g in JOINT2_REGIMES for c in tracks]
+    write_table("T16_correction", "T16: forward correction on I (§2.3)",
+                ["track", "regime"] + [f"{s} F1" for s in SEEDS], rows,
+                ["fc_S: T-hat from the 71-row gold sample S; fc_S_relabel: S relabelled to "
+                 "gold with identity on S; fc_oracle: T* from all 710 rows (diagnostic upper "
+                 "bound). relabel_S is the fair baseline.",
+                 "Replicate 0 with the replicate range in brackets (S is fixed per task order)."],
+                _csv(Fn, tracks, JOINT2_REGIMES))
+    rows2 = [[f"{a} − {b}", g] + _diff_cells(Fn, a, b, g) for g in JOINT2_REGIMES
+             for a, b in (("fc_S", "relabel_S"), ("fc_S_relabel", "relabel_S"),
+                          ("relabel_S", "teacher_I"), ("fc_oracle", "teacher_I"),
+                          ("gold_I", "teacher_I"))]
+    write_table("T16b_correction_comparisons", "T16b: correction comparisons",
+                ["comparison", "regime"] + [str(s) for s in SEEDS] + ["2 of 3"], rows2,
+                ["real = |Δ| > 0.03 and the replicate range doesn't cross zero."])
+    return True
+
+
+def table_T17(Fn: "Final") -> bool:
+    tracks = ["gold_I", "teacher_I", "rand_I", "single_rand", "single_near"]
+    if not Fn.has(tracks, CL3_REGIMES):
+        return False
+    rows = [[c, g] + _cells(Fn, _F, c, g) + _cells(Fn, _share, c, g, pct=True)
+            for c in tracks for g in CL3_REGIMES]
+    write_table("T17_worst_case", "T17: single-target worst case on I (§2.4)",
+                ["track", "regime"] + [f"{s} F1" for s in SEEDS] + [f"{s} other_family %" for s in SEEDS],
+                rows, ["single_rand / single_near: 282 rows (the teacher's error count) flipped to "
+                       f"{BROAD}, drawn uniformly / nearest its gold prototype. Not an optimised attack.",
+                       "Replicate 0 with the replicate range in brackets."],
+                _csv(Fn, tracks, CL3_REGIMES))
+    rows2 = [[f"{a} − {b}", g] + _diff_cells(Fn, a, b, g) for g in CL3_REGIMES
+             for a, b in (("single_near", "teacher_I"), ("single_rand", "teacher_I"),
+                          ("single_near", "single_rand"))]
+    rows2 += [[f"Δ_bal {c}", "joint_balanced − joint"] + _diff_cells2(Fn, c, "joint_balanced", "joint")
+              for c in ("single_near", "single_rand")]
+    write_table("T17b_worst_case_comparisons", "T17b: worst-case comparisons",
+                ["comparison", "regime"] + [str(s) for s in SEEDS] + ["2 of 3"], rows2,
+                ["real = |Δ| > 0.03 and the replicate range doesn't cross zero."])
+    return True
+
+
+def table_T18_partB(Fn: "Final") -> bool:
+    rows = []
+    for g in JOINT2_REGIMES:
+        for X in ("rand_I", "perm_I"):
+            r = partb_resolution(Fn.partb, "teacher_I", X, g)
+            if r is None:
+                return False
+            rows.append([g, f"teacher_I − {X}", r["n"], round(r["mean"], 4), round(r["sd"], 4),
+                         f"[{r['ci90'][0]:+.4f}, {r['ci90'][1]:+.4f}]", r["tost"][0.03],
+                         r["tost"][0.05], round(r["cost_bound"], 4), round(r["mde"], 4)])
+    write_table("T18_resolution_partB", "T18 (Part B): resolution and equivalence, 10 draws × 5 inits",
+                ["regime", "comparison", "n draws", "mean", "sd", "90% CI", "TOST 0.03", "TOST 0.05",
+                 "cost bound", "MDE"], rows,
+                ["Unit = draw (seeds 1001-1010); each value is the mean over its 5 inits of the "
+                 "paired difference (same init). teacher_I has no draw, so its spread is init only.",
+                 "Cost bound = max(0, −L), L the lower end of the 90% CI ([5]'s direction)."])
+    return True
+
+
+JOINT2_REGIMES = ("joint", "joint_balanced")
+
+
+def figure_F3(Fn: "Final") -> bool:
+    tracks = [f"{k}_{n}" for k in ("tmix", "umix") for n in (71, 142, 213)] + ["umix_355"]
+    if not Fn.has(tracks + ["gold_I", "teacher_I", "rand_I"], CL3_REGIMES):
+        return False
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    colour = {"tmix": "#eb6834", "umix": "#2a78d6"}
+    label = {"tmix": "teacher noise (tmix)", "umix": "uniform noise (umix)"}
+    metrics = [("macro-F1", _F), ("accuracy", _acc), (f"{_short(BROAD)} share", _share)]
+    fig, axes = plt.subplots(3, 3, figsize=(11, 9), facecolor=SURFACE, sharex=True)
+    for j, g in enumerate(CL3_REGIMES):
+        for i, (mname, fn) in enumerate(metrics):
+            ax = axes[i][j]
+            _style(ax)
+            for curve, off in (("tmix", -0.004), ("umix", 0.004)):
+                xs, means = [], []
+                for n in (0,) + CURVE_LEVELS[curve]:
+                    tr = level_track(curve, n)
+                    vals = [fn(Fn, tr, g, s, r) for s in SEEDS for r in Fn.reps]
+                    x = LEVEL_RATE_F[n]
+                    ax.scatter([x + off] * len(vals), vals, s=10, color=colour[curve], alpha=0.45,
+                               linewidths=0, zorder=2)
+                    xs.append(x)
+                    means.append(float(np.mean(vals)))
+                ax.plot(xs, means, color=colour[curve], linewidth=1.6, zorder=3,
+                        label=label[curve] if (i, j) == (0, 0) else None)
+            ax.set_xticks(sorted(LEVEL_RATE_F.values()))
+            ax.set_xticklabels(["0", ".10", ".20", ".30", ".397", ".50"], fontsize=8)
+            if i == 2:
+                ax.axhline(Fn.gold_share[SEEDS[0]], color=MUTED, linewidth=1, linestyle="--", zorder=1,
+                           label="gold test share" if j == 0 else None)
+                ax.set_xlabel("noise rate (n / 710)", fontsize=8, color=INK2)
+            if i == 0:
+                ax.set_title(g, fontsize=10, color=INK, loc="left")
+            if j == 0:
+                ax.set_ylabel(mname, fontsize=9, color=INK2)
+    handles, labels = [], []
+    for ax in (axes[0][0], axes[2][0]):
+        h, l = ax.get_legend_handles_labels()
+        handles += h
+        labels += l
+    fig.legend(handles, labels, loc="upper right", frameon=False, fontsize=8, ncol=3)
+    fig.text(0.01, 0.01, "One point per run (3 task orders × 3 replicates); line through the "
+             "mean per level. Rate 0 = gold_I; 0.397 = teacher_I / rand_I (RQ3 runs).",
+             fontsize=7.5, color=MUTED)
+    fig.tight_layout(rect=(0, 0.03, 1, 0.96))
+    FIG_DIR.mkdir(parents=True, exist_ok=True)
+    fig.savefig(FIG_DIR / "F3_tolerance_curve.png", dpi=150, facecolor=SURFACE)
+    plt.close(fig)
+    return True
+
+
+def figure_F4(part_a: Dict) -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    B = part_a["breakdown"]
+    teachers = list(B)
+    names = sorted(B[teachers[0]]["count_ratio"],
+                   key=lambda c: -B[teachers[0]]["count_ratio"][c]["ratio"])
+    colour = {"gemini-2.5-flash-lite": "#eb6834", "gemini-3.8-flash": "#2a78d6"}
+    fig, ax = plt.subplots(figsize=(8, 6.5), facecolor=SURFACE)
+    _style(ax)
+    ax.grid(axis="y", visible=False)
+    ax.grid(axis="x", color=GRID, linewidth=0.6)
+    h = 0.38
+    for k, t in enumerate(teachers):
+        ys = [i + (k - 0.5) * h for i in range(len(names))]
+        ax.barh(ys, [B[t]["count_ratio"][c]["ratio"] for c in names], height=h,
+                color=colour.get(t, INK2), label=t, zorder=2)
+    ax.axvline(1.0, color=INK2, linewidth=1, zorder=3)
+    ax.set_yticks(range(len(names)))
+    ax.set_yticklabels([_short(c) for c in names], fontsize=8, color=INK2)
+    ax.invert_yaxis()
+    ax.set_xlabel("teacher count / gold count (2,018 train rows)", fontsize=9, color=INK2)
+    ax.set_title("Per-class count ratio by teacher", fontsize=11, color=INK, loc="left")
+    ax.legend(frameon=False, fontsize=8, loc="lower right")
+    fig.text(0.01, 0.01, "1.0 = the teacher uses the class as often as gold. gpt-oss-20b not run.",
+             fontsize=7.5, color=MUTED)
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    FIG_DIR.mkdir(parents=True, exist_ok=True)
+    fig.savefig(FIG_DIR / "F4_count_ratios.png", dpi=150, facecolor=SURFACE)
+    plt.close(fig)
+
+
+def final_tables(Fn: "Final") -> List[str]:
+    """Every presentation table and figure whose runs exist; returns what was built."""
+    built = []
+    for name, fn in (("T14", table_T14), ("T15", table_T15), ("T16", table_T16),
+                     ("T17", table_T17), ("T18 Part B", table_T18_partB), ("F3", figure_F3)):
+        if fn(Fn):
+            built.append(name)
+    return built
+
+
 def final(hash_rq3: Optional[str] = None) -> None:
     part_a = final_part_a()
-    print("final: T13, T13b, PREREG 18-20 written")
+    assert part_a["breakdown"]["gemini-3.8-flash"]["max_ratio_class"] == FLASH_OWN
+    figure_F4(part_a)
+    print("final: T13, T13b, PREREG 18-20, F4 written")
     condition_stats()
     print("final: condition stats written")
     table_T19()
@@ -2141,7 +2429,9 @@ def final(hash_rq3: Optional[str] = None) -> None:
         print("final: no final-packet sweep runs yet; PREREG 21-29 not scored")
         return
     infos = {s: SplitInfo(s) for s in SEEDS}
-    prereg_final_b(Final(runs, partb, rq3, infos), part_a)
+    Fn = Final(runs, partb, rq3, infos)
+    print(f"final: tables and figures built: {', '.join(final_tables(Fn)) or 'none yet'}")
+    prereg_final_b(Fn, part_a)
     print(f"final: PREREG 21-29 scored (runs at {hashes})")
 
 

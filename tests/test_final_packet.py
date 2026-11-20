@@ -567,6 +567,60 @@ def test_t19_reproductions():
               t19_check(run.dir, tr, s) is None)
 
 
+def fake_final():
+    """Every final-packet and endpoint run as a synthetic Run, for the table builders."""
+    rng = np.random.default_rng(0)
+    infos = {s: MT.SplitInfo(s) for s in SEEDS}
+    y = np.array(C.load_condition("gold_I", 1234, 0)["labels"])     # any 17-class vector
+    gold = rng.integers(0, 17, 1144)
+    tracks = (list(C.FINAL_TRACKS) + ["gold_I", "teacher_I", "rand_I", "perm_I"])
+    runs = {}
+    for t in tracks:
+        regimes = C.FINAL_REGIMES.get(t, ("joint", "joint_balanced", "replay"))
+        for g in regimes:
+            for s in SEEDS:
+                for r in C.REPLICATES:
+                    pred = np.where(rng.random(1144) < 0.5, gold, rng.integers(0, 17, 1144))
+                    m = {"final_macro_f1_all": float(rng.random()), "final_accuracy": float(rng.random()),
+                         "observed_accuracy_after_task": [0.1, 0.2, float(rng.random())]}
+                    runs[(t, g, s, r)] = SimpleNamespace(m=m, P={"test_pred": pred[None], "test_gold": gold},
+                                                         dir=Path(f"fake_{t}_{g}_{s}_{r}"))
+    partb = {(t, g, d, i): SimpleNamespace(m={"final_macro_f1_all": float(rng.random())})
+             for t in C.PARTB_TRACKS for g in ("joint", "joint_balanced")
+             for d in C.PARTB_DRAWS for i in C.partb_init_seeds(d)}
+    return MT.Final(runs, partb, {}, infos)
+
+
+def test_tables_and_figures_build():
+    Fn = fake_final()
+    out = tmp("test_fp_final_tables_")
+    real_t, real_f = MT.TABLE_DIR, MT.FIG_DIR
+    MT.TABLE_DIR, MT.FIG_DIR = out / "tables", out / "figures"
+    try:
+        built = MT.final_tables(Fn)
+        MT.figure_F4(MT.final_part_a())
+        pred = parse_scoring(section(with_b(), PART_B_HEADING))
+        outc = MT.score_final(Fn, pred, None)
+        br = MT.framing_final(Fn, outc, MT.final_part_a())
+    finally:
+        MT.TABLE_DIR, MT.FIG_DIR = real_t, real_f
+    check("tables: T14, T15, T16, T17, T18 Part B and F3 build from a full synthetic grid",
+          built == ["T14", "T15", "T16", "T17", "T18 Part B", "F3"], str(built))
+    names = {p.name for p in (out / "tables").iterdir()}
+    want = {f"{t}.{e}" for t in ("T14_tolerance", "T15_flash", "T15b_flash_comparisons",
+                                  "T16_correction", "T16b_correction_comparisons", "T17_worst_case",
+                                  "T17b_worst_case_comparisons", "T18_resolution_partB") for e in ("md", "csv")}
+    check("tables: every expected file written", want <= names, str(sorted(want - names)))
+    check("figures: F3 and F4 written",
+          {p.name for p in (out / "figures").iterdir()} >= {"F3_tolerance_curve.png", "F4_count_ratios.png"})
+    check("scoring: every line 21-29 gets a verdict on the full grid",
+          all(o["verdict"] != "not scored" for o in outc if o["line"] != "24b"))
+    check("framing: branches computed on the full grid", len(br) >= 3, str(len(br)))
+    check("tables: a missing part is skipped, not crashed",
+          MT.final_tables(MT.Final({k: v for k, v in Fn.runs.items() if not k[0].startswith("tmix")},
+                                   {}, {}, Fn.infos)) == ["T15", "T16", "T17"])
+
+
 if __name__ == "__main__":
     test_1_existing_outputs()
     test_1_old_tables_unchanged()
@@ -582,5 +636,6 @@ if __name__ == "__main__":
     test_scoring_rules()
     test_partb_and_fc_run_dirs()
     test_t19_reproductions()
+    test_tables_and_figures_build()
     print(f"\n{_passed} passed, {_failed} failed")
     sys.exit(1 if _failed else 0)
