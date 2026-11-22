@@ -1,0 +1,20 @@
+{"L_cls": 3.503174, "dev_macro_f1_seen": 0.12237, "epoch": 0, "loss": 3.503174, "task": 1}
+{"L_cls": 2.696167, "dev_macro_f1_seen": 0.119207, "epoch": 1, "loss": 2.696167, "task": 1}
+{"L_cls": 2.1715, "dev_macro_f1_seen": 0.148331, "epoch": 2, "loss": 2.1715, "task": 1}
+{"L_cls": 1.844736, "dev_macro_f1_seen": 0.187813, "epoch": 3, "loss": 1.844736, "task": 1}
+{"L_cls": 1.660011, "dev_macro_f1_seen": 0.241069, "epoch": 4, "loss": 1.660011, "task": 1}
+{"L_cls": 1.574997, "dev_macro_f1_seen": 0.316321, "epoch": 5, "loss": 1.574997, "task": 1}
+{"L_cls": 1.513052, "dev_macro_f1_seen": 0.310522, "epoch": 6, "loss": 1.513052, "task": 1}
+{"L_cls": 1.468499, "dev_macro_f1_seen": 0.306885, "epoch": 7, "loss": 1.468499, "task": 1}
+{"L_cls": 1.449486, "dev_macro_f1_seen": 0.311463, "epoch": 8, "loss": 1.449486, "task": 1}
+{"L_cls": 1.418122, "dev_macro_f1_seen": 0.304799, "epoch": 9, "loss": 1.418122, "task": 1}
+{"L_cls": 1.366983, "dev_macro_f1_seen": 0.29457, "epoch": 10, "loss": 1.366983, "task": 1}
+{"best_dev_macro_f1_seen": 0.316321, "best_epoch": 5, "kept_dev_macro_f1_seen": 0.316321, "kept_epoch": 5, "n_dev_seen": 788, "n_memory": 130, "stop_reason": "early_stop(patience=5)", "task": 1}
+{"L_cls": 2.289481, "dev_macro_f1_seen": 0.123973, "epoch": 0, "loss": 2.289481, "task": 2}
+{"L_cls": 1.999274, "dev_macro_f1_seen": 0.259774, "epoch": 1, "loss": 1.999274, "task": 2}
+{"L_cls": 1.878468, "dev_macro_f1_seen": 0.230147, "epoch": 2, "loss": 1.878468, "task": 2}
+{"L_cls": 1.83516, "dev_macro_f1_seen": 0.216872, "epoch": 3, "loss": 1.83516, "task": 2}
+{"L_cls": 1.75364, "dev_macro_f1_seen": 0.219534, "epoch": 4, "loss": 1.75364, "task": 2}
+{"L_cls": 1.699803, "dev_macro_f1_seen": 0.215444, "epoch": 5, "loss": 1.699803, "task": 2}
+{"L_cls": 1.625887, "dev_macro_f1_seen": 0.220303, "epoch": 6, "loss": 1.625887, "task": 2}
+{"best_dev_macro_f1_seen": 0.259774, "best_epoch": 1, "kept_dev_macro_f1_seen": 0.259774, "kept_epoch": 1, "n_dev_seen": 1231, "n_memory": 170, "stop_reason": "early_stop(patience=5)", "task": 2}

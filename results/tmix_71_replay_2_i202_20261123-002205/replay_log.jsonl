@@ -1,0 +1,24 @@
+{"L_cls": 3.095556, "dev_macro_f1_seen": 0.190131, "epoch": 0, "loss": 3.095556, "task": 1}
+{"L_cls": 2.125627, "dev_macro_f1_seen": 0.206027, "epoch": 1, "loss": 2.125627, "task": 1}
+{"L_cls": 1.494811, "dev_macro_f1_seen": 0.256474, "epoch": 2, "loss": 1.494811, "task": 1}
+{"L_cls": 1.16007, "dev_macro_f1_seen": 0.326729, "epoch": 3, "loss": 1.16007, "task": 1}
+{"L_cls": 1.004135, "dev_macro_f1_seen": 0.364289, "epoch": 4, "loss": 1.004135, "task": 1}
+{"L_cls": 0.896194, "dev_macro_f1_seen": 0.41109, "epoch": 5, "loss": 0.896194, "task": 1}
+{"L_cls": 0.848734, "dev_macro_f1_seen": 0.419961, "epoch": 6, "loss": 0.848734, "task": 1}
+{"L_cls": 0.793051, "dev_macro_f1_seen": 0.437159, "epoch": 7, "loss": 0.793051, "task": 1}
+{"L_cls": 0.765696, "dev_macro_f1_seen": 0.439003, "epoch": 8, "loss": 0.765696, "task": 1}
+{"L_cls": 0.743465, "dev_macro_f1_seen": 0.422472, "epoch": 9, "loss": 0.743465, "task": 1}
+{"L_cls": 0.729718, "dev_macro_f1_seen": 0.407193, "epoch": 10, "loss": 0.729718, "task": 1}
+{"L_cls": 0.726891, "dev_macro_f1_seen": 0.400233, "epoch": 11, "loss": 0.726891, "task": 1}
+{"L_cls": 0.689533, "dev_macro_f1_seen": 0.4018, "epoch": 12, "loss": 0.689533, "task": 1}
+{"L_cls": 0.635017, "dev_macro_f1_seen": 0.415217, "epoch": 13, "loss": 0.635017, "task": 1}
+{"best_dev_macro_f1_seen": 0.439003, "best_epoch": 8, "kept_dev_macro_f1_seen": 0.439003, "kept_epoch": 8, "n_dev_seen": 788, "n_memory": 129, "stop_reason": "early_stop(patience=5)", "task": 1}
+{"L_cls": 2.590076, "dev_macro_f1_seen": 0.089463, "epoch": 0, "loss": 2.590076, "task": 2}
+{"L_cls": 1.583484, "dev_macro_f1_seen": 0.260621, "epoch": 1, "loss": 1.583484, "task": 2}
+{"L_cls": 1.284492, "dev_macro_f1_seen": 0.330441, "epoch": 2, "loss": 1.284492, "task": 2}
+{"L_cls": 1.199327, "dev_macro_f1_seen": 0.303808, "epoch": 3, "loss": 1.199327, "task": 2}
+{"L_cls": 1.15593, "dev_macro_f1_seen": 0.28235, "epoch": 4, "loss": 1.15593, "task": 2}
+{"L_cls": 1.106654, "dev_macro_f1_seen": 0.303562, "epoch": 5, "loss": 1.106654, "task": 2}
+{"L_cls": 1.046055, "dev_macro_f1_seen": 0.316271, "epoch": 6, "loss": 1.046055, "task": 2}
+{"L_cls": 1.011867, "dev_macro_f1_seen": 0.32139, "epoch": 7, "loss": 1.011867, "task": 2}
+{"best_dev_macro_f1_seen": 0.330441, "best_epoch": 2, "kept_dev_macro_f1_seen": 0.330441, "kept_epoch": 2, "n_dev_seen": 1231, "n_memory": 169, "stop_reason": "early_stop(patience=5)", "task": 2}

@@ -1,0 +1,5 @@
+regime,comparison,n draws,mean,sd,90% CI,TOST 0.03,TOST 0.05,cost bound,MDE
+joint,teacher_I − rand_I,10,0.0187,0.0183,"[+0.0081, +0.0293]",equivalent,equivalent,0.0,0.0182
+joint,teacher_I − perm_I,10,0.0001,0.014,"[-0.0080, +0.0082]",equivalent,equivalent,0.008,0.0139
+joint_balanced,teacher_I − rand_I,10,0.0872,0.0152,"[+0.0784, +0.0960]",not_equivalent,not_equivalent,0.0,0.0151
+joint_balanced,teacher_I − perm_I,10,0.0172,0.0155,"[+0.0082, +0.0262]",equivalent,equivalent,0.0,0.0154

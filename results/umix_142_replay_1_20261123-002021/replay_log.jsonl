@@ -1,0 +1,30 @@
+{"L_cls": 2.808736, "dev_macro_f1_seen": 0.084793, "epoch": 0, "loss": 2.808736, "task": 1}
+{"L_cls": 1.998089, "dev_macro_f1_seen": 0.167413, "epoch": 1, "loss": 1.998089, "task": 1}
+{"L_cls": 1.543878, "dev_macro_f1_seen": 0.271914, "epoch": 2, "loss": 1.543878, "task": 1}
+{"L_cls": 1.328238, "dev_macro_f1_seen": 0.298374, "epoch": 3, "loss": 1.328238, "task": 1}
+{"L_cls": 1.173048, "dev_macro_f1_seen": 0.304012, "epoch": 4, "loss": 1.173048, "task": 1}
+{"L_cls": 1.155131, "dev_macro_f1_seen": 0.268361, "epoch": 5, "loss": 1.155131, "task": 1}
+{"L_cls": 1.124052, "dev_macro_f1_seen": 0.234245, "epoch": 6, "loss": 1.124052, "task": 1}
+{"L_cls": 1.099336, "dev_macro_f1_seen": 0.226214, "epoch": 7, "loss": 1.099336, "task": 1}
+{"L_cls": 1.069456, "dev_macro_f1_seen": 0.224839, "epoch": 8, "loss": 1.069456, "task": 1}
+{"L_cls": 1.022706, "dev_macro_f1_seen": 0.220655, "epoch": 9, "loss": 1.022706, "task": 1}
+{"best_dev_macro_f1_seen": 0.304012, "best_epoch": 4, "kept_dev_macro_f1_seen": 0.304012, "kept_epoch": 4, "n_dev_seen": 844, "n_memory": 110, "stop_reason": "early_stop(patience=5)", "task": 1}
+{"L_cls": 4.106349, "dev_macro_f1_seen": 0.118861, "epoch": 0, "loss": 4.106349, "task": 2}
+{"L_cls": 2.772151, "dev_macro_f1_seen": 0.126611, "epoch": 1, "loss": 2.772151, "task": 2}
+{"L_cls": 1.933219, "dev_macro_f1_seen": 0.15358, "epoch": 2, "loss": 1.933219, "task": 2}
+{"L_cls": 1.587923, "dev_macro_f1_seen": 0.174506, "epoch": 3, "loss": 1.587923, "task": 2}
+{"L_cls": 1.462443, "dev_macro_f1_seen": 0.214748, "epoch": 4, "loss": 1.462443, "task": 2}
+{"L_cls": 1.376982, "dev_macro_f1_seen": 0.227542, "epoch": 5, "loss": 1.376982, "task": 2}
+{"L_cls": 1.325449, "dev_macro_f1_seen": 0.2455, "epoch": 6, "loss": 1.325449, "task": 2}
+{"L_cls": 1.26456, "dev_macro_f1_seen": 0.246397, "epoch": 7, "loss": 1.26456, "task": 2}
+{"L_cls": 1.203402, "dev_macro_f1_seen": 0.243368, "epoch": 8, "loss": 1.203402, "task": 2}
+{"L_cls": 1.185233, "dev_macro_f1_seen": 0.242871, "epoch": 9, "loss": 1.185233, "task": 2}
+{"L_cls": 1.100354, "dev_macro_f1_seen": 0.26656, "epoch": 10, "loss": 1.100354, "task": 2}
+{"L_cls": 1.0486, "dev_macro_f1_seen": 0.282381, "epoch": 11, "loss": 1.0486, "task": 2}
+{"L_cls": 1.012543, "dev_macro_f1_seen": 0.28949, "epoch": 12, "loss": 1.012543, "task": 2}
+{"L_cls": 1.010909, "dev_macro_f1_seen": 0.279919, "epoch": 13, "loss": 1.010909, "task": 2}
+{"L_cls": 0.974022, "dev_macro_f1_seen": 0.269408, "epoch": 14, "loss": 0.974022, "task": 2}
+{"L_cls": 0.913406, "dev_macro_f1_seen": 0.276881, "epoch": 15, "loss": 0.913406, "task": 2}
+{"L_cls": 0.899407, "dev_macro_f1_seen": 0.283309, "epoch": 16, "loss": 0.899407, "task": 2}
+{"L_cls": 0.8623, "dev_macro_f1_seen": 0.275456, "epoch": 17, "loss": 0.8623, "task": 2}
+{"best_dev_macro_f1_seen": 0.28949, "best_epoch": 12, "kept_dev_macro_f1_seen": 0.28949, "kept_epoch": 12, "n_dev_seen": 1231, "n_memory": 170, "stop_reason": "early_stop(patience=5)", "task": 2}

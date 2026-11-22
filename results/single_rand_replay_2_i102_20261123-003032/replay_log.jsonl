@@ -1,0 +1,20 @@
+{"L_cls": 1.903528, "dev_macro_f1_seen": 0.125713, "epoch": 0, "loss": 1.903528, "task": 1}
+{"L_cls": 1.507976, "dev_macro_f1_seen": 0.21517, "epoch": 1, "loss": 1.507976, "task": 1}
+{"L_cls": 1.376148, "dev_macro_f1_seen": 0.237821, "epoch": 2, "loss": 1.376148, "task": 1}
+{"L_cls": 1.322889, "dev_macro_f1_seen": 0.311543, "epoch": 3, "loss": 1.322889, "task": 1}
+{"L_cls": 1.297251, "dev_macro_f1_seen": 0.343041, "epoch": 4, "loss": 1.297251, "task": 1}
+{"L_cls": 1.239875, "dev_macro_f1_seen": 0.308843, "epoch": 5, "loss": 1.239875, "task": 1}
+{"L_cls": 1.216985, "dev_macro_f1_seen": 0.303848, "epoch": 6, "loss": 1.216985, "task": 1}
+{"L_cls": 1.179615, "dev_macro_f1_seen": 0.316784, "epoch": 7, "loss": 1.179615, "task": 1}
+{"L_cls": 1.128571, "dev_macro_f1_seen": 0.314708, "epoch": 8, "loss": 1.128571, "task": 1}
+{"L_cls": 1.074259, "dev_macro_f1_seen": 0.326793, "epoch": 9, "loss": 1.074259, "task": 1}
+{"best_dev_macro_f1_seen": 0.343041, "best_epoch": 4, "kept_dev_macro_f1_seen": 0.343041, "kept_epoch": 4, "n_dev_seen": 788, "n_memory": 122, "stop_reason": "early_stop(patience=5)", "task": 1}
+{"L_cls": 2.161538, "dev_macro_f1_seen": 0.137053, "epoch": 0, "loss": 2.161538, "task": 2}
+{"L_cls": 1.76146, "dev_macro_f1_seen": 0.195332, "epoch": 1, "loss": 1.76146, "task": 2}
+{"L_cls": 1.653696, "dev_macro_f1_seen": 0.280701, "epoch": 2, "loss": 1.653696, "task": 2}
+{"L_cls": 1.590447, "dev_macro_f1_seen": 0.21801, "epoch": 3, "loss": 1.590447, "task": 2}
+{"L_cls": 1.56483, "dev_macro_f1_seen": 0.219004, "epoch": 4, "loss": 1.56483, "task": 2}
+{"L_cls": 1.522171, "dev_macro_f1_seen": 0.216519, "epoch": 5, "loss": 1.522171, "task": 2}
+{"L_cls": 1.445731, "dev_macro_f1_seen": 0.249271, "epoch": 6, "loss": 1.445731, "task": 2}
+{"L_cls": 1.390522, "dev_macro_f1_seen": 0.258333, "epoch": 7, "loss": 1.390522, "task": 2}
+{"best_dev_macro_f1_seen": 0.280701, "best_epoch": 2, "kept_dev_macro_f1_seen": 0.280701, "kept_epoch": 2, "n_dev_seen": 1231, "n_memory": 156, "stop_reason": "early_stop(patience=5)", "task": 2}

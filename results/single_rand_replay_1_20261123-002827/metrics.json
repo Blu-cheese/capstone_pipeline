@@ -1,0 +1,42 @@
+{
+  "ACC_acc": 0.374303,
+  "ACC_f1": 0.442014,
+  "BWT_acc": 0.236833,
+  "BWT_f1": 0.341081,
+  "R_rederived_from_predictions": "match",
+  "average_observed_accuracy": 0.219524,
+  "degenerate_task": 1,
+  "final_macro_f1_all": 0.372401,
+  "forgetting_acc": {
+    "0": 0.137362,
+    "1": 0.336303
+  },
+  "forgetting_f1": {
+    "0": 0.338582,
+    "1": 0.343579
+  },
+  "mean_forgetting_nondegenerate_acc": 0.137362,
+  "mean_forgetting_nondegenerate_f1": 0.338582,
+  "meta": {
+    "dirty": false,
+    "draw_seed": 1,
+    "git_hash": "7a6621e",
+    "hash_recorded_before_run": true,
+    "init_seed": 1,
+    "lambda": null,
+    "part": "2.4",
+    "regime": "replay",
+    "replicate": 0,
+    "run_name": "replay",
+    "schedule": "primary",
+    "seed": 1,
+    "spec": "FINAL_PACKET_SPEC",
+    "started": "2026-11-23T00:28:25",
+    "track": "single_rand"
+  },
+  "observed_accuracy_after_task": [
+    0.074176,
+    0.198032,
+    0.386364
+  ]
+}

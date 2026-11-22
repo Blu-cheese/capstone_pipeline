@@ -1,0 +1,11 @@
+comparison,regime,1234,1,2,2 of 3
+fc_S − relabel_S,joint,"-0.024 [-0.024, -0.013]","-0.042 [-0.070, -0.042] real","-0.067 [-0.067, -0.027] real",real-negative
+fc_S_relabel − relabel_S,joint,"-0.025 [-0.025, -0.016]","+0.008 [-0.069, +0.008]","-0.007 [-0.051, -0.007]",not real
+relabel_S − teacher_I,joint,"+0.082 [+0.033, +0.082] real","+0.051 [+0.024, +0.051] real","+0.014 [-0.002, +0.018]",real-positive
+fc_oracle − teacher_I,joint,"+0.049 [+0.024, +0.049] real","+0.083 [+0.006, +0.083] real","-0.033 [-0.033, +0.009]",real-positive
+gold_I − teacher_I,joint,"+0.147 [+0.105, +0.147] real","+0.130 [+0.080, +0.130] real","+0.083 [+0.083, +0.084] real",real-positive
+fc_S − relabel_S,joint_balanced,"-0.064 [-0.064, -0.050] real","-0.116 [-0.116, -0.088] real","-0.072 [-0.087, -0.050] real",real-negative
+fc_S_relabel − relabel_S,joint_balanced,"-0.037 [-0.037, -0.025] real","-0.072 [-0.072, -0.069] real","-0.019 [-0.072, +0.001]",real-negative
+relabel_S − teacher_I,joint_balanced,"+0.000 [-0.006, +0.002]","+0.017 [+0.001, +0.043]","+0.031 [+0.001, +0.031] real",not real
+fc_oracle − teacher_I,joint_balanced,"-0.033 [-0.053, -0.028] real","-0.019 [-0.019, +0.013]","-0.020 [-0.043, -0.020]",not real
+gold_I − teacher_I,joint_balanced,"+0.093 [+0.078, +0.097] real","+0.106 [+0.092, +0.117] real","+0.092 [+0.083, +0.108] real",real-positive

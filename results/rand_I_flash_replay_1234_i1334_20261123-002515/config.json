@@ -1,0 +1,40 @@
+{
+  "batch_size": 32,
+  "draw_seed": 1334,
+  "dropout": 0.2,
+  "early_stopping_metric": "macro_f1",
+  "early_stopping_patience": 5,
+  "eval": {
+    "dev": 1231,
+    "label_source": "gold (both tracks)",
+    "test": 1144
+  },
+  "feature_dim": 1152,
+  "fkd": {
+    "beta": 0.2,
+    "gamma": 2.0,
+    "lambda": 0.7,
+    "source": "Zhao et al. ACL 2023 Appendix B, TACRED row",
+    "tau2": 0.5
+  },
+  "fresh_optimizer_per_task": true,
+  "git_hash": "7a6621e-dirty",
+  "hidden_dim": 256,
+  "init_seed": 1334,
+  "k": 3,
+  "learning_rate": 0.001,
+  "max_epochs_per_task": 120,
+  "n_classes": 17,
+  "regime": "replay",
+  "replay": {
+    "memory_per_relation": 10,
+    "selection": "kmeans"
+  },
+  "run_id": "rand_I_flash_replay_1234_i1334_20261123-002515",
+  "seed": 1234,
+  "task_classes_override": false,
+  "track": "rand_I_flash",
+  "train_examples": 1122,
+  "wall_seconds": 2.0,
+  "weight_decay": 0.0
+}

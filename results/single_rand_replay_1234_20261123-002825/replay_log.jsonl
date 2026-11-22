@@ -1,0 +1,20 @@
+{"L_cls": 2.64132, "dev_macro_f1_seen": 0.071976, "epoch": 0, "loss": 2.64132, "task": 1}
+{"L_cls": 2.461269, "dev_macro_f1_seen": 0.075087, "epoch": 1, "loss": 2.461269, "task": 1}
+{"L_cls": 2.379611, "dev_macro_f1_seen": 0.076006, "epoch": 2, "loss": 2.379611, "task": 1}
+{"L_cls": 2.323901, "dev_macro_f1_seen": 0.076872, "epoch": 3, "loss": 2.323901, "task": 1}
+{"L_cls": 2.285309, "dev_macro_f1_seen": 0.082141, "epoch": 4, "loss": 2.285309, "task": 1}
+{"L_cls": 2.233421, "dev_macro_f1_seen": 0.095221, "epoch": 5, "loss": 2.233421, "task": 1}
+{"L_cls": 2.180944, "dev_macro_f1_seen": 0.111045, "epoch": 6, "loss": 2.180944, "task": 1}
+{"L_cls": 2.142927, "dev_macro_f1_seen": 0.064849, "epoch": 7, "loss": 2.142927, "task": 1}
+{"L_cls": 2.100647, "dev_macro_f1_seen": 0.05795, "epoch": 8, "loss": 2.100647, "task": 1}
+{"L_cls": 2.065395, "dev_macro_f1_seen": 0.068813, "epoch": 9, "loss": 2.065395, "task": 1}
+{"L_cls": 2.021887, "dev_macro_f1_seen": 0.070188, "epoch": 10, "loss": 2.021887, "task": 1}
+{"L_cls": 1.995086, "dev_macro_f1_seen": 0.096786, "epoch": 11, "loss": 1.995086, "task": 1}
+{"best_dev_macro_f1_seen": 0.111045, "best_epoch": 6, "kept_dev_macro_f1_seen": 0.111045, "kept_epoch": 6, "n_dev_seen": 863, "n_memory": 98, "stop_reason": "early_stop(patience=5)", "task": 1}
+{"L_cls": 4.732971, "dev_macro_f1_seen": 0.123397, "epoch": 0, "loss": 4.732971, "task": 2}
+{"L_cls": 3.705982, "dev_macro_f1_seen": 0.123204, "epoch": 1, "loss": 3.705982, "task": 2}
+{"L_cls": 2.952946, "dev_macro_f1_seen": 0.106718, "epoch": 2, "loss": 2.952946, "task": 2}
+{"L_cls": 2.456786, "dev_macro_f1_seen": 0.097408, "epoch": 3, "loss": 2.456786, "task": 2}
+{"L_cls": 2.265531, "dev_macro_f1_seen": 0.096358, "epoch": 4, "loss": 2.265531, "task": 2}
+{"L_cls": 2.158459, "dev_macro_f1_seen": 0.108948, "epoch": 5, "loss": 2.158459, "task": 2}
+{"best_dev_macro_f1_seen": 0.123397, "best_epoch": 0, "kept_dev_macro_f1_seen": 0.123397, "kept_epoch": 0, "n_dev_seen": 1231, "n_memory": 154, "stop_reason": "early_stop(patience=5)", "task": 2}

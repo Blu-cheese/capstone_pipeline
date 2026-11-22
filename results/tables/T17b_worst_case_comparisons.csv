@@ -1,0 +1,12 @@
+comparison,regime,1234,1,2,2 of 3
+single_near − teacher_I,joint,"+0.023 [-0.034, +0.023]","+0.020 [-0.043, +0.020]","-0.046 [-0.052, -0.046] real",not real
+single_rand − teacher_I,joint,"-0.050 [-0.153, -0.050] real","-0.113 [-0.214, -0.113] real","-0.166 [-0.237, -0.164] real",real-negative
+single_near − single_rand,joint,"+0.073 [+0.073, +0.144] real","+0.132 [+0.132, +0.195] real","+0.120 [+0.114, +0.185] real",real-positive
+single_near − teacher_I,joint_balanced,"-0.010 [-0.023, -0.010]","-0.001 [-0.020, +0.024]","+0.004 [-0.028, +0.013]",not real
+single_rand − teacher_I,joint_balanced,"+0.037 [-0.047, +0.037]","+0.060 [+0.037, +0.060] real","+0.056 [+0.020, +0.056] real",real-positive
+single_near − single_rand,joint_balanced,"-0.047 [-0.047, +0.029]","-0.061 [-0.061, -0.021] real","-0.052 [-0.052, -0.029] real",real-negative
+single_near − teacher_I,replay,"-0.011 [-0.045, +0.000]","-0.065 [-0.065, -0.032] real","-0.226 [-0.226, -0.027] real",real-negative
+single_rand − teacher_I,replay,"-0.225 [-0.225, +0.010]","+0.018 [-0.034, +0.071]","-0.068 [-0.068, +0.024]",not real
+single_near − single_rand,replay,"+0.215 [-0.056, +0.215]","-0.083 [-0.103, -0.031] real","-0.158 [-0.158, -0.052] real",real-negative
+Δ_bal single_near,joint_balanced − joint,"+0.055 [+0.051, +0.055] real","+0.053 [+0.041, +0.053] real","+0.061 [+0.051, +0.079] real",real-positive
+Δ_bal single_rand,joint_balanced − joint,"+0.175 [+0.159, +0.175] real","+0.246 [+0.210, +0.294] real","+0.233 [+0.212, +0.293] real",real-positive

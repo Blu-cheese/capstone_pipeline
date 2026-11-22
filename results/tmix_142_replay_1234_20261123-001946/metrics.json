@@ -1,0 +1,42 @@
+{
+  "ACC_acc": 0.362003,
+  "ACC_f1": 0.458188,
+  "BWT_acc": -0.011289,
+  "BWT_f1": 0.052307,
+  "R_rederived_from_predictions": "match",
+  "average_observed_accuracy": 0.367597,
+  "degenerate_task": 1,
+  "final_macro_f1_all": 0.366551,
+  "forgetting_acc": {
+    "0": -0.234159,
+    "1": 0.211581
+  },
+  "forgetting_f1": {
+    "0": -0.129304,
+    "1": 0.233918
+  },
+  "mean_forgetting_nondegenerate_acc": -0.234159,
+  "mean_forgetting_nondegenerate_f1": -0.129304,
+  "meta": {
+    "dirty": false,
+    "draw_seed": 1234,
+    "git_hash": "7a6621e",
+    "hash_recorded_before_run": true,
+    "init_seed": 1234,
+    "lambda": null,
+    "part": "2.1",
+    "regime": "replay",
+    "replicate": 0,
+    "run_name": "replay",
+    "schedule": "primary",
+    "seed": 1234,
+    "spec": "FINAL_PACKET_SPEC",
+    "started": "2026-11-23T00:19:44",
+    "track": "tmix_142"
+  },
+  "observed_accuracy_after_task": [
+    0.424242,
+    0.314039,
+    0.36451
+  ]
+}

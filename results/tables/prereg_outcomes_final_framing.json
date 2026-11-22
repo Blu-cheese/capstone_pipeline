@@ -1,0 +1,9 @@
+{
+  "branches": [
+    "21 and 24 hold: 'same rate, same cost' generalises across rates and teachers; keep the title.",
+    "Correction does not beat relabel_S: the practical recipe stays 'balance the classes'; report the correction as a negative result.",
+    "Flash abstains rather than collapses: its joint student shows no broad-class over-prediction (other_family and its own top class friends both ≤ 2× gold share), so the 'different shape' claim is Flash-Lite-specific.",
+    "Equivalent within 0.03: claim equivalence within 0.03. One-sided bound: teacher noise costs at most 0.000 more.",
+    "On the shared rows Flash's labels train a better student than Flash-Lite's: label quality, not only rowset, separates the teachers."
+  ]
+}
