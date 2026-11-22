@@ -23,6 +23,7 @@ written blind.
   synthetic grid; Part B and fc run dirs; T19 reproduction runs.
 """
 
+import hashlib
 import json
 import re
 import subprocess
@@ -372,8 +373,14 @@ def head_text():
                           text=True, check=True).stdout
 
 
+def pre_b_text():
+    """PREREG.md at HEAD with any part B (and what follows it) cut off: the guard tests must not
+    depend on whether part B has been committed yet."""
+    return head_text().split("\n" + PART_B_HEADING, 1)[0]
+
+
 def with_b(block=BLOCK, extra=""):
-    return head_text() + "\n## Final packet, part B: runs (written 2026-11-21)\n\nText.\n\n" + block + extra
+    return pre_b_text() + "\n## Final packet, part B: runs (written 2026-11-21)\n\nText.\n\n" + block + extra
 
 
 def test_9_guard_and_parsers():
@@ -388,7 +395,7 @@ def test_9_guard_and_parsers():
     except ValueError:
         refused = True
     check("9 part A scoring refuses if the committed wording changes", refused)
-    check("9 guard refuses at HEAD (no part B)", not prereg_final_ready()[0])
+    check("9 guard refuses without part B", not prereg_final_ready(pre_b_text())[0])
     check("9 guard accepts a complete part B", prereg_final_ready(with_b()) == (True, ""))
     check("9 guard refuses blanks", not prereg_final_ready(with_b(BLOCK.replace("0.30", "____")))[0])
     check("9 guard refuses YYYY-MM-DD", not prereg_final_ready(with_b().replace("2026-11-21", "YYYY-MM-DD"))[0])
@@ -409,11 +416,29 @@ def test_9_guard_and_parsers():
     check("9 part B2 accepted when well formed", prereg_final_ready(with_b(extra=b2))[0])
     check("9 part B2 refused when malformed",
           not prereg_final_ready(with_b(extra=b2.replace("not_real", "dunno")))[0])
-    for plan in ("tolerance", "flash", "common", "correction", "worstcase", "partb"):
-        res = subprocess.run([sys.executable, "-m", "continual.run_all", "--plan", plan], cwd=REPO,
-                             capture_output=True, text=True)
-        check(f"9 run_all --plan {plan} refuses at HEAD (no part B)",
-              res.returncode != 0 and "refusing to run" in (res.stderr + res.stdout))
+    # run_all refuses each final plan without part B. Checked in process, against PREREG text with
+    # part B cut off and with every training entry point stubbed. Never launch the real sweep from a
+    # test: the subprocess version of this check ran four full sweeps once part B reached HEAD (Nov 23).
+    import continual.run_all as RA
+
+    def never(*a, **k):
+        raise AssertionError("a test reached a training entry point")
+    saved = (RA.prereg_final_ready, RA.run_one, RA.run_joint, RA.completed_runs, sys.argv)
+    RA.prereg_final_ready = lambda text=None, plan=None: prereg_final_ready(pre_b_text(), plan=plan)
+    RA.run_one = RA.run_joint = RA.completed_runs = never
+    try:
+        for plan in ("tolerance", "flash", "common", "correction", "worstcase", "partb"):
+            sys.argv = ["run_all", "--plan", plan]
+            try:
+                RA.main()
+                msg = "main() returned without refusing"
+            except SystemExit as e:
+                msg = str(e.code)
+            except AssertionError as e:
+                msg = f"REACHED TRAINING: {e}"
+            check(f"9 run_all --plan {plan} refuses without part B", msg.startswith("refusing to run"), msg)
+    finally:
+        RA.prereg_final_ready, RA.run_one, RA.run_joint, RA.completed_runs, sys.argv = saved
 
 
 # ------------------------------------------------------------------ 10
@@ -592,10 +617,16 @@ def fake_final():
     return MT.Final(runs, partb, {}, infos)
 
 
+def snapshot(*dirs):
+    return {p: hashlib.sha256(p.read_bytes()).hexdigest()
+            for d in dirs if d.exists() for p in d.iterdir() if p.is_file()}
+
+
 def test_tables_and_figures_build():
     Fn = fake_final()
     out = tmp("test_fp_final_tables_")
     real_t, real_f = MT.TABLE_DIR, MT.FIG_DIR
+    before = snapshot(real_t, real_f)
     MT.TABLE_DIR, MT.FIG_DIR = out / "tables", out / "figures"
     try:
         built = MT.final_tables(Fn)
@@ -624,10 +655,10 @@ def test_tables_and_figures_build():
     check("framing: branches computed on the full grid", len(br) >= 3, str(len(br)))
     check("tables: a missing part is skipped, not crashed", partial == ["T15", "T15c", "T16", "T17"], str(partial))
     test_report_numbers(out)
-    check("tables: nothing synthetic written to results/",
-          not any((real_t / f"{n}.md").exists() for n in ("T14_tolerance", "T15_flash", "T16_correction",
-                                                          "T17_worst_case", "T18_resolution_partB"))
-          and not (real_f / "F3_tolerance_curve.png").exists())
+    after = snapshot(real_t, real_f)
+    check("tables: nothing synthetic written to results/ (real tables and figures byte-identical)",
+          after == before, str(sorted(str(p.name) for p in set(after) ^ set(before)
+                                      | {p for p in after if p in before and after[p] != before[p]})))
 
 
 def test_report_numbers(out: Path):

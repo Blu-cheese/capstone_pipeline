@@ -35,6 +35,7 @@ from continual import config
 REPO = Path(__file__).resolve().parents[1]
 SEEDS = (1234, 1, 2)
 FINAL_SPEC = "FINAL_PACKET_SPEC"
+GAP_TOL = 5.0        # s; a longer pause between consecutive runs of a sweep is idle time, not compute
 PART_PLAN = {"2.1": "tolerance", "2.2-flash": "flash", "2.2-common": "common",
              "2.3": "correction", "2.4": "worstcase", "2.5B": "partb"}
 PARTS = ("2.1", "2.2-flash", "2.2-common", "2.3", "2.4", "2.5B")
@@ -601,7 +602,19 @@ def compute_and_cost(results: Path, notes: List[str]) -> List[str]:
         if bad:
             notes.append(f"{spec} / {label}: {bad} run(s) whose metrics.json time is before its start or "
                          "over 10 min after it (file rewritten later?); their times are unreliable")
-        span = v[-1][1] - v[0][0]
+        # idle time between consecutive runs (a stopped and resumed sweep), and overlaps
+        # (two processes writing the same sweep); `started` is whole seconds, so allow GAP_TOL
+        ends = [b for _, b, _ in v]
+        gaps = [v[i + 1][0] - max(ends[: i + 1]) for i in range(len(v) - 1)]
+        idle = [g for g in gaps if g > GAP_TOL]
+        overlap = sum(g < -GAP_TOL for g in gaps)
+        if idle:
+            notes.append(f"{spec} / {label}: {len(idle)} pause(s) between runs, {sum(idle):.0f} s in total "
+                         f"(longest {max(idle):.0f} s), left out of its wall-clock")
+        if overlap:
+            notes.append(f"{spec} / {label}: {overlap} run(s) started before the previous one finished "
+                         "(two processes on one sweep?)")
+        span = v[-1][1] - v[0][0] - sum(idle)
         total_n += len(v)
         total_span += span
         if spec in ("PHASE6_7_SPEC v4", "RQ3_SPEC"):
@@ -617,9 +630,9 @@ def compute_and_cost(results: Path, notes: List[str]) -> List[str]:
             f"Phase 7 + RQ3: {rq2[0]} runs in {rq2[1]:.0f} s.",
             "",
             "- Wall-clock only: CPU time was never recorded. Span = first run's `meta.started` to the last "
-            "run's metrics.json write; the runs in each sweep follow each other with no gaps, so the span is "
-            "the sweep's real duration. Per-run times run from `meta.started` (whole seconds) to the "
-            "metrics.json write, so each is accurate to about 1 s.",
+            f"run's metrics.json write, minus any pause of more than {GAP_TOL:.0f} s between consecutive runs "
+            "(listed under anomalies), so it is the time the sweep spent running. Per-run times run from "
+            "`meta.started` (whole seconds) to the metrics.json write, so each is accurate to about 1 s.",
             "- Not included: the one-time MiniLM feature extraction (`data/features/`), which was not timed.",
             "- The runs make no API calls; they train on cached labels.", ""]
     # API spend
