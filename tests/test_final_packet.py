@@ -602,27 +602,62 @@ def test_tables_and_figures_build():
         pred = parse_scoring(section(with_b(), PART_B_HEADING))
         outc = MT.score_final(Fn, pred, None)
         br = MT.framing_final(Fn, outc, MT.final_part_a())
+        MT.prereg_final_b(Fn, MT.final_part_a(), text=with_b())
         partial = MT.final_tables(MT.Final({k: v for k, v in Fn.runs.items() if not k[0].startswith("tmix")},
                                            {}, {}, Fn.infos))
     finally:
         MT.TABLE_DIR, MT.FIG_DIR = real_t, real_f
-    check("tables: T14, T15, T16, T17, T18 Part B and F3 build from a full synthetic grid",
-          built == ["T14", "T15", "T16", "T17", "T18 Part B", "F3"], str(built))
+    check("tables: T14, T15, T15c, T16, T17, T18 Part B and F3 build from a full synthetic grid",
+          built == ["T14", "T15", "T15c", "T16", "T17", "T18 Part B", "F3"], str(built))
     names = {p.name for p in (out / "tables").iterdir()}
-    want = {f"{t}.{e}" for t in ("T14_tolerance", "T15_flash", "T15b_flash_comparisons",
-                                  "T16_correction", "T16b_correction_comparisons", "T17_worst_case",
-                                  "T17b_worst_case_comparisons", "T18_resolution_partB") for e in ("md", "csv")}
+    want = {f"{t}.{e}" for t in ("T14_tolerance", "T15_flash", "T15b_flash_comparisons", "T15c_common",
+                                  "T15d_common_comparisons", "T16_correction", "T16b_correction_comparisons",
+                                  "T17_worst_case", "T17b_worst_case_comparisons", "T18_resolution_partB",
+                                  "prereg_outcomes_final") for e in ("md", "csv")}
+    want.add("prereg_outcomes_final_framing.json")
     check("tables: every expected file written", want <= names, str(sorted(want - names)))
     check("figures: F3 and F4 written",
           {p.name for p in (out / "figures").iterdir()} >= {"F3_tolerance_curve.png", "F4_count_ratios.png"})
     check("scoring: every line 21-29 gets a verdict on the full grid",
           all(o["verdict"] != "not scored" for o in outc if o["line"] != "24b"))
     check("framing: branches computed on the full grid", len(br) >= 3, str(len(br)))
-    check("tables: a missing part is skipped, not crashed", partial == ["T15", "T16", "T17"], str(partial))
+    check("tables: a missing part is skipped, not crashed", partial == ["T15", "T15c", "T16", "T17"], str(partial))
+    test_report_numbers(out)
     check("tables: nothing synthetic written to results/",
           not any((real_t / f"{n}.md").exists() for n in ("T14_tolerance", "T15_flash", "T16_correction",
                                                           "T17_worst_case", "T18_resolution_partB"))
           and not (real_f / "F3_tolerance_curve.png").exists())
+
+
+def test_report_numbers(out: Path):
+    """REPORT_NUMBERS.md from the synthetic tables above, and from nothing."""
+    from continual import report_numbers as RN
+    empty = tmp("test_fp_report_empty_")
+    md = RN.build(out / "tables", out / "figures", out / "report" / "REPORT_NUMBERS.md", empty, prereg=with_b())
+    figs = {p.name for p in (out / "report" / "report_figs").iterdir()}
+    check("report: built from the synthetic tables; figures copied",
+          {"F3_tolerance_curve.png", "F4_count_ratios.png"} <= figs, str(figs))
+    sec = lambda h: md.split(h, 1)[1].split("\n### ", 1)[0]
+    filled = {h: "Not available" not in sec(h) for h in
+              ("### 1.1 T14", "### 1.2 T15", "### 1.3 T16", "### 1.4 T17", "### 1.6 PREREG")}
+    check("report: tolerance, Flash, common rows, correction, worst case and scoring sections filled",
+          all(filled.values()), str(filled))
+    check("report: every task order and all three regimes appear in T14",
+          all(f"{s} F1" in sec("### 1.1 T14") for s in SEEDS) and
+          all(f"**{g}**" in sec("### 1.1 T14") for g in ("joint", "joint_balanced", "replay")))
+    check("report: Part B equivalence table present, Part A missing (no RQ3 table here)",
+          "**Part B**" in md and "T18_resolution_partB.csv` is missing" not in md and
+          "T18_resolution_partA.csv` is missing" in md)
+    check("report: scoring lists 21 to 29 with HELD/FAILED words and framing branches",
+          all(f"| {n} |" in sec("### 1.6 PREREG") for n in (21, 22, 23, 25, 26, 27, 28, 29)) and
+          "Framing-map branches" in md and "| holds |" not in md)
+    check("report: no nan, and no cross-order mean in any table", "nan" not in md.lower()
+          and "mean over" not in md.lower())
+    md0 = RN.build(empty / "none", empty / "none", empty / "REPORT_NUMBERS.md", empty,
+                   prereg="## Final packet, part A: x\n")
+    check("report: with no tables, each final-packet section says what is missing and why",
+          md0.count("**Not available.**") >= 8 and "PREREG part B is not committed" in md0
+          and "Track A sources are not in this repo" in md0)
 
 
 if __name__ == "__main__":

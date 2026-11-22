@@ -2087,9 +2087,10 @@ def framing_final(Fn: "Final", out: List[Dict], part_a: Dict) -> List[str]:
     return br
 
 
-def prereg_final_b(Fn: "Final", part_a: Dict) -> None:
+def prereg_final_b(Fn: "Final", part_a: Dict, text: Optional[str] = None) -> None:
+    """Score 21-29 against PREREG.md at HEAD (text: tests only)."""
     from continual.prereg_final import head_prereg, section, parse_scoring, parse_b2, PART_B_HEADING
-    text = head_prereg()
+    text = head_prereg() if text is None else text
     pred = parse_scoring(section(text, PART_B_HEADING))
     out = score_final(Fn, pred, parse_b2(text))
     br = framing_final(Fn, out, part_a)
@@ -2100,6 +2101,8 @@ def prereg_final_b(Fn: "Final", part_a: Dict) -> None:
                  "at Gate 2. Predictions read from PREREG.md at HEAD (final-scoring block).",
                  "Values: replicate 0, replicate range in brackets."] +
                 ["Framing map, branches that apply: " + " | ".join(br)], out)
+    (TABLE_DIR / "prereg_outcomes_final_framing.json").write_text(
+        json.dumps({"branches": br}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def table_T18_partA(rq3: Dict) -> None:
@@ -2212,9 +2215,9 @@ def table_T15(Fn: "Final") -> bool:
     if not Fn.has(list(FLASH_TRACKS), CL3_REGIMES):
         return False
     own = lambda F_, c, g, s, r: _share(F_, c, g, s, r, FLASH_OWN)
-    header = ["track", "regime"] + [f"{s} F1" for s in SEEDS] + \
+    header = ["track", "regime"] + [f"{s} F1" for s in SEEDS] + [f"{s} acc" for s in SEEDS] + \
              [f"{s} other_family %" for s in SEEDS] + [f"{s} {_short(FLASH_OWN)} %" for s in SEEDS]
-    rows = [[c, g] + _cells(Fn, _F, c, g) + _cells(Fn, _share, c, g, pct=True)
+    rows = [[c, g] + _cells(Fn, _F, c, g) + _cells(Fn, _acc, c, g) + _cells(Fn, _share, c, g, pct=True)
             + _cells(Fn, own, c, g, pct=True) for c in FLASH_TRACKS for g in CL3_REGIMES]
     gold = Fn.runs[("gold_I_flash", "joint", SEEDS[0], 0)].P["test_gold"]
     gs_own = float(np.mean(gold == Fn.infos[SEEDS[0]].ci[FLASH_OWN]))
@@ -2240,6 +2243,32 @@ def table_T15(Fn: "Final") -> bool:
     return True
 
 
+def table_T15c(Fn: "Final") -> bool:
+    """The 633 rows in both I and I_flash (Adithya's Gate 2 addition; PREREG 29)."""
+    from continual.conditions import COMMON_TRACKS
+    if not Fn.has(list(COMMON_TRACKS), JOINT2_REGIMES):
+        return False
+    own = lambda F_, c, g, s, r: _share(F_, c, g, s, r, FLASH_OWN)
+    header = ["track", "regime"] + [f"{s} F1" for s in SEEDS] + [f"{s} acc" for s in SEEDS] + \
+             [f"{s} other_family %" for s in SEEDS] + [f"{s} {_short(FLASH_OWN)} %" for s in SEEDS]
+    rows = [[c, g] + _cells(Fn, _F, c, g) + _cells(Fn, _acc, c, g) + _cells(Fn, _share, c, g, pct=True)
+            + _cells(Fn, own, c, g, pct=True) for g in JOINT2_REGIMES for c in COMMON_TRACKS]
+    write_table("T15c_common", "T15c: the 633 common rows (in both I and I_flash)", header, rows,
+                ["Same rows, three label sources: Flash-Lite, gemini-3.8-flash, gold. Isolates "
+                 "label quality from which rows each teacher keeps.",
+                 "Replicate 0 with the replicate range in brackets."],
+                _csv(Fn, list(COMMON_TRACKS), JOINT2_REGIMES, {"share_flash_own": lambda F_, c, g, s, r:
+                                                               round(own(F_, c, g, s, r), 6)}))
+    rows2 = [[f"{a} − {b}", g] + _diff_cells(Fn, a, b, g)
+             for g in JOINT2_REGIMES for a, b in (("flash_common", "flashlite_common"),
+                                                  ("gold_common", "flash_common"),
+                                                  ("gold_common", "flashlite_common"))]
+    write_table("T15d_common_comparisons", "T15d: common-rows comparisons (PREREG 29)",
+                ["comparison", "regime"] + [str(s) for s in SEEDS] + ["2 of 3"], rows2,
+                ["real = |Δ| > 0.03 and the replicate range doesn't cross zero. Paired by replicate."])
+    return True
+
+
 def _diff_cells2(Fn, c, ga, gb):
     out, signs = [], []
     for s in SEEDS:
@@ -2250,18 +2279,31 @@ def _diff_cells2(Fn, c, ga, gb):
     return out + [direction(signs)]
 
 
+def _gap_rec(Fn: "Final", c, g, s, r) -> float:
+    """Share of the gold_I − teacher_I gap recovered by track c (line 25's definition)."""
+    t = Fn.F("teacher_I", g, s, r)
+    gap = Fn.F("gold_I", g, s, r) - t
+    return (Fn.F(c, g, s, r) - t) / gap if gap else float("nan")
+
+
 def table_T16(Fn: "Final") -> bool:
     tracks = ["gold_I", "teacher_I", "relabel_S", "fc_S", "fc_S_relabel", "fc_oracle"]
     if not Fn.has(tracks, JOINT2_REGIMES):
         return False
-    rows = [[c, g] + _cells(Fn, _F, c, g) for g in JOINT2_REGIMES for c in tracks]
+    rows = [[c, g] + _cells(Fn, _F, c, g) + _cells(Fn, _acc, c, g) + _cells(Fn, _gap_rec, c, g, pct=True)
+            for g in JOINT2_REGIMES for c in tracks]
     write_table("T16_correction", "T16: forward correction on I (§2.3)",
-                ["track", "regime"] + [f"{s} F1" for s in SEEDS], rows,
+                ["track", "regime"] + [f"{s} F1" for s in SEEDS] + [f"{s} acc" for s in SEEDS]
+                + [f"{s} gap recovered %" for s in SEEDS], rows,
                 ["fc_S: T-hat from the 71-row gold sample S; fc_S_relabel: S relabelled to "
                  "gold with identity on S; fc_oracle: T* from all 710 rows (diagnostic upper "
                  "bound). relabel_S is the fair baseline.",
+                 "Gap recovered = (F1(track) − F1(teacher_I)) / (F1(gold_I) − F1(teacher_I)), same "
+                 "regime, task order and replicate (line 25's definition). Unstable where the gap is "
+                 "small: read it next to T16b's gold_I − teacher_I row.",
                  "Replicate 0 with the replicate range in brackets (S is fixed per task order)."],
-                _csv(Fn, tracks, JOINT2_REGIMES))
+                _csv(Fn, tracks, JOINT2_REGIMES, {"gap_recovered": lambda F_, c, g, s, r:
+                                                  round(_gap_rec(F_, c, g, s, r), 6)}))
     rows2 = [[f"{a} − {b}", g] + _diff_cells(Fn, a, b, g) for g in JOINT2_REGIMES
              for a, b in (("fc_S", "relabel_S"), ("fc_S_relabel", "relabel_S"),
                           ("relabel_S", "teacher_I"), ("fc_oracle", "teacher_I"),
@@ -2276,10 +2318,11 @@ def table_T17(Fn: "Final") -> bool:
     tracks = ["gold_I", "teacher_I", "rand_I", "single_rand", "single_near"]
     if not Fn.has(tracks, CL3_REGIMES):
         return False
-    rows = [[c, g] + _cells(Fn, _F, c, g) + _cells(Fn, _share, c, g, pct=True)
+    rows = [[c, g] + _cells(Fn, _F, c, g) + _cells(Fn, _acc, c, g) + _cells(Fn, _share, c, g, pct=True)
             for c in tracks for g in CL3_REGIMES]
     write_table("T17_worst_case", "T17: single-target worst case on I (§2.4)",
-                ["track", "regime"] + [f"{s} F1" for s in SEEDS] + [f"{s} other_family %" for s in SEEDS],
+                ["track", "regime"] + [f"{s} F1" for s in SEEDS] + [f"{s} acc" for s in SEEDS]
+                + [f"{s} other_family %" for s in SEEDS],
                 rows, ["single_rand / single_near: 282 rows (the teacher's error count) flipped to "
                        f"{BROAD}, drawn uniformly / nearest its gold prototype. Not an optimised attack.",
                        "Replicate 0 with the replicate range in brackets."],
@@ -2315,6 +2358,7 @@ def table_T18_partB(Fn: "Final") -> bool:
 
 
 JOINT2_REGIMES = ("joint", "joint_balanced")
+ORDER_STYLE = {1234: "-", 1: "--", 2: ":"}
 
 
 def figure_F3(Fn: "Final") -> bool:
@@ -2333,17 +2377,16 @@ def figure_F3(Fn: "Final") -> bool:
             ax = axes[i][j]
             _style(ax)
             for curve, off in (("tmix", -0.004), ("umix", 0.004)):
-                xs, means = [], []
-                for n in (0,) + CURVE_LEVELS[curve]:
-                    tr = level_track(curve, n)
-                    vals = [fn(Fn, tr, g, s, r) for s in SEEDS for r in Fn.reps]
-                    x = LEVEL_RATE_F[n]
-                    ax.scatter([x + off] * len(vals), vals, s=10, color=colour[curve], alpha=0.45,
-                               linewidths=0, zorder=2)
-                    xs.append(x)
-                    means.append(float(np.mean(vals)))
-                ax.plot(xs, means, color=colour[curve], linewidth=1.6, zorder=3,
-                        label=label[curve] if (i, j) == (0, 0) else None)
+                levels = (0,) + CURVE_LEVELS[curve]
+                xs = [LEVEL_RATE_F[n] for n in levels]
+                for s in SEEDS:      # one line per task order; never pooled across orders
+                    vals = {n: [fn(Fn, level_track(curve, n), g, s, r) for r in Fn.reps] for n in levels}
+                    for n in levels:
+                        ax.scatter([LEVEL_RATE_F[n] + off] * len(vals[n]), vals[n], s=8,
+                                   color=colour[curve], alpha=0.35, linewidths=0, zorder=2)
+                    ax.plot(xs, [vals[n][0] for n in levels], color=colour[curve], linewidth=1.3,
+                            linestyle=ORDER_STYLE[s], zorder=3,
+                            label=f"{label[curve]}, order {s}" if (i, j) == (0, 0) else None)
             ax.set_xticks(sorted(LEVEL_RATE_F.values()))
             ax.set_xticklabels(["0", ".10", ".20", ".30", ".397", ".50"], fontsize=8)
             if i == 2:
@@ -2359,11 +2402,11 @@ def figure_F3(Fn: "Final") -> bool:
         h, l = ax.get_legend_handles_labels()
         handles += h
         labels += l
-    fig.legend(handles, labels, loc="upper right", frameon=False, fontsize=8, ncol=3)
-    fig.text(0.01, 0.01, "One point per run (3 task orders × 3 replicates); line through the "
-             "mean per level. Rate 0 = gold_I; 0.397 = teacher_I / rand_I (RQ3 runs).",
-             fontsize=7.5, color=MUTED)
-    fig.tight_layout(rect=(0, 0.03, 1, 0.96))
+    fig.legend(handles, labels, loc="upper right", frameon=False, fontsize=7.5, ncol=4)
+    fig.text(0.01, 0.01, "One line per task order (1234 solid, 1 dashed, 2 dotted) through replicate 0; "
+             "points are every replicate. No pooling across orders. Rate 0 = gold_I; "
+             "0.397 = teacher_I / rand_I (RQ3 runs).", fontsize=7.5, color=MUTED)
+    fig.tight_layout(rect=(0, 0.03, 1, 0.93))
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIG_DIR / "F3_tolerance_curve.png", dpi=150, facecolor=SURFACE)
     plt.close(fig)
@@ -2406,7 +2449,7 @@ def figure_F4(part_a: Dict) -> None:
 def final_tables(Fn: "Final") -> List[str]:
     """Every presentation table and figure whose runs exist; returns what was built."""
     built = []
-    for name, fn in (("T14", table_T14), ("T15", table_T15), ("T16", table_T16),
+    for name, fn in (("T14", table_T14), ("T15", table_T15), ("T15c", table_T15c), ("T16", table_T16),
                      ("T17", table_T17), ("T18 Part B", table_T18_partB), ("F3", figure_F3)):
         if fn(Fn):
             built.append(name)
