@@ -24,6 +24,7 @@ written blind.
 """
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -651,8 +652,23 @@ def test_report_numbers(out: Path):
     check("report: scoring lists 21 to 29 with HELD/FAILED words and framing branches",
           all(f"| {n} |" in sec("### 1.6 PREREG") for n in (21, 22, 23, 25, 26, 27, 28, 29)) and
           "Framing-map branches" in md and "| holds |" not in md)
-    check("report: no nan, and no cross-order mean in any table", "nan" not in md.lower()
+    check("report: no nan, and no cross-order mean in any table", not re.search(r"\bnan\b", md, re.I)
           and "mean over" not in md.lower())
+    real = tmp("test_fp_report_real_")
+    mdr = RN.build(MT.TABLE_DIR, MT.FIG_DIR, real / "REPORT_NUMBERS.md", config.RESULTS_DIR)
+    secr = lambda h: mdr.split(h, 1)[1].split("\n## ", 1)[0]
+    check("report on the saved Phase 7 / RQ3 files: T1, T1b, T2, T4 pivots, T5a/b, T6 embedded",
+          all(k in secr("## 2. Phase 7") for k in ("`T1_main`", "`T1b_accuracy`", "`T2_observed_accuracy`",
+                                                  "Analogous pairs", "confusable classes",
+                                                  "`T5a_buffer_purity`", "`T5b_broad_class_share`",
+                                                  "`T6_fixed_schedule`"))
+          and "Not available" not in secr("## 2. Phase 7"))
+    check("report: per-class joint table has all 17 classes and three task orders",
+          secr("## 3. Per-class").count("\n| ") >= 18 + 18 and "Order 2: macro-F1 gold 0.484" in mdr)
+    check("report: compute section counts the 198 Phase 7 + RQ3 runs; Flash relabel cost from its summary",
+          "Phase 7 + RQ3: 198 runs" in mdr and "$0.5814" in mdr and "**not recorded**" in mdr)
+    check("report: nothing written into results/ by a report built elsewhere",
+          not (config.RESULTS_DIR / "report_figs" / "never").exists() and not re.search(r"\bnan\b", mdr, re.I))
     md0 = RN.build(empty / "none", empty / "none", empty / "REPORT_NUMBERS.md", empty,
                    prereg="## Final packet, part A: x\n")
     check("report: with no tables, each final-packet section says what is missing and why",
