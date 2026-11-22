@@ -135,3 +135,71 @@ left unlabelled after 3 attempts counts as an abstention.
 
 20. Rowset size: |I_flash| between 800 and 1,100 (Flash-Lite: 710; upper limit
     1,327, the gold rows in the 17).
+
+## Final packet, part B: runs (written 2026-11-20, before the Gate 2 sweep)
+
+Written after Gate 2, which reported part A's outcome (18 to 20 all failed:
+gemini-3.8-flash's top count ratio is per:friends at 1.63, error rate 0.161 on
+1,122 both-in-17 rows) and the condition statistics. No sweep run had been made.
+
+Threshold unchanged: real only if it exceeds 0.03 on at least 2 of 3 task
+orders, with the replicate range not crossing zero (line 16). Final 17-class
+test macro-F1, joint, unless stated. Differences are paired by replicate.
+
+21. Tolerance, joint: tmix_n minus umix_n is not real at every n in
+    {71, 142, 213}.
+
+22. Tolerance shape, joint, on the umix curve: macro-F1 stays flat until
+    n = 142 then falls. [flat_until n: gold_I minus the curve not real-positive
+    below n, real at n and above.] The student loses less than 0.05 macro-F1
+    against gold_I up to a rate of 0.10.
+
+23. Broad-class share, joint: tmix_n's test share of per:other_family exceeds
+    2x the gold test share from n = 142; umix_n never does. [exceeds = every
+    replicate on 2 of 3 seeds; "from n" = not below n, yes at n and above;
+    n = 282 is teacher_I / rand_I.]
+
+24. Extra teacher, joint: teacher_I_flash minus rand_I_flash is not real.
+
+25. Correction, joint: fc_S does not beat relabel_S; fc_S_relabel does not
+    beat relabel_S [beats = real-positive]; fc_oracle recovers at least 40% of
+    the gold_I minus teacher_I gap [every replicate, 2 of 3 seeds with a real
+    gap].
+
+26. Worst case, joint: single_near is lower than teacher_I by more than 0.08;
+    single_rand is lower by more than 0.03 [every replicate, 2 of 3 seeds].
+    joint_balanced recovers at least 20% of single_near's loss, where the loss
+    is gold_I minus single_near under joint.
+
+27. Equivalence (part B, n = 10 draws, each the mean of its 5 inits),
+    teacher_I vs rand_I, joint: within δ = 0.03 (primary) inconclusive;
+    within δ = 0.05 (secondary) equivalent. One-sided 95% bound in [5]'s
+    direction: teacher noise costs at most 0.01 macro-F1 more than uniform
+    noise. MDE comes out at about 0.02, within ± 0.01.
+
+28. Reporting: every "not real" in the paper is stated with its MDE or its TOST
+    result, never as "no difference" alone.
+
+29. Same rows, two teachers, joint: on the 633 rows in both I and I_flash,
+    flash_common scores higher than flashlite_common.
+
+final-scoring:
+  line21              = not_real
+  line22_curve        = umix
+  line22_shape        = flat_until 142
+  line22_tol_rate     = 0.10
+  line23_tmix_from    = 142
+  line23_umix         = never
+  line24              = not_real
+  line25_fc_S         = does_not
+  line25_fc_S_relabel = does_not
+  line25_oracle_pct   = 40
+  line26_near_gap     = 0.08
+  line26_rand_gap     = 0.03
+  line26_bal_pct      = 20
+  line27_d03          = inconclusive
+  line27_d05          = equivalent
+  line27_bound        = 0.01
+  line27_mde          = 0.02
+  line27_mde_tol      = 0.01
+  line29              = higher
