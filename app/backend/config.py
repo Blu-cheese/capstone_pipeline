@@ -1,0 +1,37 @@
+"""
+Paths and settings for the Track A backend. Everything the backend reads or
+writes is named here, so nothing else hardcodes a path.
+"""
+import os
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]          # capstone_pipeline/
+RESULTS = REPO / "results" / "track_a"
+
+# --- Neo4j (container capstone-neo4j; password as in PIPELINE_FIXES_AUG30.md)
+NEO4J_URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
+NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
+NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "capstone123")
+
+# --- Frozen graph (TRACK_A_UI_SPEC.md §0)
+FROZEN_STATS = RESULTS / "graph_stats_frozen.json"
+FROZEN_MEETINGS = [f"meeting_{i:03d}" for i in range(1, 6)]
+DUMP = REPO / "data" / "backups" / "neo4j_capstone_20261123.dump"     # gitignored
+DUMP_SHA256 = "942aacdfe0f1531e991a5c95f8368dd5a8543bfca085034c17d7428102041d4c"
+
+# --- Inputs of the frozen meetings
+TRANSCRIPTS_DIR = REPO / "test_data" / "processed"   # meeting_00N.srt, byte-identical to whisper-diarization/
+TRIPLES_DIR = REPO / "output"                        # triples_meeting_00N.json, match the DB edges 1:1
+AUDIO_DIR = REPO.parent / "whisper-diarization"      # meeting_00N.mp3, local only
+ROSTERS = REPO / "data" / "rosters.json"
+MEETING_DATES = REPO / "data" / "meeting_dates.json"
+ADHERENCE = REPO / "output" / "adherence_constrained.json"
+COVERAGE = REPO / "output" / "coverage.json"
+SPEAKER_MAPS = RESULTS / "speaker_maps.json"         # derived once from the triples' window_text
+
+# --- Windowing: must match the run that built the frozen graph
+WINDOW_SIZE = 15
+WINDOW_OVERLAP = 5
+
+# --- Extraction / answering model. Gemini 2.5 Flash-Lite only (Gate 1 decision 4).
+LLM_MODEL = "gemini-2.5-flash-lite"

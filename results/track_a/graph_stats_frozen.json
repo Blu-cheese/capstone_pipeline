@@ -1,0 +1,267 @@
+{
+  "_note": "Frozen Track A graph statistics cited in the paper and report (TRACK_A_UI_SPEC.md \u00a70). Counts :Entity nodes and :RELATION edges only. Exported read-only from the live graph by `python -m app.backend.scripts.export_frozen_stats`; never edit by hand.",
+  "exported_at": "2026-11-23T14:06:48+00:00",
+  "source": {
+    "neo4j": "5.26.24 community",
+    "docker_container": "capstone-neo4j (image neo4j:5, data volume 9ab2c81f...)",
+    "graph_written_at": {
+      "lo": "2026-08-31T18:34:14.838450",
+      "hi": "2026-08-31T18:37:25.311335"
+    },
+    "dump_file": "data/backups/neo4j_capstone_20261123.dump (gitignored, outside git)",
+    "dump_sha256": "942aacdfe0f1531e991a5c95f8368dd5a8543bfca085034c17d7428102041d4c",
+    "triple_files": "output/triples_meeting_00{1..5}.json (match the DB edges 1:1)",
+    "extraction_model": "gemini-2.5-flash-lite"
+  },
+  "overall": {
+    "meetings": 5,
+    "entities": 362,
+    "relations": 469,
+    "relation_types": {
+      "discussed": 147,
+      "assigned_to": 88,
+      "proposed": 49,
+      "approved": 40,
+      "deadline_for": 29,
+      "scheduled_for": 26,
+      "part_of": 19,
+      "budget_for": 17,
+      "decided_on": 17,
+      "teaches": 9,
+      "postponed": 6,
+      "rejected": 6,
+      "enrolled_in": 5,
+      "blocked_by": 3,
+      "depends_on": 2,
+      "member_of": 2,
+      "replaced_by": 2,
+      "reports_to": 1,
+      "supervises": 1
+    },
+    "discussed": 147,
+    "discussed_share": 0.313433,
+    "discussed_share_pct_1dp": 31.3,
+    "entity_types": {
+      "TOPIC": 172,
+      "COURSE": 42,
+      "RESOURCE": 40,
+      "PROJECT": 29,
+      "DEADLINE": 26,
+      "EVENT": 22,
+      "PERSON": 17,
+      "POLICY": 6,
+      "COMMITTEE": 4,
+      "DEPARTMENT": 4
+    },
+    "entities_in_more_than_one_meeting": 31,
+    "entities_by_meeting_span": {
+      "5": 2,
+      "4": 3,
+      "3": 4,
+      "2": 22
+    },
+    "speaker_placeholder_entities": 0,
+    "isolated_entities": 0,
+    "taxonomy_adherence_pct": 100.0,
+    "taxonomy_adherence_over_raw_triples": 508,
+    "extraction_windows": {
+      "windows_total": 59,
+      "windows_extracted": 59,
+      "windows_failed": 0,
+      "windows_empty": 1,
+      "coverage_pct": 100.0
+    },
+    "structural_checks": {
+      "passed": 8,
+      "failed": 0,
+      "checks": [
+        {
+          "result": "PASS",
+          "name": "no SPEAKER_n placeholder nodes"
+        },
+        {
+          "result": "PASS",
+          "name": "every roster attendee exists as a node"
+        },
+        {
+          "result": "PASS",
+          "name": "no unmerged ASR name variants"
+        },
+        {
+          "result": "PASS",
+          "name": "all five meetings present"
+        },
+        {
+          "result": "PASS",
+          "name": "taxonomy adherence is 100%"
+        },
+        {
+          "result": "PASS",
+          "name": "no extraction windows failed"
+        },
+        {
+          "result": "PASS",
+          "name": "every relation is in the taxonomy"
+        },
+        {
+          "result": "PASS",
+          "name": "graph is linked across meetings"
+        }
+      ],
+      "source": "benchmarks/report_graph.py against the live graph"
+    }
+  },
+  "by_meeting": {
+    "meeting_001": {
+      "relations": 47,
+      "entities_touched": 51,
+      "entities_first_seen": 51,
+      "meeting_date": [
+        "2026-01-05"
+      ],
+      "relation_types": {
+        "assigned_to": 14,
+        "deadline_for": 7,
+        "discussed": 6,
+        "scheduled_for": 4,
+        "budget_for": 3,
+        "decided_on": 3,
+        "proposed": 3,
+        "approved": 2,
+        "part_of": 2,
+        "depends_on": 1,
+        "member_of": 1,
+        "teaches": 1
+      },
+      "discussed": 6,
+      "discussed_share": 0.12766
+    },
+    "meeting_002": {
+      "relations": 96,
+      "entities_touched": 89,
+      "entities_first_seen": 82,
+      "meeting_date": [
+        "2026-01-19"
+      ],
+      "relation_types": {
+        "discussed": 31,
+        "assigned_to": 23,
+        "deadline_for": 12,
+        "proposed": 8,
+        "scheduled_for": 8,
+        "approved": 5,
+        "rejected": 4,
+        "budget_for": 1,
+        "member_of": 1,
+        "part_of": 1,
+        "postponed": 1,
+        "supervises": 1
+      },
+      "discussed": 31,
+      "discussed_share": 0.322917
+    },
+    "meeting_003": {
+      "relations": 132,
+      "entities_touched": 103,
+      "entities_first_seen": 96,
+      "meeting_date": [
+        "2026-01-27"
+      ],
+      "relation_types": {
+        "discussed": 48,
+        "proposed": 19,
+        "approved": 15,
+        "assigned_to": 12,
+        "part_of": 11,
+        "decided_on": 9,
+        "budget_for": 4,
+        "teaches": 4,
+        "postponed": 3,
+        "scheduled_for": 3,
+        "replaced_by": 2,
+        "deadline_for": 1,
+        "depends_on": 1
+      },
+      "discussed": 48,
+      "discussed_share": 0.363636
+    },
+    "meeting_004": {
+      "relations": 104,
+      "entities_touched": 83,
+      "entities_first_seen": 67,
+      "meeting_date": [
+        "2026-02-16"
+      ],
+      "relation_types": {
+        "discussed": 32,
+        "assigned_to": 23,
+        "approved": 10,
+        "proposed": 8,
+        "budget_for": 6,
+        "deadline_for": 6,
+        "part_of": 5,
+        "scheduled_for": 5,
+        "enrolled_in": 3,
+        "teaches": 2,
+        "blocked_by": 1,
+        "decided_on": 1,
+        "rejected": 1,
+        "reports_to": 1
+      },
+      "discussed": 32,
+      "discussed_share": 0.307692
+    },
+    "meeting_005": {
+      "relations": 90,
+      "entities_touched": 83,
+      "entities_first_seen": 66,
+      "meeting_date": [
+        "2026-02-28"
+      ],
+      "relation_types": {
+        "discussed": 30,
+        "assigned_to": 16,
+        "proposed": 11,
+        "approved": 8,
+        "scheduled_for": 6,
+        "decided_on": 4,
+        "budget_for": 3,
+        "deadline_for": 3,
+        "blocked_by": 2,
+        "enrolled_in": 2,
+        "postponed": 2,
+        "teaches": 2,
+        "rejected": 1
+      },
+      "discussed": 30,
+      "discussed_share": 0.333333
+    }
+  },
+  "excluded_from_paper_numbers": {
+    "labels": {
+      "Meeting": 5
+    },
+    "relationship_types": {
+      "APPEARS_IN": 409
+    },
+    "note": "5 :Meeting nodes and APPEARS_IN edges (one per distinct entity-meeting pair) exist in the DB but are not created by any pipeline code. Not part of the frozen numbers. :Chunk nodes and MENTIONED_IN edges added by the Track A app are excluded as well."
+  },
+  "queries": {
+    "version": "CALL dbms.components() YIELD name, versions, edition RETURN versions[0] AS v, edition AS e",
+    "entities": "MATCH (e:Entity) RETURN count(e) AS c",
+    "relations": "MATCH (:Entity)-[r:RELATION]->(:Entity) RETURN count(r) AS c",
+    "rel_by_meeting": "MATCH (:Entity)-[r:RELATION]->(:Entity) RETURN r.source_meeting AS m, count(*) AS c ORDER BY m",
+    "rel_type_overall": "MATCH (:Entity)-[r:RELATION]->(:Entity) RETURN r.type AS t, count(*) AS c ORDER BY c DESC, t",
+    "rel_type_by_meeting": "MATCH (:Entity)-[r:RELATION]->(:Entity) RETURN r.source_meeting AS m, r.type AS t, count(*) AS c ORDER BY m, c DESC, t",
+    "entities_by_meeting": "MATCH (e:Entity)-[r:RELATION]-(:Entity) RETURN r.source_meeting AS m, count(DISTINCT e) AS c ORDER BY m",
+    "new_entities_by_meeting": "MATCH (e:Entity) RETURN e.first_meeting AS m, count(*) AS c ORDER BY m",
+    "entity_type": "MATCH (e:Entity) RETURN e.type AS t, count(*) AS c ORDER BY c DESC, t",
+    "multi_meeting_entities": "MATCH (e:Entity)-[r:RELATION]-() WITH e, count(DISTINCT r.source_meeting) AS n WHERE n > 1 RETURN n, count(*) AS c ORDER BY n DESC",
+    "speaker_placeholders": "MATCH (e:Entity) WHERE e.name =~ '(?i)speaker.*' RETURN count(e) AS c",
+    "isolated_entities": "MATCH (e:Entity) WHERE NOT (e)-[:RELATION]-() RETURN count(e) AS c",
+    "meeting_dates": "MATCH (:Entity)-[r:RELATION]->(:Entity) RETURN r.source_meeting AS m, collect(DISTINCT r.meeting_date) AS d ORDER BY m",
+    "ingested_at_range": "MATCH ()-[r:RELATION]->() RETURN min(r.ingested_at) AS lo, max(r.ingested_at) AS hi",
+    "other_labels": "MATCH (n) WHERE NOT n:Entity UNWIND labels(n) AS l RETURN l, count(*) AS c ORDER BY l",
+    "other_rel_types": "MATCH ()-[r]->() WHERE type(r) <> 'RELATION' RETURN type(r) AS t, count(*) AS c ORDER BY t"
+  }
+}
