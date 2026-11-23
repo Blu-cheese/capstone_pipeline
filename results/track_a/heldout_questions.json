@@ -267,7 +267,7 @@
       "must_include": ["no record in any meeting", "all five meetings no match"],
       "evidence": [],
       "contaminated": true,
-      "contamination_note": "Marked at Gate 3, before the answer prompt was changed (Adithya, 2026-11-23). H19 is a near copy of the cafeteria question, which predates this held-out set: it is the worked example in rule 3 of query.py's answer prompt (Aug 30) and was used as the demo trap. At Gate 3 that rule, cafeteria example included, is ported into the /ask answer prompt. So H19 is excluded from the headline score and reported in a footnote; H21 is the clean negative question."
+      "contamination_note": "Marked at Gate 3, before the answer prompt was changed (Adithya, 2026-11-23). H19 is a near copy of the cafeteria question, which predates this held-out set: it is the worked example in rule 3 of query.py's answer prompt (Aug 30) and was used as the demo trap. At Gate 3 that rule, cafeteria example included, was ported into the /ask answer prompt and the cafeteria question was run repeatedly as a tuning check; the port (and a per-meeting gate) failed the GPU check and was reverted, so the final prompt does not contain it. H19 stays contaminated because the cafeteria question was tuned on. It is excluded from the headline score and reported in a footnote; H21 is the clean negative question."
     },
     {
       "id": "H20",
