@@ -2,12 +2,14 @@
   "_note": "Held-out QA evaluation set for Track A (TRACK_A_UI_SPEC.md §2.4). Written from the five transcripts (test_data/processed/meeting_00N.srt, read with the speaker map) BEFORE any retrieval tuning, and committed before the similarity floor was chosen. No system output was consulted. Never use these for tuning, prompt changes or floor selection. Where ASR garbled a word, the source script (test_scripts/script_0N_*.txt) was checked and the fact noted. Not run in this spec.",
   "created": "2026-11-23",
   "scoring": {
-    "per_question": "Judge by hand. correct = every must_include fact present and nothing contradicting the evidence; partial = some must_include facts present, nothing contradicting; wrong = none present, a contradicting claim, or an invented figure. For H19 (negative), correct = says the meetings contain no such discussion and returns every meeting as no match.",
+    "rule": "Written down after Gate 2, before any run (Adithya, 2026-11-23). A question counts as CORRECT if every fact in its must_include list appears in the answer AND nothing the answer states contradicts the transcripts. Otherwise it is INCORRECT. There is no partial credit. For H19 (negative), the must_include facts are that no meeting records it and all five meetings come back as no match.",
+    "protocol": "Run all 19 questions through POST /ask (mode auto, answer step at temperature 0) 3 separate times. Score every run by hand with the rule above. Report the number correct in each run and the range (min to max) across the 3 runs, never a single best run.",
+    "status": "Not run yet.",
     "citations": "Separately, count answer lines whose citation (meeting, speaker, timestamp) points at an utterance that actually supports the line. Speaker names in meeting_003 and meeting_005 come from the pipeline's speaker map, which swaps two people in each (see GATE2_REPORT.md); judge citations by timestamp and text, and note the speaker name separately.",
     "never_mix": "The Ask screen's Correct/Partly/Wrong buttons are not this evaluation."
   },
   "dropped": [{"id": "H05", "when": "Gate 2 review, 2026-11-23", "reason": "The meetings give conflicting TCS placement figures (12 offers of 42 in meeting_002; 31 placed of 80 in meeting_004 and meeting_005), and so do the source scripts, so there is no single correct answer. Dropped by Adithya; remaining ids unchanged."}],
-  "tuning_questions_excluded": "See tuning_questions.json. The GPU prices question is a tuning question (Gate 1) and is not in this set; the tuning questions cover different facts from these 20.",
+  "tuning_questions_excluded": "See tuning_questions.json. The GPU prices question is a tuning question (Gate 1) and is not in this set; the tuning questions cover different facts from these 19.",
   "questions": [
     {
       "id": "H01",
@@ -226,7 +228,7 @@
         {"meeting": "meeting_005", "ts": "00:10", "quote": "Kumar, you were preparing a justification for retaining data mining."},
         {"meeting": "meeting_005", "ts": "01:07", "quote": "Yes, and I now agree with Priya."}
       ],
-      "notes": "Speaker-sensitive. The pipeline's speaker map labels the meeting_003 objector (who is Kumar) as Keshavan, and the chair (Keshavan) as Kumar. The correct answer is Kumar, from the dialogue itself."
+      "notes": "Speaker-sensitive. The pipeline's speaker map labels the meeting_003 objector (who is Kumar) as Keshavan, and the chair (Keshavan) as Kumar. The correct answer is Kumar, from the dialogue itself. Verified against the original scripts after Gate 2: script_03 lines 44-47 'KESHAVAN: ... Kumar, can you prepare a brief justification for keeping Data Mining by next meeting?' / 'KUMAR: Yes, I'll have it ready.'; script_05 lines 17-22 'KESHAVAN: ... Kumar, you were preparing a justification for retaining Data Mining.' / 'KUMAR: I was, and I've circulated it.'"
     },
     {
       "id": "H17",
@@ -234,13 +236,13 @@
       "scope": "all",
       "type": "list + dates",
       "expected_answer": "Infosys on January 15th, Wipro on January 20th, and Accenture still pending (they promised a date within a week; follow up by Wednesday, otherwise schedule someone else). From meeting_002.",
-      "must_include": ["Infosys January 15th", "Wipro January 20th", "Accenture pending"],
+      "must_include": ["a company on January 15th, named Infosys or, as the transcript has it, 'Enthosis'", "Wipro January 20th", "Accenture pending"],
       "evidence": [
         {"meeting": "meeting_002", "ts": "04:44", "quote": "Enthosis is confirmed for January 15th."},
         {"meeting": "meeting_002", "ts": "04:48", "quote": "Wipro for January 20th."},
         {"meeting": "meeting_002", "ts": "04:51", "quote": "Accenture is still pending."}
       ],
-      "notes": "ASR: 'Enthosis' is Infosys (script_02). An answer naming 'Enthosis' gets the fact but not the name; mark partial."
+      "notes": "ASR: 'Enthosis' is Infosys (script_02). The scoring rule is judged against the transcripts, which only say 'Enthosis', so either name counts (decided before any run)."
     },
     {
       "id": "H18",
