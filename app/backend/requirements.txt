@@ -1,0 +1,18 @@
+# Track A backend. Its own venv (Gate 1 decision 3); never install into ../../venv.
+#
+#   /opt/homebrew/opt/python@3.14/bin/python3.14 -m venv app/backend/venv
+#   app/backend/venv/bin/pip install -r app/backend/requirements.txt -c app/backend/constraints-pipeline.txt
+#
+# constraints-pipeline.txt pins every library the pipeline already uses to the
+# version in the shared venv. requirements.lock.txt is the full resolved set.
+
+# Pipeline libraries the backend imports (graph, query, MiniLM embeddings)
+neo4j
+sentence-transformers
+torch
+numpy
+
+# Web app (pinned in requirements.lock.txt)
+fastapi==0.165.0
+uvicorn==0.54.0
+httpx==0.28.1                # FastAPI TestClient, used by the backend tests
