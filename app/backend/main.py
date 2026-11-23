@@ -65,7 +65,8 @@ def meetings_list():
 def meeting(meeting_id: str):
     sample = labels.load_sample()
     sample_ids = {t["triple_id"] for t in sample["triples"]} if sample else set()
-    d = read_api.meeting_detail(meeting_id, sample_ids, labels.labelled_sample_ids())
+    d = read_api.meeting_detail(meeting_id, sample_ids, labels.labelled_sample_ids(),
+                                labels.latest_by_triple())
     if d is None:
         raise HTTPException(404, f"unknown meeting {meeting_id}")
     return d

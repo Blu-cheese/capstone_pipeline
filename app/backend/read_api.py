@@ -47,15 +47,44 @@ def meeting_list() -> Dict:
     people = sorted({n for mp in smaps.values() for n in mp.values()})
     return {"meetings": rows,
             "summary": {"meetings": len(rows), "entities": totals["ent"], "relations": totals["rel"],
-                        "speakers": len(people)}}
+                        "speakers": len(people)},
+            "pipeline": pipeline_summary(totals)}
+
+
+def pipeline_summary(totals: Dict) -> Dict:
+    """The last pipeline run over the frozen meetings, stage by stage, for the
+    Meetings screen's tracker card (upload is not built; spec cut order)."""
+    import json as _json
+    cov = _json.loads(config.COVERAGE.read_text(encoding="utf-8"))
+    adh = _json.loads(config.ADHERENCE.read_text(encoding="utf-8"))
+    chunks = db.read("OPTIONAL MATCH (c:Chunk) RETURN count(c) AS n")[0]["n"]
+    checks = [meetings.parse_check(m) for m in config.FROZEN_MEETINGS]
+    return {
+        "label": "Last run: the 5 frozen meetings (Aug 31)",
+        "stages": [
+            {"stage": "diarize", "status": "done", "detail": "5 meetings, 4 speakers each"},
+            {"stage": "parse", "status": "done" if all(c["passed"] for c in checks) else "failed",
+             "detail": f"{sum(c['utterances'] for c in checks)} speaker turns"},
+            {"stage": "extract", "status": "done",
+             "detail": f"{cov['windows_extracted']}/{cov['windows_total']} windows, {cov['windows_failed']} failed"},
+            {"stage": "resolve", "status": "done", "detail": f"{adh['triples_seen']} raw -> {totals['rel']} triples"},
+            {"stage": "write", "status": "done",
+             "detail": f"{totals['ent']} entities, {totals['rel']} relations, {chunks} chunks indexed"},
+        ],
+        "parse_checks": checks,
+        "warnings": [c["message"] for c in checks if not c["passed"]],
+        "model": adh.get("model"), "adherence_pct": adh.get("adherence_pct"),
+    }
 
 
 def meeting_detail(meeting_id: str, sample_ids: Optional[set] = None,
-                   labelled_ids: Optional[set] = None) -> Optional[Dict]:
+                   labelled_ids: Optional[set] = None,
+                   labels_by_triple: Optional[Dict[str, List[Dict]]] = None) -> Optional[Dict]:
     if meeting_id not in config.FROZEN_MEETINGS:
         return None
     sample_ids = sample_ids or set()
     labelled_ids = labelled_ids or set()
+    labels_by_triple = labels_by_triple or {}
     utts = meetings.utterances(meeting_id)
     chunks = meetings.chunks(meeting_id)
     triples = meetings.triples(meeting_id)
@@ -101,7 +130,8 @@ def meeting_detail(meeting_id: str, sample_ids: Optional[set] = None,
                      "speaker": t.speaker, "timestamp": meetings.fmt_ts(t.utterance_time),
                      "utterance_time": t.utterance_time, "chunk_ids": t.chunk_ids,
                      "deadline_date": t.deadline_date or None,
-                     "in_sample": t.triple_id in sample_ids} for t in triples],
+                     "in_sample": t.triple_id in sample_ids,
+                     "labels": labels_by_triple.get(t.triple_id, [])} for t in triples],
     }
 
 

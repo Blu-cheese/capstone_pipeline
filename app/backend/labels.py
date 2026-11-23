@@ -39,6 +39,9 @@ ERROR_TYPES = {
     "placeholder_leakage": "Placeholder or ID leakage",
     "resolution_miss": "Entity resolution miss",
     "wrong_relation": "Wrong relation",
+    # Added at Gate 2: the speaker-naming step swapped two speakers in
+    # meeting_003 and two in meeting_005 (GATE2_REPORT.md, known limitation).
+    "speaker_misattribution": "Speaker misattribution (the speaker-naming step put the wrong person's name on it)",
 }
 
 
@@ -224,3 +227,15 @@ def summary() -> Dict:
 
 def labelled_sample_ids() -> set:
     return {r["triple_id"] for r in read_labels() if r.get("in_sample")}
+
+
+def latest_by_triple() -> Dict[str, List[Dict]]:
+    """triple id -> the latest label from each annotator (for the meeting view)."""
+    latest: Dict = {}
+    for rec in read_labels():
+        latest[(rec["annotator"], rec["triple_id"])] = rec
+    out: Dict[str, List[Dict]] = defaultdict(list)
+    for (a, t), rec in sorted(latest.items()):
+        out[t].append({"annotator": a, "judgement": rec["judgement"], "error_type": rec.get("error_type"),
+                       "timestamp": rec["timestamp"]})
+    return dict(out)

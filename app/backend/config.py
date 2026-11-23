@@ -38,7 +38,7 @@ LLM_MODEL = "gemini-2.5-flash-lite"
 
 # --- /ask (spec §2.4)
 VECTOR_INDEX = "chunk_embedding"
-TOP_K_PER_MEETING = 3            # retrieval fallback: top chunks per meeting above the floor
+TOP_K_PER_MEETING = 5            # retrieval: top chunks per meeting above the floor (3 -> 5 at Gate 2)
 MAX_CYPHER_CHUNKS_PER_MEETING = 5   # cypher+chunks: cited chunks per meeting, most-cited first
 # Raw cosine similarity (Neo4j's vector score is (1 + cos) / 2; retrieval.py converts).
 # Chosen ONCE from the tuning questions (results/track_a/tuning_questions.json,

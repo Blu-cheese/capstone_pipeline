@@ -21,6 +21,11 @@ def test_health_and_meetings():
     check("meetings: per-meeting relations match the frozen counts",
           [x["relations"] for x in m["meetings"]] == [47, 96, 132, 104, 90])
     check("meetings: dates and durations filled", all(x["date"] and x["duration"] for x in m["meetings"]))
+    p = m["pipeline"]
+    check("meetings: pipeline summary has 5 stages, all done, parse checks passed",
+          [s["stage"] for s in p["stages"]] == ["diarize", "parse", "extract", "resolve", "write"]
+          and all(s["status"] == "done" for s in p["stages"]) and all(c["passed"] for c in p["parse_checks"])
+          and not p["warnings"], str(p)[:300])
 
 
 def test_meeting_detail():
@@ -64,7 +69,9 @@ def test_entity_and_chunk():
 
 def test_labels_endpoints():
     o = c.get("/labels/options").json()
-    check("label options: 3 judgements, 8 error types", len(o["judgements"]) == 3 and len(o["error_types"]) == 8)
+    check("label options: 3 judgements, 9 error types incl. speaker misattribution",
+          len(o["judgements"]) == 3 and len(o["error_types"]) == 9
+          and any(e["id"] == "speaker_misattribution" for e in o["error_types"]))
     s = c.get("/labels/sample").json()
     check("label sample: 30, committed", s["n"] == 30 and s["committed"] is True)
     bad = c.post("/labels", json={"triple_id": "meeting_001:t999", "judgement": "correct", "annotator": "x"})

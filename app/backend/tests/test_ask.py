@@ -74,9 +74,18 @@ def test_cypher_hit():
              {"meeting": "meeting_001", "text": "no citation", "cite": ""}]
     d, calls = deps(HIT_ROWS, llm=lambda u: fake_answer(u, bogus))
     r = ask_mod.ask("What GPU prices were mentioned?", deps=d)
-    check("hit: mode cypher+chunks", r["mode"] == "cypher+chunks", r["mode"])
-    check("hit: no fallback", r["fallback_reason"] is None)
-    check("hit: retrieval not called", not calls.retrieve)
+    check("hit: top-level mode mixed (rows for 001/002, retrieval for the rest)", r["mode"] == "mixed", r["mode"])
+    check("hit: no global fallback", r["fallback_reason"] is None)
+    check("hit: per-meeting fallback: retrieval called once, for 003-005 only",
+          [c[1] for c in calls.retrieve] == [["meeting_003", "meeting_004", "meeting_005"]], str(calls.retrieve))
+    check("hit: fallback_meetings listed", r["fallback_meetings"] == ["meeting_003", "meeting_004", "meeting_005"])
+    modes = {m["meeting_id"]: m["mode"] for m in r["answer"]["meetings"]}
+    check("hit: mode per meeting", modes == {"meeting_001": "cypher+chunks", "meeting_002": "cypher+chunks",
+                                             "meeting_003": "retrieval", "meeting_004": "retrieval",
+                                             "meeting_005": "retrieval"}, str(modes))
+    ch = r["chunks"][0]
+    check("hit: chunks carry their utterances and linked entities",
+          len(ch["utterances"]) == ch["utterance_end"] - ch["utterance_start"] and ch["linked_entities"])
     traced = [x for x in r["rows"] if x["sources"]]
     check("hit: 2 of 3 rows traced to utterances", len(traced) == 2, str([x["triple_ids"] for x in r["rows"]]))
     check("hit: chunks only from the rows' meetings, marked cited_by_rows",
@@ -96,7 +105,33 @@ def test_cypher_hit():
     check("hit: 003-005 listed as no match, never dropped",
           a["no_match"] == ["meeting_003", "meeting_004", "meeting_005"] and len(a["meetings"]) == 5, str(a["no_match"]))
     reasons = {m["meeting_id"]: m["reason"] for m in a["meetings"]}
-    check("hit: no-match reason given", reasons["meeting_004"] == "no graph facts for this meeting", reasons["meeting_004"])
+    check("hit: no-match reason given (floor, for a retrieval meeting)",
+          reasons["meeting_004"].startswith("nothing above the similarity floor"), reasons["meeting_004"])
+
+
+def test_all_meetings_have_rows():
+    from .. import meetings
+    rows = [{"entity": t.subject, "relation": t.relation, "related_to": t.object, "meeting": t.meeting_id}
+            for t in (meetings.triples(m)[0] for m in config.FROZEN_MEETINGS)]
+    d, calls = deps(rows)
+    r = ask_mod.ask("anything", deps=d)
+    check("all meetings with rows: mode cypher+chunks, no retrieval", r["mode"] == "cypher+chunks" and not calls.retrieve,
+          f"{r['mode']} {calls.retrieve}")
+    check("all meetings with rows: every meeting answered from the graph",
+          all(m["mode"] == "cypher+chunks" for m in r["answer"]["meetings"]))
+
+
+def test_retrieval_error_is_not_a_crash():
+    d, calls = deps([])
+
+    def broken(q, meetings, floor):
+        raise RuntimeError("There is no such vector schema index: chunk_embedding")
+    d.retrieve = broken
+    r = ask_mod.ask("anything", deps=d)
+    check("retrieval error: recorded, no crash", r["retrieval_error"] and "no such vector" in r["retrieval_error"])
+    check("retrieval error: every meeting no match, reason given",
+          len(r["answer"]["no_match"]) == 5
+          and all(m["reason"] == "transcript retrieval unavailable" for m in r["answer"]["meetings"]))
 
 
 def test_cypher_miss_falls_back_to_retrieval():
@@ -237,6 +272,7 @@ def test_live_generated_write_is_rejected():
 
 
 if __name__ == "__main__":
-    run([test_cypher_hit, test_cypher_miss_falls_back_to_retrieval, test_cypher_error_falls_back,
+    run([test_cypher_hit, test_all_meetings_have_rows, test_retrieval_error_is_not_a_crash,
+         test_cypher_miss_falls_back_to_retrieval, test_cypher_error_falls_back,
          test_untraceable_rows_fall_back, test_meeting_filter, test_graph_only_mode, test_malformed_llm_output,
          test_live_cypher_hit, test_live_cypher_miss, test_live_generated_write_is_rejected])

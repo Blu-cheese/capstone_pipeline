@@ -207,6 +207,20 @@ def verify_windows() -> Dict[str, Dict]:
 
 
 @lru_cache(maxsize=None)
+def parse_check(meeting_id: str) -> Dict:
+    """Run the §2.1 parse checks on the meeting's transcript (for the tracker's warning slot)."""
+    from preprocessing.transcript_parser import ParseError
+    try:
+        t = _parse(meeting_id)
+        return {"meeting_id": meeting_id, "passed": True, "utterances": len(t.utterances),
+                "speakers": len({u.speaker_id for u in t.utterances}), "message": None}
+    except ParseError as e:
+        d = e.to_dict()
+        return {"meeting_id": meeting_id, "passed": False, "utterances": d["numbers"].get("utterances", 0),
+                "speakers": d["numbers"].get("speakers", 0), "message": d["message"]}
+
+
+@lru_cache(maxsize=None)
 def meeting_dates() -> Dict[str, str]:
     raw = json.loads(config.MEETING_DATES.read_text(encoding="utf-8"))
     return {k: v["date"] for k, v in raw.items() if isinstance(v, dict) and "date" in v}
