@@ -63,7 +63,7 @@ RULES:
 2. Write one line per fact. Each line is one short sentence about one meeting and states something that answers the question.
 3. Every line must cite exactly one utterance id from the material, written exactly as given (for example meeting_002#u021), and that utterance must support the line. A graph fact's id is the utterance it was extracted from. Lines without a valid id are discarded.
 4. When the question asks about amounts, prices, dates, counts or durations, report every specific figure in the material that answers it, with what it refers to. Keep numbers as stated.
-5. When a graph fact and the transcript chunk it was extracted from disagree, follow the chunk. Graph facts are automatically extracted and can be wrong; the chunk is what was said.
+5. Graph facts are automatically extracted and can be wrong. When a graph fact and the transcript chunk disagree, follow the chunk.
 6. The transcripts come from speech recognition and contain errors in names and words. Do not invent corrections beyond the obvious.
 
 Return JSON: {"lines": [{"meeting": "meeting_00N", "text": "...", "cite": "meeting_00N#uNNN"}]}"""
@@ -100,7 +100,7 @@ def default_deps() -> AskDeps:
 
     def llm(system, user):
         return query_mod.call_llm(
-            system, user, model=config.LLM_MODEL, max_tokens=2000,
+            system, user, model=config.LLM_MODEL, max_tokens=2000, temperature=config.ANSWER_TEMPERATURE,
             response_format={"type": "json_schema",
                              "json_schema": {"name": "cited_answer", "strict": True, "schema": ANSWER_SCHEMA}})
 
@@ -240,6 +240,7 @@ def ask(question: str, meeting_ids: Optional[List[str]] = None, mode: str = "aut
     resp = {"question": question, "meetings_in_scope": scope, "mode_requested": mode,
             "mode": None, "fallback_reason": None, "fallback_meetings": [], "model": config.LLM_MODEL,
             "similarity_floor": deps.floor, "top_k_per_meeting": config.TOP_K_PER_MEETING,
+            "answer_temperature": config.ANSWER_TEMPERATURE,
             "cypher": None, "rows": [], "chunks": [], "retrieval_error": None}
 
     allowed: Dict[str, List[str]] = {}            # utterance ref -> chunk ids it sits in

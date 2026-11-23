@@ -1,0 +1,99 @@
+{
+  "question": "What GPU prices were mentioned across all meetings?",
+  "criteria": "see module docstring",
+  "runs": [
+    {
+      "pass": true,
+      "checks": {
+        "001 75,000/workstation or ~3 lakhs total": true,
+        "002 1.12 lakhs per machine": true,
+        "002 2.2 lakhs approved for phase 1": true,
+        "004 95,000 per machine": true,
+        "004 1.9 lakh purchase order": true,
+        "005 no match": true,
+        "no '004 2.2 lakhs approved' claim": true
+      },
+      "nice_to_have": {
+        "002 4.5 lakh total": true,
+        "004 planned 2.2 lakhs": false
+      },
+      "lines_mentioning_004_2.2_approved": [],
+      "flagged_004": [],
+      "run": 1,
+      "mode": "cypher+chunks",
+      "lines": 10,
+      "dropped": 0,
+      "temperature": 0.0
+    },
+    {
+      "pass": true,
+      "checks": {
+        "001 75,000/workstation or ~3 lakhs total": true,
+        "002 1.12 lakhs per machine": true,
+        "002 2.2 lakhs approved for phase 1": true,
+        "004 95,000 per machine": true,
+        "004 1.9 lakh purchase order": true,
+        "005 no match": true,
+        "no '004 2.2 lakhs approved' claim": true
+      },
+      "nice_to_have": {
+        "002 4.5 lakh total": true,
+        "004 planned 2.2 lakhs": false
+      },
+      "lines_mentioning_004_2.2_approved": [],
+      "flagged_004": [],
+      "run": 2,
+      "mode": "cypher+chunks",
+      "lines": 10,
+      "dropped": 0,
+      "temperature": 0.0
+    },
+    {
+      "pass": true,
+      "checks": {
+        "001 75,000/workstation or ~3 lakhs total": true,
+        "002 1.12 lakhs per machine": true,
+        "002 2.2 lakhs approved for phase 1": true,
+        "004 95,000 per machine": true,
+        "004 1.9 lakh purchase order": true,
+        "005 no match": true,
+        "no '004 2.2 lakhs approved' claim": true
+      },
+      "nice_to_have": {
+        "002 4.5 lakh total": true,
+        "004 planned 2.2 lakhs": false
+      },
+      "lines_mentioning_004_2.2_approved": [],
+      "flagged_004": [],
+      "run": 3,
+      "mode": "cypher+chunks",
+      "lines": 10,
+      "dropped": 0,
+      "temperature": 0.0
+    },
+    {
+      "pass": true,
+      "checks": {
+        "001 75,000/workstation or ~3 lakhs total": true,
+        "002 1.12 lakhs per machine": true,
+        "002 2.2 lakhs approved for phase 1": true,
+        "004 95,000 per machine": true,
+        "004 1.9 lakh purchase order": true,
+        "005 no match": true,
+        "no '004 2.2 lakhs approved' claim": true
+      },
+      "nice_to_have": {
+        "002 4.5 lakh total": true,
+        "004 planned 2.2 lakhs": false
+      },
+      "lines_mentioning_004_2.2_approved": [],
+      "flagged_004": [],
+      "run": 4,
+      "mode": "cypher+chunks",
+      "lines": 10,
+      "dropped": 0,
+      "temperature": 0.0
+    }
+  ],
+  "all_pass": true
+}

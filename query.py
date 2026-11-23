@@ -229,7 +229,8 @@ RULES:
 
 def call_llm(system_prompt: str, user_prompt: str, model: str = "", api_key: str = "",
              base_url: str = "", max_retries: int = 4,
-             response_format: Optional[Dict] = None, max_tokens: int = 1000) -> str:
+             response_format: Optional[Dict] = None, max_tokens: int = 1000,
+             temperature: float = 0.1) -> str:
     """
     Call LLM via OpenAI-compatible API. Same approach as the extractor.
 
@@ -238,7 +239,8 @@ def call_llm(system_prompt: str, user_prompt: str, model: str = "", api_key: str
     for an interactive interface.
 
     response_format (optional, e.g. a json_schema block like the extractor's)
-    is only sent when given, so the CLI's requests are unchanged.
+    is only sent when given, and temperature defaults to the CLI's 0.1, so the
+    CLI's requests are unchanged.
     """
     import urllib.request
     import ssl
@@ -255,7 +257,7 @@ def call_llm(system_prompt: str, user_prompt: str, model: str = "", api_key: str
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
         ],
-        "temperature": 0.1,
+        "temperature": temperature,
         "max_tokens": max_tokens,
     }
     if response_format is not None:

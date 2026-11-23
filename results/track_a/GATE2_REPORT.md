@@ -353,6 +353,22 @@ Options:
 
 I'd suggest (a) plus (b), then rerun.
 
+**Applied (a) plus (b), then rechecked against Adithya's criteria: 4/4 runs pass.**
+
+The answer step now runs at temperature 0 (`config.ANSWER_TEMPERATURE`; Cypher generation keeps the CLI's 0.1). Rule 5 now reads: "Graph facts are automatically extracted and can be wrong. When a graph fact and the transcript chunk disagree, follow the chunk." Script: `app/backend/scripts/gpu_check.py`; outputs: `gpu_check_run{1..4}.json` and `gpu_check_summary.json`.
+
+| Criterion | Runs passing |
+|---|---|
+| 001: 75,000 per workstation or about 3 lakhs total (both present) | 4/4 |
+| 002: 1.12 lakhs per machine, and 2.2 lakhs approved for phase 1 | 4/4 |
+| 004: 95,000 per machine, and the 1.9 lakh phase 2 purchase order | 4/4 |
+| 005: no match | 4/4 |
+| No claim that meeting_004's 2.2 lakhs was approved | 4/4 |
+| Nice to have: 002 4.5 lakh total | 4/4 |
+| Nice to have: 004 "planned 2.2 lakhs" | 0/4 |
+
+All 4 runs returned the same 10 lines (temperature 0). meeting_003 is now no match: its one Gate 2 line restated meeting_002's 2.2-lakh approval, and that line isn't required. Remaining loose phrasing: "Two GPUs can be bought now at 2.2 lakhs" (the transcript says two machines).
+
 ## Not done
 
 - The §2.2 jobs and upload path, and the `run_meeting` wrapper: optional, and last per the demo scope.
