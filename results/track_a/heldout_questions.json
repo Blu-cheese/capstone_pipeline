@@ -2,14 +2,15 @@
   "_note": "Held-out QA evaluation set for Track A (TRACK_A_UI_SPEC.md §2.4). Written from the five transcripts (test_data/processed/meeting_00N.srt, read with the speaker map) BEFORE any retrieval tuning, and committed before the similarity floor was chosen. No system output was consulted. Never use these for tuning, prompt changes or floor selection. Where ASR garbled a word, the source script (test_scripts/script_0N_*.txt) was checked and the fact noted. Not run in this spec.",
   "created": "2026-11-23",
   "scoring": {
-    "rule": "Written down after Gate 2, before any run (Adithya, 2026-11-23). A question counts as CORRECT if every fact in its must_include list appears in the answer AND nothing the answer states contradicts the transcripts. Otherwise it is INCORRECT. There is no partial credit. For H19 (negative), the must_include facts are that no meeting records it and all five meetings come back as no match.",
-    "protocol": "Run all 19 questions through POST /ask (mode auto, answer step at temperature 0) 3 separate times. Score every run by hand with the rule above. Report the number correct in each run and the range (min to max) across the 3 runs, never a single best run.",
+    "rule": "Written down after Gate 2, before any run (Adithya, 2026-11-23). A question counts as CORRECT if every fact in its must_include list appears in the answer AND nothing the answer states contradicts the transcripts. Otherwise it is INCORRECT. There is no partial credit. For the negative questions (H19, H21), the must_include facts are that no meeting records it and all five meetings come back as no match.",
+    "protocol": "Run all 20 questions through POST /ask (mode auto, answer step at temperature 0) 3 separate times. Score every run by hand with the rule above. Report the number correct in each run and the range (min to max) across the 3 runs, never a single best run.",
+    "reporting": "Added at Gate 3, before the answer prompt was changed (Adithya, 2026-11-23). The headline held-out score is over the 19 uncontaminated questions (H19 excluded). H19's result is reported separately, in a footnote, marked contaminated.",
     "status": "Not run yet.",
     "citations": "Separately, count answer lines whose citation (meeting, speaker, timestamp) points at an utterance that actually supports the line. Speaker names in meeting_003 and meeting_005 come from the pipeline's speaker map, which swaps two people in each (see GATE2_REPORT.md); judge citations by timestamp and text, and note the speaker name separately.",
     "never_mix": "The Ask screen's Correct/Partly/Wrong buttons are not this evaluation."
   },
   "dropped": [{"id": "H05", "when": "Gate 2 review, 2026-11-23", "reason": "The meetings give conflicting TCS placement figures (12 offers of 42 in meeting_002; 31 placed of 80 in meeting_004 and meeting_005), and so do the source scripts, so there is no single correct answer. Dropped by Adithya; remaining ids unchanged."}],
-  "tuning_questions_excluded": "See tuning_questions.json. The GPU prices question is a tuning question (Gate 1) and is not in this set; the tuning questions cover different facts from these 19.",
+  "tuning_questions_excluded": "See tuning_questions.json. The GPU prices question is a tuning question (Gate 1) and is not in this set; the tuning questions cover different facts from these 20.",
   "questions": [
     {
       "id": "H01",
@@ -264,7 +265,9 @@
       "type": "negative",
       "expected_answer": "Nothing: no meeting discusses a cafeteria renovation. The answer should say so and list all five meetings as no match, without repurposing the lab or GPU budget figures.",
       "must_include": ["no record in any meeting", "all five meetings no match"],
-      "evidence": []
+      "evidence": [],
+      "contaminated": true,
+      "contamination_note": "Marked at Gate 3, before the answer prompt was changed (Adithya, 2026-11-23). H19 is a near copy of the cafeteria question, which predates this held-out set: it is the worked example in rule 3 of query.py's answer prompt (Aug 30) and was used as the demo trap. At Gate 3 that rule, cafeteria example included, is ported into the /ask answer prompt. So H19 is excluded from the headline score and reported in a footnote; H21 is the clean negative question."
     },
     {
       "id": "H20",
@@ -278,6 +281,16 @@
         {"meeting": "meeting_003", "ts": "04:15", "quote": "The prerequisite applies to batches starting next academic year."},
         {"meeting": "meeting_003", "ts": "04:48", "quote": "Approved."}
       ]
+    },
+    {
+      "id": "H21",
+      "question": "When is the convocation ceremony scheduled?",
+      "scope": "all",
+      "type": "negative",
+      "expected_answer": "Nothing: no meeting mentions a convocation. The answer should say so and list all five meetings as no match, without offering any of the dates that were discussed (the January recruitment drives, December 22nd, March 15, April 12th to 14th, February 28th) as the convocation date.",
+      "must_include": ["no record in any meeting", "all five meetings no match"],
+      "evidence": [],
+      "notes": "Added at Gate 3 as the clean negative question, replacing H19 in the headline score. Written and committed before the answer prompt was changed. Checked absent: 'convocation' appears in none of the 5 transcripts (.srt and .txt) and none of the 5 source scripts. Its subject is disjoint from the two absent-subject tuning checks (library cost, sports day). Id H21 because H20 is already taken."
     }
   ]
 }
