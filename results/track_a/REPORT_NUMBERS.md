@@ -46,4 +46,4 @@ Top-level modes: {'cypher+chunks': 2, 'mixed': 2}. Meeting-level: cypher+chunks 
 
 ## Held-out QA (heldout_questions.json)
 
-19 questions; scoring written down before any run. Status: Not run yet.
+20 questions; scoring written down before any run. Status: Not run yet.

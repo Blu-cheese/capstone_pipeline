@@ -69,7 +69,7 @@ app/backend/venv/bin/python -m app.backend.scripts.export_frozen_stats --check
 - **Find** `Applied Deep Learning`. The panel shows its meetings (001, 004) and its edges. Shape is the entity type, and the ring marks the selection.
 - **Click** "Show source transcript chunks". Each link opens the exact window in the meeting view.
 
-### Ask (2 min): Ask tab
+### Ask (90 s): Ask tab
 
 **1. "What GPU prices were mentioned across all meetings?"**
 
@@ -90,13 +90,10 @@ app/backend/venv/bin/python -m app.backend.scripts.export_frozen_stats --check
   - Meetings 001, 002 and 004: no match.
 - **Known flaw:** one meeting_003 line says data mining "was replaced by the statistical learning course". That's a wrong graph fact: at 01:11 Priya is describing her own institution. Leave it if nobody asks; if asked, it's an example of why every line carries a citation you can check.
 
-**3. The trap: "How much was approved for the cafeteria renovation?"**
+**Avoid during the demo:**
 
-- **The correct behaviour:** nothing was said about a cafeteria, so every meeting should come back "no match".
-- **Status at Gate 3: this currently FAILS.** meetings 001, 003 and 005 are no match, but meeting_002's "2.2 lakhs approved for phase 1 procurement" and meeting_004's "2.2 lakhs total spend" come back as if they answered the question (`docs/screenshots/04_ask_demo_cafeteria.png`).
-- A fix to the answer prompt is waiting on Adithya's decision (`RECAP_TRACK_A_UI.md`). **Don't run this step until the fix is in and rechecked.**
-
-**Avoid during the demo:** questions about who said what in meeting_003 or meeting_005. The pipeline's speaker-naming step swapped two people in each of those meetings (a known limitation, `results/track_a/GATE2_REPORT.md`). The app shows the pipeline's names.
+- **Money questions about things the meetings never discussed** (e.g. "How much was approved for the cafeteria renovation?"). They return the GPU-lab budget figures as if they answered. This is a known limitation (`RECAP_TRACK_A_UI.md`), so the cafeteria trap is not part of this demo.
+- **Questions about who said what in meeting_003 or meeting_005.** The pipeline's speaker-naming step swapped two people in each of those meetings (a known limitation, `results/track_a/GATE2_REPORT.md`). The app shows the pipeline's names.
 
 ## 3. If something goes wrong
 

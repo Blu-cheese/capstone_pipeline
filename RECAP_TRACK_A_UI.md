@@ -35,7 +35,8 @@ Gate reports: `results/track_a/GATE1_REPORT.md` and `results/track_a/GATE2_REPOR
 | Frozen stats after the backfill, Neo4j recreate and error-state checks | hold every time |
 | GPU prices check (Gate 2 criteria, temperature 0) | 4/4 runs pass, identical |
 | Tuning questions (T1–T4) | each answers only the meetings that hold the fact; mode split in REPORT_NUMBERS.md |
-| Held-out QA (19 questions, scoring fixed in advance) | not run |
+| Absent-subject checks, final prompt (cafeteria, T5 library cost, T6 sports day) | cafeteria and T5 fail (known limitation 4); T6 passes |
+| Held-out QA (20 questions, scoring fixed in advance; H19 contaminated, headline over the other 19) | not run |
 | Labelled precision (30-triple sample) | not labelled yet |
 
 ## Findings
@@ -43,11 +44,24 @@ Gate reports: `results/track_a/GATE1_REPORT.md` and `results/track_a/GATE2_REPOR
 1. **The speaker-naming step swapped two people in meeting_003 and two in meeting_005.** That's "by elimination" after the roster check. 69 of 469 triples (14.7%) name the wrong person. The app shows the pipeline's names (decision), and the swap is written up in the Gate 2 report. "Jayashree in all five meetings", "Phase 1 in all five" and the 31 bridging entities survive it.
 2. **The similarity floor barely filters.** Relevant meetings' best chunk scores 0.27–0.71, irrelevant ones 0.17–0.51, so "no match" mostly comes from the answer step writing nothing.
 3. **The answer step varied run to run at temperature 0.1.** The Gate 2 GPU answer wasn't reproducible. At temperature 0 it is identical across runs.
-4. **The cafeteria trap fails (open).** "How much was approved for the cafeteria renovation?" returns meeting_002's 2.2-lakh phase 1 approval and meeting_004's 2.2-lakh spend as if they answered it. Only meetings 001, 003 and 005 are no match. The answer prompt says to write nothing when the material doesn't answer, but it has no explicit "don't pass off a different subject's facts" rule. The old `query.py` answer prompt had one (its rule 3).
+4. **Known limitation: money questions about subjects never discussed return unrelated budget facts.** The graph query broadens money questions to "lakh" and "rupee" (`query.py` Cypher rule 15), so a question like "How much was approved for the cafeteria renovation?" or "How much will the new library cost?" fetches every budget row. Meetings 002 and 004 then have graph rows, and meetings with graph rows skip transcript search, so the answer step sees only GPU-lab budget facts for them. It returns those (2.2 lakhs approved for phase 1, 2.2 lakhs total spend) as if they answered the question. Meetings 001, 003 and 005 correctly come back no match. Non-money absent subjects are fine: "Who is in charge of the annual sports day?" is no match everywhere. Evidence: `trap_check.json`, `docs/screenshots/04_ask_demo_cafeteria.png`. Two fixes were tried on the tuning questions only and reverted (commits `d35fff6`, `6a857b6`):
+   - **Porting `query.py`'s answer rule 3** (the "check the results are about what was asked" rule, with its cafeteria example) into the answer prompt changed nothing: cafeteria and library still fail.
+   - **A per-meeting gate in the same answer call** (name the subject, quote that meeting's material verbatim or say "not mentioned"; the backend drops the meeting unless the quote is found) fixed both traps. But it failed the GPU check 0 of 4: the model read the subject as "GPU prices", called meeting_001 "not mentioned" because that phrase isn't there, and lost its 75,000 and 3-lakh lines. The 1.9-lakh purchase order line also disappeared.
+
+   The final prompt is the one that passed the 4-run GPU check (`047358b`), and the cafeteria question is out of the demo.
 5. **A wrong graph fact reaches a demo answer.** The Data Mining question includes "Data mining was replaced by the statistical learning course" (meeting_003, 01:11). That was Priya describing her own institution. The line is cited, so it can be checked, but it is wrong.
-6. **The demo questions overlap the held-out set.** Data Mining matches H08 and the cafeteria question matches H19. I ran each once as a demo rehearsal (`demo_rehearsal.json`) and changed nothing in response.
-7. **Neo4j with Neo4j down:** the driver's default 30 s retry made every request hang. Health now answers in 0.06 s, and data endpoints return a 503 in about 7 s.
-8. **Neo4j memory:** about 1 GiB of container RSS despite the 512m heap, from off-heap memory and the vector index.
+6. **The demo questions overlap the held-out set.**
+   - Data Mining matches H08. It was run once as a demo rehearsal (`demo_rehearsal.json`), and nothing was changed in response.
+   - The cafeteria question matches H19 and was tuned on (it's also the worked example in `query.py`'s rule 3), so **H19 is marked contaminated**. The held-out score is reported over the other 19 questions, with H19 in a footnote.
+   - **H21** ("When is the convocation ceremony scheduled?") was added as the clean negative question, committed before any prompt change.
+7. **The extraction prompt lists the 20 relation names with no definitions, no directions and no allowed entity types.** `CONSTRAINED_SYSTEM_PROMPT` renders only "`relation` MUST be exactly one of these, verbatim: teaches, heads, member_of, …, replaced_by", and the JSON schema enforces just the names. Any of the 10 entity types may sit at either end of any relation. The only relation-specific guidance:
+   - `discussed` is a last resort (rule 0a).
+   - One example uses `approved`, from a person to a course.
+   - `deadline_date` applies when the object is a deadline.
+
+   This likely contributes to the direction inversions and overloaded relations in the Aug 31 audit. The extraction prompt was not changed: the graph is frozen.
+8. **Neo4j down:** the driver's default 30 s retry made every request hang. Health now answers in 0.06 s, and data endpoints return a 503 in about 7 s.
+9. **Neo4j memory:** about 1 GiB of container RSS despite the 512m heap, from off-heap memory and the vector index.
 
 ## Wireframe differences not covered by the README
 
@@ -62,11 +76,8 @@ Gate reports: `results/track_a/GATE1_REPORT.md` and `results/track_a/GATE2_REPOR
 
 The upload and jobs path (§2.2), the `run_meeting` wrapper, diarization from the UI, the fresh-meeting test (§4.2), the audio player, edge colour by meeting, and recent questions.
 
-## Decisions needed
+## Next
 
-1. **Cafeteria trap.**
-   - (a) Add a subject-mismatch rule to the answer prompt, modelled on `query.py`'s rule 3, and recheck. This is tuning on a question that matches held-out H19, so H19 would then have to be reported as tuned, or replaced by a fresh negative question committed before the change.
-   - (b) Leave the prompt frozen and drop the trap from the demo, keeping it as a reported failure.
-2. **Labelling:** when the team labels, use `label_sheet.csv` + `post_labels.py`, or the Meeting view with the backend started *without* `TRACK_A_LABELS_FILE`.
-3. **Git:** push `track-a-ui` and merge it into `master`. Also commit the docs-repo files (`TRACK_A_UI_SPEC.md`, `docs/wireframes/`, and the `CLAUDE.md` Track A section).
-4. **Held-out run:** once item 1 is settled, run the 19 questions 3 times at temperature 0 and report the range.
+1. **Labelling:** when the team labels, use `label_sheet.csv` + `post_labels.py`, or the Meeting view with the backend started *without* `TRACK_A_LABELS_FILE`.
+2. **Held-out run:** run all 20 questions 3 times at temperature 0. Report the range over the 19 uncontaminated questions, with H19 in a footnote. `query.py`'s Cypher rule 15 broadens date questions the same way (it adds "deadline" and month names), so H21, a date question about an absent subject, may hit the same limitation as finding 4. Report it either way.
+3. **Git:** `track-a-ui` is pushed; merging into `master` waits for Adithya.
