@@ -1,0 +1,242 @@
+"""
+/ask (spec §2.4, §2.7) with a fake LLM.
+
+Part 1 drives ask.ask() with fake dependencies (no DB, no network): Cypher
+hit, Cypher miss, Cypher error, meeting filter, graph-only mode, no-match
+meetings, malformed LLM output.
+
+Part 2 goes through the real HTTP stack against the live graph and the real
+MiniLM retrieval, with only the Gemini calls faked (query.call_llm), so the
+real run_query loop, read-only execution, row tracing and vector index run.
+
+    app/backend/venv/bin/python -m app.backend.tests.test_ask
+"""
+import json
+import re
+
+import query as query_mod
+
+from .. import ask as ask_mod
+from .. import config
+from ._harness import check, run
+
+REF = re.compile(r"meeting_\d{3}#u\d{3}")
+
+
+def fake_answer(user: str, extra=None):
+    """Cite the first utterance id the prompt offers for each meeting, plus
+    the given extra lines (used to check dropping)."""
+    lines, seen = [], set()
+    for ref in REF.findall(user):
+        m = ref.split("#")[0]
+        if m not in seen:
+            seen.add(m)
+            lines.append({"meeting": m, "text": f"fact from {ref}", "cite": ref})
+    return json.dumps({"lines": lines + (extra or [])})
+
+
+class Calls:
+    def __init__(self):
+        self.llm, self.retrieve = [], []
+
+
+def deps(rows, error=None, retrieved=None, llm=None):
+    calls = Calls()
+
+    def run_query(q):
+        r = [{"error": error}] if error else rows
+        return query_mod.QueryRun(cypher="MATCH (n) RETURN n", rows=r,
+                                  attempts=[{"cypher": "MATCH (n) RETURN n", "outcome": "rows", "rows": len(r)}])
+
+    def retrieve(q, meetings, floor):
+        calls.retrieve.append((q, list(meetings), floor))
+        return {m: (retrieved or {}).get(m, {"chunks": [], "best_similarity": 0.21}) for m in meetings}
+
+    def llm_fn(system, user):
+        calls.llm.append((system, user))
+        return llm(user) if llm else fake_answer(user)
+
+    return ask_mod.AskDeps(run_query=run_query, retrieve=retrieve, llm=llm_fn, floor=0.30), calls
+
+
+HIT_ROWS = [
+    {"entity": "Pavan", "relation": "proposed", "related_to": "Buy two now at 2.2 lakhs, two more next quarter",
+     "meeting": "meeting_002"},
+    {"entity": "AI lab 2 GPU upgrade", "relation": "budget_for", "related_to": "300000", "meeting": "meeting_001"},
+    {"total": 3},                                    # aggregate row: no source utterance
+]
+
+
+# ------------------------------------------------------------------ part 1
+
+def test_cypher_hit():
+    bogus = [{"meeting": "meeting_002", "text": "invented", "cite": "meeting_002#u999"},
+             {"meeting": "meeting_001", "text": "no citation", "cite": ""}]
+    d, calls = deps(HIT_ROWS, llm=lambda u: fake_answer(u, bogus))
+    r = ask_mod.ask("What GPU prices were mentioned?", deps=d)
+    check("hit: mode cypher+chunks", r["mode"] == "cypher+chunks", r["mode"])
+    check("hit: no fallback", r["fallback_reason"] is None)
+    check("hit: retrieval not called", not calls.retrieve)
+    traced = [x for x in r["rows"] if x["sources"]]
+    check("hit: 2 of 3 rows traced to utterances", len(traced) == 2, str([x["triple_ids"] for x in r["rows"]]))
+    check("hit: chunks only from the rows' meetings, marked cited_by_rows",
+          {c["meeting_id"] for c in r["chunks"]} == {"meeting_001", "meeting_002"}
+          and all(c["source"] == "cited_by_rows" for c in r["chunks"]), str([c["chunk_id"] for c in r["chunks"]]))
+    sys_prompt, user = calls.llm[0]
+    check("hit: prompt carries graph facts and transcript excerpts",
+          "GRAPH FACTS" in user and "TRANSCRIPT EXCERPTS" in user)
+    check("hit: prompt says use only the material and cite", "ONLY the material" in sys_prompt and "cite" in sys_prompt)
+    a = r["answer"]
+    check("hit: uncited and unknown-citation lines dropped (2)", a["lines_dropped_uncited"] == 2, str(a["lines_dropped_uncited"]))
+    check("hit: every returned line has meeting, speaker, timestamp",
+          all(l["citation"]["meeting_id"] and l["citation"]["speaker"] and re.match(r"\d\d:\d\d", l["citation"]["timestamp"])
+              for m in a["meetings"] for l in m["lines"]))
+    status = {m["meeting_id"]: m["status"] for m in a["meetings"]}
+    check("hit: meetings 001 and 002 answered", status["meeting_001"] == status["meeting_002"] == "answered", str(status))
+    check("hit: 003-005 listed as no match, never dropped",
+          a["no_match"] == ["meeting_003", "meeting_004", "meeting_005"] and len(a["meetings"]) == 5, str(a["no_match"]))
+    reasons = {m["meeting_id"]: m["reason"] for m in a["meetings"]}
+    check("hit: no-match reason given", reasons["meeting_004"] == "no graph facts for this meeting", reasons["meeting_004"])
+
+
+def test_cypher_miss_falls_back_to_retrieval():
+    retrieved = {"meeting_002": {"chunks": [("meeting_002:w02", 0.47)], "best_similarity": 0.47},
+                 "meeting_004": {"chunks": [("meeting_004:w01", 0.46)], "best_similarity": 0.46}}
+    d, calls = deps([], retrieved=retrieved)
+    r = ask_mod.ask("What GPU prices were mentioned?", deps=d)
+    check("miss: mode retrieval", r["mode"] == "retrieval", r["mode"])
+    check("miss: fallback_reason zero_rows", r["fallback_reason"] == "zero_rows", str(r["fallback_reason"]))
+    check("miss: retrieval called once with the floor", len(calls.retrieve) == 1 and calls.retrieve[0][2] == 0.30)
+    check("miss: chunks carry similarity", [(c["chunk_id"], c["similarity"]) for c in r["chunks"]]
+          == [("meeting_002:w02", 0.47), ("meeting_004:w01", 0.46)])
+    a = r["answer"]
+    check("miss: 002 and 004 answered", {m["meeting_id"] for m in a["meetings"] if m["status"] == "answered"}
+          == {"meeting_002", "meeting_004"})
+    nm = {m["meeting_id"]: m["reason"] for m in a["meetings"] if m["status"] == "no_match"}
+    check("miss: 001, 003, 005 no match with the floor reason",
+          set(nm) == {"meeting_001", "meeting_003", "meeting_005"}
+          and all("nothing above the similarity floor" in v for v in nm.values()), str(nm))
+    check("miss: citations point into the retrieved chunks",
+          all(set(l["citation"]["chunk_ids"]) & {"meeting_002:w02", "meeting_004:w01"}
+              for m in a["meetings"] for l in m["lines"]))
+
+
+def test_cypher_error_falls_back():
+    d, _ = deps([], error="Neo.ClientError.Statement.SyntaxError")
+    r = ask_mod.ask("anything about GPUs", deps=d)
+    check("error: mode retrieval, fallback cypher_error", (r["mode"], r["fallback_reason"]) == ("retrieval", "cypher_error"))
+    check("error: Cypher error kept in the response", r["cypher"]["error"] == "Neo.ClientError.Statement.SyntaxError")
+    check("error: nothing retrieved -> all five no match", len(r["answer"]["no_match"]) == 5)
+
+
+def test_untraceable_rows_fall_back():
+    d, calls = deps([{"total": 3}, {"n": "x"}])
+    r = ask_mod.ask("how many things", deps=d)
+    check("untraceable rows -> retrieval", (r["mode"], r["fallback_reason"]) == ("retrieval", "rows_not_traceable_to_utterances"))
+
+
+def test_meeting_filter():
+    d, calls = deps(HIT_ROWS)
+    r = ask_mod.ask("What GPU prices were mentioned?", meeting_ids=["meeting_002"], deps=d)
+    check("filter: only meeting_002 in scope", r["meetings_in_scope"] == ["meeting_002"]
+          and [m["meeting_id"] for m in r["answer"]["meetings"]] == ["meeting_002"])
+    check("filter: no chunk from another meeting", all(c["meeting_id"] == "meeting_002" for c in r["chunks"]))
+    d2, _ = deps(HIT_ROWS)
+    r2 = ask_mod.ask("What GPU prices were mentioned?", meeting_ids=["meeting_005"], deps=d2)
+    check("filter: rows outside the filter -> retrieval", r2["fallback_reason"] == "rows_outside_meeting_filter",
+          str(r2["fallback_reason"]))
+
+
+def test_graph_only_mode():
+    d, calls = deps([])
+    r = ask_mod.ask("anything", mode="cypher", deps=d)
+    check("cypher mode, zero rows: no retrieval, no LLM call", not calls.retrieve and not calls.llm)
+    check("cypher mode, zero rows: all five no match", r["mode"] == "cypher" and len(r["answer"]["no_match"]) == 5)
+    d2, calls2 = deps(HIT_ROWS)
+    r2 = ask_mod.ask("GPU prices", mode="cypher", deps=d2)
+    check("cypher mode with rows: no chunks attached", r2["mode"] == "cypher" and r2["chunks"] == [])
+    check("cypher mode with rows: lines cite the rows' own utterances", r2["answer"]["lines_returned"] == 2)
+
+
+def test_malformed_llm_output():
+    d, _ = deps(HIT_ROWS, llm=lambda u: "not json at all")
+    r = ask_mod.ask("GPU prices", deps=d)
+    check("malformed LLM output: no crash, every meeting no match", len(r["answer"]["no_match"]) == 5)
+
+
+# ------------------------------------------------------------------ part 2
+
+GPU_CYPHER = ("MATCH (a:Entity)-[r:RELATION]->(b:Entity) WHERE toLower(a.name) CONTAINS 'gpu' "
+              "OR toLower(b.name) CONTAINS 'gpu' RETURN a.name AS entity, r.type AS relation, "
+              "b.name AS related_to, r.source_meeting AS meeting ORDER BY r.stated_at LIMIT 200")
+NONE_CYPHER = "MATCH (a:Entity) WHERE toLower(a.name) CONTAINS 'zzzz' RETURN a.name AS n LIMIT 200"
+WRITE_CYPHER = "CREATE (n:ReadOnlyProbe {t: 1}) RETURN n"
+
+
+def _client_with_fake_gemini(generation, log):
+    from fastapi.testclient import TestClient
+    from ..main import app
+
+    def fake_call_llm(system, user, **kw):
+        log.append(system[:40])
+        if system.startswith("You are a Cypher query generator"):
+            return generation
+        if system.startswith("You widen") or system.startswith("You fix broken"):
+            return NONE_CYPHER if generation != GPU_CYPHER else GPU_CYPHER
+        return fake_answer(user)
+    query_mod.call_llm = fake_call_llm
+    return TestClient(app)
+
+
+def test_live_cypher_hit():
+    real = query_mod.call_llm
+    log = []
+    try:
+        c = _client_with_fake_gemini(GPU_CYPHER, log)
+        r = c.post("/ask", json={"question": "What GPU prices were mentioned?"}).json()
+    finally:
+        query_mod.call_llm = real
+    check("live hit: real Cypher generator prompt used", log and log[0].startswith("You are a Cypher query generator"))
+    check("live hit: mode cypher+chunks", r["mode"] == "cypher+chunks", str(r.get("mode")))
+    check("live hit: rows came back and all traced", r["cypher"]["row_count"] > 0
+          and all(x["sources"] for x in r["rows"]), str(r["cypher"]["row_count"]))
+    check("live hit: one cited line per meeting with rows, rest no match",
+          len(r["answer"]["meetings"]) == 5 and r["answer"]["lines_returned"] >= 1)
+
+
+def test_live_cypher_miss():
+    real = query_mod.call_llm
+    log = []
+    try:
+        c = _client_with_fake_gemini(NONE_CYPHER, log)
+        r = c.post("/ask", json={"question": "What GPU prices were mentioned?"}).json()
+    finally:
+        query_mod.call_llm = real
+    check("live miss: 3 Cypher attempts (generate + 2 broaden), then the answer",
+          [s[:12] for s in log] == ["You are a Cy", "You widen Cy", "You widen Cy", "You answer q"], str(log))
+    check("live miss: mode retrieval, fallback zero_rows", (r["mode"], r["fallback_reason"]) == ("retrieval", "zero_rows"))
+    check("live miss: retrieved chunks all at or above the floor",
+          r["chunks"] and all(ch["similarity"] >= config.SIMILARITY_FLOOR for ch in r["chunks"]))
+    check("live miss: every meeting present, answered or no match", len(r["answer"]["meetings"]) == 5)
+
+
+def test_live_generated_write_is_rejected():
+    """An LLM-generated write must never reach the graph."""
+    from .. import db
+    real = query_mod.call_llm
+    log = []
+    try:
+        c = _client_with_fake_gemini(WRITE_CYPHER, log)
+        r = c.post("/ask", json={"question": "create something", "mode": "cypher"}).json()
+    finally:
+        query_mod.call_llm = real
+    errs = [a.get("error", "") for a in r["cypher"]["attempts"]]
+    check("live write: rejected as AccessMode", any("AccessMode" in e for e in errs), str(errs)[:200])
+    n = db.read("MATCH (n:ReadOnlyProbe) RETURN count(n) AS n")[0]["n"]
+    check("live write: no node written", n == 0, str(n))
+
+
+if __name__ == "__main__":
+    run([test_cypher_hit, test_cypher_miss_falls_back_to_retrieval, test_cypher_error_falls_back,
+         test_untraceable_rows_fall_back, test_meeting_filter, test_graph_only_mode, test_malformed_llm_output,
+         test_live_cypher_hit, test_live_cypher_miss, test_live_generated_write_is_rejected])
