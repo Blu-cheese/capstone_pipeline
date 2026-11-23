@@ -6,6 +6,7 @@
     "citations": "Separately, count answer lines whose citation (meeting, speaker, timestamp) points at an utterance that actually supports the line. Speaker names in meeting_003 and meeting_005 come from the pipeline's speaker map, which swaps two people in each (see GATE2_REPORT.md); judge citations by timestamp and text, and note the speaker name separately.",
     "never_mix": "The Ask screen's Correct/Partly/Wrong buttons are not this evaluation."
   },
+  "dropped": [{"id": "H05", "when": "Gate 2 review, 2026-11-23", "reason": "The meetings give conflicting TCS placement figures (12 offers of 42 in meeting_002; 31 placed of 80 in meeting_004 and meeting_005), and so do the source scripts, so there is no single correct answer. Dropped by Adithya; remaining ids unchanged."}],
   "tuning_questions_excluded": "See tuning_questions.json. The GPU prices question is a tuning question (Gate 1) and is not in this set; the tuning questions cover different facts from these 20.",
   "questions": [
     {
@@ -60,23 +61,6 @@
         {"meeting": "meeting_002", "ts": "03:13", "quote": "Send them a warning email today."},
         {"meeting": "meeting_002", "ts": "03:16", "quote": "If they don't submit by December 22nd, they fail Phase 1 and redo it next semester."},
         {"meeting": "meeting_002", "ts": "03:22", "quote": "No more extensions."}
-      ]
-    },
-    {
-      "id": "H05",
-      "question": "How did the TCS campus recruitment drive go?",
-      "scope": "all",
-      "type": "numeric, cross-meeting",
-      "expected_answer": "It was held on January 8th as planned. meeting_002: 42 students appeared, 18 cleared the technical round, 12 offers (28%, against 20% last year); students who attended both mock sessions passed the technical round at 60% vs 35%. meeting_004 and meeting_005 report different figures: 31 students placed out of 80 who sat (better than last year's 22). A correct answer reports both sets of figures, or flags the conflict; the source scripts themselves disagree.",
-      "must_include": ["12 offers out of 42 (meeting_002)", "31 placed out of 80 (meeting_004 / meeting_005)"],
-      "evidence": [
-        {"meeting": "meeting_001", "ts": "03:33", "quote": "The TCS Campus recruitment is confirmed for January 8th."},
-        {"meeting": "meeting_002", "ts": "03:52", "quote": "42 students appeared."},
-        {"meeting": "meeting_002", "ts": "03:55", "quote": "18 cleared the technical round."},
-        {"meeting": "meeting_002", "ts": "04:01", "quote": "12 offers extended."},
-        {"meeting": "meeting_002", "ts": "04:08", "quote": "That's a 28% conversion."},
-        {"meeting": "meeting_004", "ts": "06:51", "quote": "31 students placed out of 80 who sat."},
-        {"meeting": "meeting_005", "ts": "07:06", "quote": "31 of 80 students placed in the TCS drive."}
       ]
     },
     {
