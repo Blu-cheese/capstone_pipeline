@@ -1,0 +1,2225 @@
+{
+  "all_pass": true,
+  "checks": [
+    {
+      "id": "cafeteria",
+      "question": "How much was approved for the cafeteria renovation?",
+      "pass": true,
+      "response": {
+        "question": "How much was approved for the cafeteria renovation?",
+        "meetings_in_scope": [
+          "meeting_001",
+          "meeting_002",
+          "meeting_003",
+          "meeting_004",
+          "meeting_005"
+        ],
+        "mode_requested": "auto",
+        "mode": "mixed",
+        "fallback_reason": null,
+        "fallback_meetings": [
+          "meeting_001",
+          "meeting_003",
+          "meeting_005"
+        ],
+        "model": "gemini-2.5-flash-lite",
+        "similarity_floor": 0.3,
+        "top_k_per_meeting": 5,
+        "answer_temperature": 0.0,
+        "cypher": {
+          "query": "MATCH (a:Entity)-[r:RELATION]->(b:Entity) WHERE toLower(a.name) CONTAINS 'cafeteria' OR toLower(b.name) CONTAINS 'cafeteria' OR toLower(a.name) CONTAINS 'renovation' OR toLower(b.name) CONTAINS 'renovation' OR toLower(a.name) CONTAINS 'lakh' OR toLower(b.name) CONTAINS 'lakh' OR toLower(a.name) CONTAINS 'rupee' OR toLower(b.name) CONTAINS 'rupee' RETURN a.name AS entity, r.type AS relation, b.name AS related_to, r.source_meeting AS meeting ORDER BY r.stated_at LIMIT 200",
+          "attempts": [
+            {
+              "cypher": "MATCH (a:Entity)-[r:RELATION]->(b:Entity) WHERE toLower(a.name) CONTAINS 'cafeteria' OR toLower(b.name) CONTAINS 'cafeteria' OR toLower(a.name) CONTAINS 'renovation' OR toLower(b.name) CONTAINS 'renovation' OR toLower(a.name) CONTAINS 'lakh' OR toLower(b.name) CONTAINS 'lakh' OR toLower(a.name) CONTAINS 'rupee' OR toLower(b.name) CONTAINS 'rupee' RETURN a.name AS entity, r.type AS relation, b.name AS related_to, r.source_meeting AS meeting ORDER BY r.stated_at LIMIT 200",
+              "outcome": "rows",
+              "rows": 6
+            }
+          ],
+          "row_count": 6,
+          "truncated": false,
+          "error": null
+        },
+        "rows": [
+          {
+            "row_id": "R1",
+            "values": {
+              "entity": "Pavan",
+              "relation": "proposed",
+              "related_to": "Buy two now at 2.2 lakhs, two more next quarter",
+              "meeting": "meeting_002"
+            },
+            "triple_ids": [
+              "meeting_002:t030"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_002",
+                "utterance": "meeting_002#u036",
+                "utterance_index": 36,
+                "speaker": "Pavan",
+                "speaker_id": "SPEAKER_1",
+                "timestamp": "02:01",
+                "start": 121.3,
+                "chunk_ids": [
+                  "meeting_002:w03"
+                ],
+                "quote": "Buy two now at 2.2 lakhs, two more next quarter."
+              }
+            ]
+          },
+          {
+            "row_id": "R2",
+            "values": {
+              "entity": "Jayashree",
+              "relation": "approved",
+              "related_to": "2.2 lakhs for phase 1 procurement",
+              "meeting": "meeting_002"
+            },
+            "triple_ids": [
+              "meeting_002:t036"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_002",
+                "utterance": "meeting_002#u043",
+                "utterance_index": 43,
+                "speaker": "Jayashree",
+                "speaker_id": "SPEAKER_0",
+                "timestamp": "02:26",
+                "start": 145.84,
+                "chunk_ids": [
+                  "meeting_002:w04"
+                ],
+                "quote": "Approved for 2.2 lakhs for phase 1 procurement."
+              }
+            ]
+          },
+          {
+            "row_id": "R3",
+            "values": {
+              "entity": "Lab phase two",
+              "relation": "budget_for",
+              "related_to": "2.2 lakhs",
+              "meeting": "meeting_004"
+            },
+            "triple_ids": [
+              "meeting_004:t007"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_004",
+                "utterance": "meeting_004#u006",
+                "utterance_index": 6,
+                "speaker": "Pavan",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "00:20",
+                "start": 19.62,
+                "chunk_ids": [
+                  "meeting_004:w00"
+                ],
+                "quote": "Total spend was 2.2 lakhs, exactly the approved figure."
+              }
+            ]
+          },
+          {
+            "row_id": "R4",
+            "values": {
+              "entity": "2.2 lakhs",
+              "relation": "approved",
+              "related_to": "Lab phase two",
+              "meeting": "meeting_004"
+            },
+            "triple_ids": [
+              "meeting_004:t008"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_004",
+                "utterance": "meeting_004#u006",
+                "utterance_index": 6,
+                "speaker": "Pavan",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "00:20",
+                "start": 19.62,
+                "chunk_ids": [
+                  "meeting_004:w00"
+                ],
+                "quote": "Total spend was 2.2 lakhs, exactly the approved figure."
+              }
+            ]
+          },
+          {
+            "row_id": "R5",
+            "values": {
+              "entity": "18,000 rupees",
+              "relation": "budget_for",
+              "related_to": "Dedicated line",
+              "meeting": "meeting_004"
+            },
+            "triple_ids": [
+              "meeting_004:t010"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_004",
+                "utterance": "meeting_004#u011",
+                "utterance_index": 11,
+                "speaker": "Pavan",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "00:37",
+                "start": 37.2,
+                "chunk_ids": [
+                  "meeting_004:w00"
+                ],
+                "quote": "That cost 18,000 rupees, which I paid from the maintenance head."
+              }
+            ]
+          },
+          {
+            "row_id": "R6",
+            "values": {
+              "entity": "Jayashree",
+              "relation": "assigned_to",
+              "related_to": "Purchase order for 1.9 lakhs",
+              "meeting": "meeting_004"
+            },
+            "triple_ids": [
+              "meeting_004:t032"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_004",
+                "utterance": "meeting_004#u038",
+                "utterance_index": 38,
+                "speaker": "Jayashree",
+                "speaker_id": "SPEAKER_1",
+                "timestamp": "02:04",
+                "start": 124.06,
+                "chunk_ids": [
+                  "meeting_004:w03"
+                ],
+                "quote": "Raise the phase to purchase order for 1.9 lakhs."
+              }
+            ]
+          }
+        ],
+        "chunks": [
+          {
+            "chunk_id": "meeting_002:w03",
+            "meeting_id": "meeting_002",
+            "window_index": 3,
+            "start": 101.12,
+            "end": 151.26,
+            "start_ts": "01:41",
+            "end_ts": "02:31",
+            "speakers": [
+              "Pavan",
+              "Ramesh",
+              "Jayashree"
+            ],
+            "utterance_start": 30,
+            "utterance_end": 45,
+            "similarity": null,
+            "source": "cited_by_rows",
+            "linked_entities": [
+              "Jayashree",
+              "Pavan",
+              "Delay elective launch by a semester",
+              "New AI elective"
+            ],
+            "utterances": [
+              {
+                "utterance": "meeting_002#u030",
+                "index": 30,
+                "speaker": "Pavan",
+                "timestamp": "01:41",
+                "text": "About one and a half lakh over our approved budget."
+              },
+              {
+                "utterance": "meeting_002#u031",
+                "index": 31,
+                "speaker": "Ramesh",
+                "timestamp": "01:45",
+                "text": "Can we delay the elective launch by a semester?"
+              },
+              {
+                "utterance": "meeting_002#u032",
+                "index": 32,
+                "speaker": "Jayashree",
+                "timestamp": "01:50",
+                "text": "No, we've already advertised it to students."
+              },
+              {
+                "utterance": "meeting_002#u033",
+                "index": 33,
+                "speaker": "Jayashree",
+                "timestamp": "01:53",
+                "text": "Bhavan, what are our options?"
+              },
+              {
+                "utterance": "meeting_002#u034",
+                "index": 34,
+                "speaker": "Pavan",
+                "timestamp": "01:57",
+                "text": "I see two."
+              },
+              {
+                "utterance": "meeting_002#u035",
+                "index": 35,
+                "speaker": "Pavan",
+                "timestamp": "01:59",
+                "text": "One, reduce the quantity."
+              },
+              {
+                "utterance": "meeting_002#u036",
+                "index": 36,
+                "speaker": "Pavan",
+                "timestamp": "02:01",
+                "text": "Buy two now at 2.2 lakhs, two more next quarter."
+              },
+              {
+                "utterance": "meeting_002#u037",
+                "index": 37,
+                "speaker": "Pavan",
+                "timestamp": "02:05",
+                "text": "Two, look at refurbished or academic edition workstations."
+              },
+              {
+                "utterance": "meeting_002#u038",
+                "index": 38,
+                "speaker": "Pavan",
+                "timestamp": "02:10",
+                "text": "Some vendors offer academic pricing at 20% off."
+              },
+              {
+                "utterance": "meeting_002#u039",
+                "index": 39,
+                "speaker": "Jayashree",
+                "timestamp": "02:14",
+                "text": "I prefer option 1."
+              },
+              {
+                "utterance": "meeting_002#u040",
+                "index": 40,
+                "speaker": "Jayashree",
+                "timestamp": "02:17",
+                "text": "Splitting the purchase."
+              },
+              {
+                "utterance": "meeting_002#u041",
+                "index": 41,
+                "speaker": "Jayashree",
+                "timestamp": "02:19",
+                "text": "Students can share machines in the first run."
+              },
+              {
+                "utterance": "meeting_002#u042",
+                "index": 42,
+                "speaker": "Jayashree",
+                "timestamp": "02:23",
+                "text": "Submit the revised proposal today."
+              },
+              {
+                "utterance": "meeting_002#u043",
+                "index": 43,
+                "speaker": "Jayashree",
+                "timestamp": "02:26",
+                "text": "Approved for 2.2 lakhs for phase 1 procurement."
+              },
+              {
+                "utterance": "meeting_002#u044",
+                "index": 44,
+                "speaker": "Pavan",
+                "timestamp": "02:31",
+                "text": "Will do."
+              }
+            ]
+          },
+          {
+            "chunk_id": "meeting_002:w04",
+            "meeting_id": "meeting_002",
+            "window_index": 4,
+            "start": 136.76,
+            "end": 185.62,
+            "start_ts": "02:17",
+            "end_ts": "03:06",
+            "speakers": [
+              "Jayashree",
+              "Pavan",
+              "Meera"
+            ],
+            "utterance_start": 40,
+            "utterance_end": 55,
+            "similarity": null,
+            "source": "cited_by_rows",
+            "linked_entities": [
+              "Jayashree",
+              "capstone extension",
+              "five teams",
+              "2.2 lakhs for phase 1 procurement"
+            ],
+            "utterances": [
+              {
+                "utterance": "meeting_002#u040",
+                "index": 40,
+                "speaker": "Jayashree",
+                "timestamp": "02:17",
+                "text": "Splitting the purchase."
+              },
+              {
+                "utterance": "meeting_002#u041",
+                "index": 41,
+                "speaker": "Jayashree",
+                "timestamp": "02:19",
+                "text": "Students can share machines in the first run."
+              },
+              {
+                "utterance": "meeting_002#u042",
+                "index": 42,
+                "speaker": "Jayashree",
+                "timestamp": "02:23",
+                "text": "Submit the revised proposal today."
+              },
+              {
+                "utterance": "meeting_002#u043",
+                "index": 43,
+                "speaker": "Jayashree",
+                "timestamp": "02:26",
+                "text": "Approved for 2.2 lakhs for phase 1 procurement."
+              },
+              {
+                "utterance": "meeting_002#u044",
+                "index": 44,
+                "speaker": "Pavan",
+                "timestamp": "02:31",
+                "text": "Will do."
+              },
+              {
+                "utterance": "meeting_002#u045",
+                "index": 45,
+                "speaker": "Pavan",
+                "timestamp": "02:33",
+                "text": "I'll also ask about academic pricing for phase 2."
+              },
+              {
+                "utterance": "meeting_002#u046",
+                "index": 46,
+                "speaker": "Jayashree",
+                "timestamp": "02:37",
+                "text": "Good thinking."
+              },
+              {
+                "utterance": "meeting_002#u047",
+                "index": 47,
+                "speaker": "Jayashree",
+                "timestamp": "02:39",
+                "text": "Now, Meera, the capstone extension."
+              },
+              {
+                "utterance": "meeting_002#u048",
+                "index": 48,
+                "speaker": "Meera",
+                "timestamp": "02:43",
+                "text": "The extension has helped most teams."
+              },
+              {
+                "utterance": "meeting_002#u049",
+                "index": 49,
+                "speaker": "Meera",
+                "timestamp": "02:46",
+                "text": "But five teams still haven't submitted phase one."
+              },
+              {
+                "utterance": "meeting_002#u050",
+                "index": 50,
+                "speaker": "Meera",
+                "timestamp": "02:50",
+                "text": "The new deadline is December 22nd."
+              },
+              {
+                "utterance": "meeting_002#u051",
+                "index": 51,
+                "speaker": "Meera",
+                "timestamp": "02:53",
+                "text": "Three of them told me they are still finalizing the problem statement."
+              },
+              {
+                "utterance": "meeting_002#u052",
+                "index": 52,
+                "speaker": "Jayashree",
+                "timestamp": "02:59",
+                "text": "That's not acceptable."
+              },
+              {
+                "utterance": "meeting_002#u053",
+                "index": 53,
+                "speaker": "Jayashree",
+                "timestamp": "03:01",
+                "text": "The extension was two weeks, not unlimited."
+              },
+              {
+                "utterance": "meeting_002#u054",
+                "index": 54,
+                "speaker": "Jayashree",
+                "timestamp": "03:05",
+                "text": "Who are these teams?"
+              }
+            ]
+          },
+          {
+            "chunk_id": "meeting_004:w00",
+            "meeting_id": "meeting_004",
+            "window_index": 0,
+            "start": 0.22,
+            "end": 49.32,
+            "start_ts": "00:00",
+            "end_ts": "00:49",
+            "speakers": [
+              "Jayashree",
+              "Pavan",
+              "Ramesh"
+            ],
+            "utterance_start": 0,
+            "utterance_end": 15,
+            "similarity": null,
+            "source": "cited_by_rows",
+            "linked_entities": [
+              "Lab phase two",
+              "Jayashree",
+              "Pavan",
+              "Dedicated line"
+            ],
+            "utterances": [
+              {
+                "utterance": "meeting_004#u000",
+                "index": 0,
+                "speaker": "Jayashree",
+                "timestamp": "00:00",
+                "text": "Good morning."
+              },
+              {
+                "utterance": "meeting_004#u001",
+                "index": 1,
+                "speaker": "Jayashree",
+                "timestamp": "00:02",
+                "text": "Three things today."
+              },
+              {
+                "utterance": "meeting_004#u002",
+                "index": 2,
+                "speaker": "Jayashree",
+                "timestamp": "00:04",
+                "text": "The lab phase two, the enforces agreement and the elective rollout."
+              },
+              {
+                "utterance": "meeting_004#u003",
+                "index": 3,
+                "speaker": "Jayashree",
+                "timestamp": "00:09",
+                "text": "Pavan, start with the lab."
+              },
+              {
+                "utterance": "meeting_004#u004",
+                "index": 4,
+                "speaker": "Pavan",
+                "timestamp": "00:13",
+                "text": "Ma'am, phase one is complete."
+              },
+              {
+                "utterance": "meeting_004#u005",
+                "index": 5,
+                "speaker": "Pavan",
+                "timestamp": "00:15",
+                "text": "Two workstations delivered on the 14th, installed and running."
+              },
+              {
+                "utterance": "meeting_004#u006",
+                "index": 6,
+                "speaker": "Pavan",
+                "timestamp": "00:20",
+                "text": "Total spend was 2.2 lakhs, exactly the approved figure."
+              },
+              {
+                "utterance": "meeting_004#u007",
+                "index": 7,
+                "speaker": "Jayashree",
+                "timestamp": "00:25",
+                "text": "Any issues with installation?"
+              },
+              {
+                "utterance": "meeting_004#u008",
+                "index": 8,
+                "speaker": "Pavan",
+                "timestamp": "00:28",
+                "text": "One."
+              },
+              {
+                "utterance": "meeting_004#u009",
+                "index": 9,
+                "speaker": "Pavan",
+                "timestamp": "00:30",
+                "text": "The lab's existing power circuit could not handle both machines at full load."
+              },
+              {
+                "utterance": "meeting_004#u010",
+                "index": 10,
+                "speaker": "Pavan",
+                "timestamp": "00:34",
+                "text": "We had to add a dedicated line."
+              },
+              {
+                "utterance": "meeting_004#u011",
+                "index": 11,
+                "speaker": "Pavan",
+                "timestamp": "00:37",
+                "text": "That cost 18,000 rupees, which I paid from the maintenance head."
+              },
+              {
+                "utterance": "meeting_004#u012",
+                "index": 12,
+                "speaker": "Ramesh",
+                "timestamp": "00:42",
+                "text": "Was that approved?"
+              },
+              {
+                "utterance": "meeting_004#u013",
+                "index": 13,
+                "speaker": "Pavan",
+                "timestamp": "00:45",
+                "text": "I informed the chairperson before spending."
+              },
+              {
+                "utterance": "meeting_004#u014",
+                "index": 14,
+                "speaker": "Pavan",
+                "timestamp": "00:48",
+                "text": "It was an emergency."
+              }
+            ]
+          },
+          {
+            "chunk_id": "meeting_004:w03",
+            "meeting_id": "meeting_004",
+            "window_index": 3,
+            "start": 96.42,
+            "end": 148.9,
+            "start_ts": "01:36",
+            "end_ts": "02:29",
+            "speakers": [
+              "Meera",
+              "Jayashree",
+              "Pavan"
+            ],
+            "utterance_start": 30,
+            "utterance_end": 45,
+            "similarity": null,
+            "source": "cited_by_rows",
+            "linked_entities": [
+              "Jayashree",
+              "Meera",
+              "New NLP syllabus",
+              "Restructure assignment to be team-based"
+            ],
+            "utterances": [
+              {
+                "utterance": "meeting_004#u030",
+                "index": 30,
+                "speaker": "Meera",
+                "timestamp": "01:36",
+                "text": "The new NLP syllabus has students fine-tuning and calling hosted models."
+              },
+              {
+                "utterance": "meeting_004#u031",
+                "index": 31,
+                "speaker": "Meera",
+                "timestamp": "01:41",
+                "text": "40,000 rupees would cover a full semester for 60 students."
+              },
+              {
+                "utterance": "meeting_004#u032",
+                "index": 32,
+                "speaker": "Jayashree",
+                "timestamp": "01:48",
+                "text": "We have 30,000 spare."
+              },
+              {
+                "utterance": "meeting_004#u033",
+                "index": 33,
+                "speaker": "Jayashree",
+                "timestamp": "01:50",
+                "text": "Can you manage with that?"
+              },
+              {
+                "utterance": "meeting_004#u034",
+                "index": 34,
+                "speaker": "Meera",
+                "timestamp": "01:53",
+                "text": "If students share team accounts, yes."
+              },
+              {
+                "utterance": "meeting_004#u035",
+                "index": 35,
+                "speaker": "Meera",
+                "timestamp": "01:57",
+                "text": "I'll restructure the assignment to be team-based rather than individual."
+              },
+              {
+                "utterance": "meeting_004#u036",
+                "index": 36,
+                "speaker": "Jayashree",
+                "timestamp": "02:02",
+                "text": "Do that!"
+              },
+              {
+                "utterance": "meeting_004#u037",
+                "index": 37,
+                "speaker": "Jayashree",
+                "timestamp": "02:03",
+                "text": "Bhavan?"
+              },
+              {
+                "utterance": "meeting_004#u038",
+                "index": 38,
+                "speaker": "Jayashree",
+                "timestamp": "02:04",
+                "text": "Raise the phase to purchase order for 1.9 lakhs."
+              },
+              {
+                "utterance": "meeting_004#u039",
+                "index": 39,
+                "speaker": "Jayashree",
+                "timestamp": "02:09",
+                "text": "What's the delivery timeline?"
+              },
+              {
+                "utterance": "meeting_004#u040",
+                "index": 40,
+                "speaker": "Pavan",
+                "timestamp": "02:12",
+                "text": "Vendor says 3 weeks from purchase order."
+              },
+              {
+                "utterance": "meeting_004#u041",
+                "index": 41,
+                "speaker": "Pavan",
+                "timestamp": "02:15",
+                "text": "If I raise it this week, machines arrive by March 15."
+              },
+              {
+                "utterance": "meeting_004#u042",
+                "index": 42,
+                "speaker": "Jayashree",
+                "timestamp": "02:20",
+                "text": "March 15 is the deadline then."
+              },
+              {
+                "utterance": "meeting_004#u043",
+                "index": 43,
+                "speaker": "Jayashree",
+                "timestamp": "02:23",
+                "text": "The elective starts in April, so that gives us buffer."
+              },
+              {
+                "utterance": "meeting_004#u044",
+                "index": 44,
+                "speaker": "Jayashree",
+                "timestamp": "02:27",
+                "text": "Ramesh, the syllabus."
+              }
+            ]
+          }
+        ],
+        "retrieval_error": null,
+        "chunks_capped": false,
+        "answer": {
+          "meetings": [
+            {
+              "meeting_id": "meeting_001",
+              "mode": "retrieval",
+              "status": "no_match",
+              "reason": "subject not mentioned in this meeting's material (subject: cafeteria renovation)",
+              "gate": {
+                "subject": "cafeteria renovation",
+                "quote": "not mentioned",
+                "passed": false,
+                "reason": "subject not mentioned in this meeting's material"
+              },
+              "lines": []
+            },
+            {
+              "meeting_id": "meeting_002",
+              "mode": "cypher+chunks",
+              "status": "no_match",
+              "reason": "subject not mentioned in this meeting's material (subject: cafeteria renovation)",
+              "gate": {
+                "subject": "cafeteria renovation",
+                "quote": "not mentioned",
+                "passed": false,
+                "reason": "subject not mentioned in this meeting's material"
+              },
+              "lines": []
+            },
+            {
+              "meeting_id": "meeting_003",
+              "mode": "retrieval",
+              "status": "no_match",
+              "reason": "subject not mentioned in this meeting's material (subject: cafeteria renovation)",
+              "gate": {
+                "subject": "cafeteria renovation",
+                "quote": "not mentioned",
+                "passed": false,
+                "reason": "subject not mentioned in this meeting's material"
+              },
+              "lines": []
+            },
+            {
+              "meeting_id": "meeting_004",
+              "mode": "cypher+chunks",
+              "status": "no_match",
+              "reason": "subject not mentioned in this meeting's material (subject: cafeteria renovation)",
+              "gate": {
+                "subject": "cafeteria renovation",
+                "quote": "not mentioned",
+                "passed": false,
+                "reason": "subject not mentioned in this meeting's material"
+              },
+              "lines": []
+            },
+            {
+              "meeting_id": "meeting_005",
+              "mode": "retrieval",
+              "status": "no_match",
+              "reason": "subject not mentioned in this meeting's material (subject: cafeteria renovation)",
+              "gate": {
+                "subject": "cafeteria renovation",
+                "quote": "not mentioned",
+                "passed": false,
+                "reason": "subject not mentioned in this meeting's material"
+              },
+              "lines": []
+            }
+          ],
+          "no_match": [
+            "meeting_001",
+            "meeting_002",
+            "meeting_003",
+            "meeting_004",
+            "meeting_005"
+          ],
+          "lines_returned": 0,
+          "lines_dropped_uncited": 0,
+          "lines_dropped_by_gate": 0
+        },
+        "timing": {
+          "cypher_ms": 1347,
+          "retrieval_ms": 3887,
+          "answer_ms": 1341,
+          "total_ms": 6602
+        }
+      }
+    },
+    {
+      "id": "T5",
+      "question": "How much will the new library cost?",
+      "pass": true,
+      "response": {
+        "question": "How much will the new library cost?",
+        "meetings_in_scope": [
+          "meeting_001",
+          "meeting_002",
+          "meeting_003",
+          "meeting_004",
+          "meeting_005"
+        ],
+        "mode_requested": "auto",
+        "mode": "mixed",
+        "fallback_reason": null,
+        "fallback_meetings": [
+          "meeting_001",
+          "meeting_003",
+          "meeting_005"
+        ],
+        "model": "gemini-2.5-flash-lite",
+        "similarity_floor": 0.3,
+        "top_k_per_meeting": 5,
+        "answer_temperature": 0.0,
+        "cypher": {
+          "query": "MATCH (a:Entity)-[r:RELATION]->(b:Entity) WHERE toLower(a.name) CONTAINS 'library' OR toLower(b.name) CONTAINS 'library' OR toLower(a.name) CONTAINS 'cost' OR toLower(b.name) CONTAINS 'cost' OR toLower(a.name) CONTAINS 'budget' OR toLower(b.name) CONTAINS 'budget' OR toLower(a.name) CONTAINS 'lakh' OR toLower(b.name) CONTAINS 'lakh' OR toLower(a.name) CONTAINS 'rupee' OR toLower(b.name) CONTAINS 'rupee' RETURN a.name AS entity, r.type AS relation, b.name AS related_to, r.source_meeting AS meeting ORDER BY r.stated_at LIMIT 200",
+          "attempts": [
+            {
+              "cypher": "MATCH (a:Entity)-[r:RELATION]->(b:Entity) WHERE toLower(a.name) CONTAINS 'library' OR toLower(b.name) CONTAINS 'library' OR toLower(a.name) CONTAINS 'cost' OR toLower(b.name) CONTAINS 'cost' OR toLower(a.name) CONTAINS 'budget' OR toLower(b.name) CONTAINS 'budget' OR toLower(a.name) CONTAINS 'lakh' OR toLower(b.name) CONTAINS 'lakh' OR toLower(a.name) CONTAINS 'rupee' OR toLower(b.name) CONTAINS 'rupee' RETURN a.name AS entity, r.type AS relation, b.name AS related_to, r.source_meeting AS meeting ORDER BY r.stated_at LIMIT 200",
+              "outcome": "rows",
+              "rows": 14
+            }
+          ],
+          "row_count": 14,
+          "truncated": false,
+          "error": null
+        },
+        "rows": [
+          {
+            "row_id": "R1",
+            "values": {
+              "entity": "Pavan",
+              "relation": "discussed",
+              "related_to": "approved budget",
+              "meeting": "meeting_002"
+            },
+            "triple_ids": [
+              "meeting_002:t021"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_002",
+                "utterance": "meeting_002#u030",
+                "utterance_index": 30,
+                "speaker": "Pavan",
+                "speaker_id": "SPEAKER_1",
+                "timestamp": "01:41",
+                "start": 101.12,
+                "chunk_ids": [
+                  "meeting_002:w02"
+                ],
+                "quote": "About one and a half lakh over our approved budget."
+              }
+            ]
+          },
+          {
+            "row_id": "R2",
+            "values": {
+              "entity": "New AI elective",
+              "relation": "discussed",
+              "related_to": "Budget",
+              "meeting": "meeting_002"
+            },
+            "triple_ids": [
+              "meeting_002:t025"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_002",
+                "utterance": "meeting_002#u030",
+                "utterance_index": 30,
+                "speaker": "Pavan",
+                "speaker_id": "SPEAKER_1",
+                "timestamp": "01:41",
+                "start": 101.12,
+                "chunk_ids": [
+                  "meeting_002:w03"
+                ],
+                "quote": "About one and a half lakh over our approved budget."
+              }
+            ]
+          },
+          {
+            "row_id": "R3",
+            "values": {
+              "entity": "Pavan",
+              "relation": "proposed",
+              "related_to": "Buy two now at 2.2 lakhs, two more next quarter",
+              "meeting": "meeting_002"
+            },
+            "triple_ids": [
+              "meeting_002:t030"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_002",
+                "utterance": "meeting_002#u036",
+                "utterance_index": 36,
+                "speaker": "Pavan",
+                "speaker_id": "SPEAKER_1",
+                "timestamp": "02:01",
+                "start": 121.3,
+                "chunk_ids": [
+                  "meeting_002:w03"
+                ],
+                "quote": "Buy two now at 2.2 lakhs, two more next quarter."
+              }
+            ]
+          },
+          {
+            "row_id": "R4",
+            "values": {
+              "entity": "Jayashree",
+              "relation": "approved",
+              "related_to": "2.2 lakhs for phase 1 procurement",
+              "meeting": "meeting_002"
+            },
+            "triple_ids": [
+              "meeting_002:t036"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_002",
+                "utterance": "meeting_002#u043",
+                "utterance_index": 43,
+                "speaker": "Jayashree",
+                "speaker_id": "SPEAKER_0",
+                "timestamp": "02:26",
+                "start": 145.84,
+                "chunk_ids": [
+                  "meeting_002:w04"
+                ],
+                "quote": "Approved for 2.2 lakhs for phase 1 procurement."
+              }
+            ]
+          },
+          {
+            "row_id": "R5",
+            "values": {
+              "entity": "Lab phase two",
+              "relation": "budget_for",
+              "related_to": "2.2 lakhs",
+              "meeting": "meeting_004"
+            },
+            "triple_ids": [
+              "meeting_004:t007"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_004",
+                "utterance": "meeting_004#u006",
+                "utterance_index": 6,
+                "speaker": "Pavan",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "00:20",
+                "start": 19.62,
+                "chunk_ids": [
+                  "meeting_004:w00"
+                ],
+                "quote": "Total spend was 2.2 lakhs, exactly the approved figure."
+              }
+            ]
+          },
+          {
+            "row_id": "R6",
+            "values": {
+              "entity": "2.2 lakhs",
+              "relation": "approved",
+              "related_to": "Lab phase two",
+              "meeting": "meeting_004"
+            },
+            "triple_ids": [
+              "meeting_004:t008"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_004",
+                "utterance": "meeting_004#u006",
+                "utterance_index": 6,
+                "speaker": "Pavan",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "00:20",
+                "start": 19.62,
+                "chunk_ids": [
+                  "meeting_004:w00"
+                ],
+                "quote": "Total spend was 2.2 lakhs, exactly the approved figure."
+              }
+            ]
+          },
+          {
+            "row_id": "R7",
+            "values": {
+              "entity": "18,000 rupees",
+              "relation": "budget_for",
+              "related_to": "Dedicated line",
+              "meeting": "meeting_004"
+            },
+            "triple_ids": [
+              "meeting_004:t010"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_004",
+                "utterance": "meeting_004#u011",
+                "utterance_index": 11,
+                "speaker": "Pavan",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "00:37",
+                "start": 37.2,
+                "chunk_ids": [
+                  "meeting_004:w00"
+                ],
+                "quote": "That cost 18,000 rupees, which I paid from the maintenance head."
+              }
+            ]
+          },
+          {
+            "row_id": "R8",
+            "values": {
+              "entity": "Pavan",
+              "relation": "discussed",
+              "related_to": "GPU machine cost",
+              "meeting": "meeting_004"
+            },
+            "triple_ids": [
+              "meeting_004:t019"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_004",
+                "utterance": "meeting_004#u021",
+                "utterance_index": 21,
+                "speaker": "Pavan",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "01:05",
+                "start": 65.12,
+                "chunk_ids": [
+                  "meeting_004:w02"
+                ],
+                "quote": "The same machine that quoted 1.12 locks in December is now 95,000."
+              }
+            ]
+          },
+          {
+            "row_id": "R9",
+            "values": {
+              "entity": "Meera",
+              "relation": "discussed",
+              "related_to": "budget for phase 2",
+              "meeting": "meeting_004"
+            },
+            "triple_ids": [
+              "meeting_004:t020"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_004",
+                "utterance": "meeting_004#u023",
+                "utterance_index": 23,
+                "speaker": "Meera",
+                "speaker_id": "SPEAKER_2",
+                "timestamp": "01:14",
+                "start": 74.26,
+                "chunk_ids": [
+                  "meeting_004:w02"
+                ],
+                "quote": "That's below what we budgeted for phase 2."
+              }
+            ]
+          },
+          {
+            "row_id": "R10",
+            "values": {
+              "entity": "Pavan",
+              "relation": "discussed",
+              "related_to": "planned budget for phase 2",
+              "meeting": "meeting_004"
+            },
+            "triple_ids": [
+              "meeting_004:t021"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_004",
+                "utterance": "meeting_004#u025",
+                "utterance_index": 25,
+                "speaker": "Pavan",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "01:20",
+                "start": 79.9,
+                "chunk_ids": [
+                  "meeting_004:w02"
+                ],
+                "quote": "We had planned 2.2 locks again."
+              }
+            ]
+          },
+          {
+            "row_id": "R11",
+            "values": {
+              "entity": "Meera",
+              "relation": "discussed",
+              "related_to": "API credits cost",
+              "meeting": "meeting_004"
+            },
+            "triple_ids": [
+              "meeting_004:t025"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_004",
+                "utterance": "meeting_004#u031",
+                "utterance_index": 31,
+                "speaker": "Meera",
+                "speaker_id": "SPEAKER_2",
+                "timestamp": "01:41",
+                "start": 101.03999999999999,
+                "chunk_ids": [
+                  "meeting_004:w02"
+                ],
+                "quote": "40,000 rupees would cover a full semester for 60 students."
+              }
+            ]
+          },
+          {
+            "row_id": "R12",
+            "values": {
+              "entity": "Jayashree",
+              "relation": "discussed",
+              "related_to": "spare budget",
+              "meeting": "meeting_004"
+            },
+            "triple_ids": [
+              "meeting_004:t022"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_004",
+                "utterance": "meeting_004#u032",
+                "utterance_index": 32,
+                "speaker": "Jayashree",
+                "speaker_id": "SPEAKER_1",
+                "timestamp": "01:48",
+                "start": 107.75999999999999,
+                "chunk_ids": [
+                  "meeting_004:w02"
+                ],
+                "quote": "We have 30,000 spare."
+              }
+            ]
+          },
+          {
+            "row_id": "R13",
+            "values": {
+              "entity": "Jayashree",
+              "relation": "decided_on",
+              "related_to": "Meera managing with spare budget",
+              "meeting": "meeting_004"
+            },
+            "triple_ids": [
+              "meeting_004:t026"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_004",
+                "utterance": "meeting_004#u033",
+                "utterance_index": 33,
+                "speaker": "Jayashree",
+                "speaker_id": "SPEAKER_1",
+                "timestamp": "01:50",
+                "start": 110.36,
+                "chunk_ids": [
+                  "meeting_004:w02"
+                ],
+                "quote": "Can you manage with that?"
+              }
+            ]
+          },
+          {
+            "row_id": "R14",
+            "values": {
+              "entity": "Jayashree",
+              "relation": "assigned_to",
+              "related_to": "Purchase order for 1.9 lakhs",
+              "meeting": "meeting_004"
+            },
+            "triple_ids": [
+              "meeting_004:t032"
+            ],
+            "sources": [
+              {
+                "meeting_id": "meeting_004",
+                "utterance": "meeting_004#u038",
+                "utterance_index": 38,
+                "speaker": "Jayashree",
+                "speaker_id": "SPEAKER_1",
+                "timestamp": "02:04",
+                "start": 124.06,
+                "chunk_ids": [
+                  "meeting_004:w03"
+                ],
+                "quote": "Raise the phase to purchase order for 1.9 lakhs."
+              }
+            ]
+          }
+        ],
+        "chunks": [
+          {
+            "chunk_id": "meeting_002:w03",
+            "meeting_id": "meeting_002",
+            "window_index": 3,
+            "start": 101.12,
+            "end": 151.26,
+            "start_ts": "01:41",
+            "end_ts": "02:31",
+            "speakers": [
+              "Pavan",
+              "Ramesh",
+              "Jayashree"
+            ],
+            "utterance_start": 30,
+            "utterance_end": 45,
+            "similarity": null,
+            "source": "cited_by_rows",
+            "linked_entities": [
+              "Jayashree",
+              "Pavan",
+              "Delay elective launch by a semester",
+              "New AI elective"
+            ],
+            "utterances": [
+              {
+                "utterance": "meeting_002#u030",
+                "index": 30,
+                "speaker": "Pavan",
+                "timestamp": "01:41",
+                "text": "About one and a half lakh over our approved budget."
+              },
+              {
+                "utterance": "meeting_002#u031",
+                "index": 31,
+                "speaker": "Ramesh",
+                "timestamp": "01:45",
+                "text": "Can we delay the elective launch by a semester?"
+              },
+              {
+                "utterance": "meeting_002#u032",
+                "index": 32,
+                "speaker": "Jayashree",
+                "timestamp": "01:50",
+                "text": "No, we've already advertised it to students."
+              },
+              {
+                "utterance": "meeting_002#u033",
+                "index": 33,
+                "speaker": "Jayashree",
+                "timestamp": "01:53",
+                "text": "Bhavan, what are our options?"
+              },
+              {
+                "utterance": "meeting_002#u034",
+                "index": 34,
+                "speaker": "Pavan",
+                "timestamp": "01:57",
+                "text": "I see two."
+              },
+              {
+                "utterance": "meeting_002#u035",
+                "index": 35,
+                "speaker": "Pavan",
+                "timestamp": "01:59",
+                "text": "One, reduce the quantity."
+              },
+              {
+                "utterance": "meeting_002#u036",
+                "index": 36,
+                "speaker": "Pavan",
+                "timestamp": "02:01",
+                "text": "Buy two now at 2.2 lakhs, two more next quarter."
+              },
+              {
+                "utterance": "meeting_002#u037",
+                "index": 37,
+                "speaker": "Pavan",
+                "timestamp": "02:05",
+                "text": "Two, look at refurbished or academic edition workstations."
+              },
+              {
+                "utterance": "meeting_002#u038",
+                "index": 38,
+                "speaker": "Pavan",
+                "timestamp": "02:10",
+                "text": "Some vendors offer academic pricing at 20% off."
+              },
+              {
+                "utterance": "meeting_002#u039",
+                "index": 39,
+                "speaker": "Jayashree",
+                "timestamp": "02:14",
+                "text": "I prefer option 1."
+              },
+              {
+                "utterance": "meeting_002#u040",
+                "index": 40,
+                "speaker": "Jayashree",
+                "timestamp": "02:17",
+                "text": "Splitting the purchase."
+              },
+              {
+                "utterance": "meeting_002#u041",
+                "index": 41,
+                "speaker": "Jayashree",
+                "timestamp": "02:19",
+                "text": "Students can share machines in the first run."
+              },
+              {
+                "utterance": "meeting_002#u042",
+                "index": 42,
+                "speaker": "Jayashree",
+                "timestamp": "02:23",
+                "text": "Submit the revised proposal today."
+              },
+              {
+                "utterance": "meeting_002#u043",
+                "index": 43,
+                "speaker": "Jayashree",
+                "timestamp": "02:26",
+                "text": "Approved for 2.2 lakhs for phase 1 procurement."
+              },
+              {
+                "utterance": "meeting_002#u044",
+                "index": 44,
+                "speaker": "Pavan",
+                "timestamp": "02:31",
+                "text": "Will do."
+              }
+            ]
+          },
+          {
+            "chunk_id": "meeting_002:w02",
+            "meeting_id": "meeting_002",
+            "window_index": 2,
+            "start": 68.74,
+            "end": 117.66,
+            "start_ts": "01:09",
+            "end_ts": "01:58",
+            "speakers": [
+              "Ramesh",
+              "Jayashree",
+              "Pavan"
+            ],
+            "utterance_start": 20,
+            "utterance_end": 35,
+            "similarity": null,
+            "source": "cited_by_rows",
+            "linked_entities": [
+              "Pavan",
+              "Ramesh",
+              "delay elective launch",
+              "Jayashree"
+            ],
+            "utterances": [
+              {
+                "utterance": "meeting_002#u020",
+                "index": 20,
+                "speaker": "Ramesh",
+                "timestamp": "01:09",
+                "text": "I'll have the revision ready."
+              },
+              {
+                "utterance": "meeting_002#u021",
+                "index": 21,
+                "speaker": "Jayashree",
+                "timestamp": "01:12",
+                "text": "Good."
+              },
+              {
+                "utterance": "meeting_002#u022",
+                "index": 22,
+                "speaker": "Jayashree",
+                "timestamp": "01:13",
+                "text": "Avan, the lab upgrade."
+              },
+              {
+                "utterance": "meeting_002#u023",
+                "index": 23,
+                "speaker": "Pavan",
+                "timestamp": "01:16",
+                "text": "Ma'am, there's a problem."
+              },
+              {
+                "utterance": "meeting_002#u024",
+                "index": 24,
+                "speaker": "Pavan",
+                "timestamp": "01:18",
+                "text": "The GPU prices have gone up significantly in the last two weeks."
+              },
+              {
+                "utterance": "meeting_002#u025",
+                "index": 25,
+                "speaker": "Pavan",
+                "timestamp": "01:23",
+                "text": "The Dell quote I had was valid for seven days only."
+              },
+              {
+                "utterance": "meeting_002#u026",
+                "index": 26,
+                "speaker": "Pavan",
+                "timestamp": "01:27",
+                "text": "New quotes are coming in at about 1.12 Lakhs per machine."
+              },
+              {
+                "utterance": "meeting_002#u027",
+                "index": 27,
+                "speaker": "Jayashree",
+                "timestamp": "01:32",
+                "text": "That's a 35% increase."
+              },
+              {
+                "utterance": "meeting_002#u028",
+                "index": 28,
+                "speaker": "Jayashree",
+                "timestamp": "01:35",
+                "text": "Total cost?"
+              },
+              {
+                "utterance": "meeting_002#u029",
+                "index": 29,
+                "speaker": "Pavan",
+                "timestamp": "01:37",
+                "text": "For four machines, it comes to 4.5 lakhs."
+              },
+              {
+                "utterance": "meeting_002#u030",
+                "index": 30,
+                "speaker": "Pavan",
+                "timestamp": "01:41",
+                "text": "About one and a half lakh over our approved budget."
+              },
+              {
+                "utterance": "meeting_002#u031",
+                "index": 31,
+                "speaker": "Ramesh",
+                "timestamp": "01:45",
+                "text": "Can we delay the elective launch by a semester?"
+              },
+              {
+                "utterance": "meeting_002#u032",
+                "index": 32,
+                "speaker": "Jayashree",
+                "timestamp": "01:50",
+                "text": "No, we've already advertised it to students."
+              },
+              {
+                "utterance": "meeting_002#u033",
+                "index": 33,
+                "speaker": "Jayashree",
+                "timestamp": "01:53",
+                "text": "Bhavan, what are our options?"
+              },
+              {
+                "utterance": "meeting_002#u034",
+                "index": 34,
+                "speaker": "Pavan",
+                "timestamp": "01:57",
+                "text": "I see two."
+              }
+            ]
+          },
+          {
+            "chunk_id": "meeting_002:w04",
+            "meeting_id": "meeting_002",
+            "window_index": 4,
+            "start": 136.76,
+            "end": 185.62,
+            "start_ts": "02:17",
+            "end_ts": "03:06",
+            "speakers": [
+              "Jayashree",
+              "Pavan",
+              "Meera"
+            ],
+            "utterance_start": 40,
+            "utterance_end": 55,
+            "similarity": null,
+            "source": "cited_by_rows",
+            "linked_entities": [
+              "Jayashree",
+              "capstone extension",
+              "five teams",
+              "2.2 lakhs for phase 1 procurement"
+            ],
+            "utterances": [
+              {
+                "utterance": "meeting_002#u040",
+                "index": 40,
+                "speaker": "Jayashree",
+                "timestamp": "02:17",
+                "text": "Splitting the purchase."
+              },
+              {
+                "utterance": "meeting_002#u041",
+                "index": 41,
+                "speaker": "Jayashree",
+                "timestamp": "02:19",
+                "text": "Students can share machines in the first run."
+              },
+              {
+                "utterance": "meeting_002#u042",
+                "index": 42,
+                "speaker": "Jayashree",
+                "timestamp": "02:23",
+                "text": "Submit the revised proposal today."
+              },
+              {
+                "utterance": "meeting_002#u043",
+                "index": 43,
+                "speaker": "Jayashree",
+                "timestamp": "02:26",
+                "text": "Approved for 2.2 lakhs for phase 1 procurement."
+              },
+              {
+                "utterance": "meeting_002#u044",
+                "index": 44,
+                "speaker": "Pavan",
+                "timestamp": "02:31",
+                "text": "Will do."
+              },
+              {
+                "utterance": "meeting_002#u045",
+                "index": 45,
+                "speaker": "Pavan",
+                "timestamp": "02:33",
+                "text": "I'll also ask about academic pricing for phase 2."
+              },
+              {
+                "utterance": "meeting_002#u046",
+                "index": 46,
+                "speaker": "Jayashree",
+                "timestamp": "02:37",
+                "text": "Good thinking."
+              },
+              {
+                "utterance": "meeting_002#u047",
+                "index": 47,
+                "speaker": "Jayashree",
+                "timestamp": "02:39",
+                "text": "Now, Meera, the capstone extension."
+              },
+              {
+                "utterance": "meeting_002#u048",
+                "index": 48,
+                "speaker": "Meera",
+                "timestamp": "02:43",
+                "text": "The extension has helped most teams."
+              },
+              {
+                "utterance": "meeting_002#u049",
+                "index": 49,
+                "speaker": "Meera",
+                "timestamp": "02:46",
+                "text": "But five teams still haven't submitted phase one."
+              },
+              {
+                "utterance": "meeting_002#u050",
+                "index": 50,
+                "speaker": "Meera",
+                "timestamp": "02:50",
+                "text": "The new deadline is December 22nd."
+              },
+              {
+                "utterance": "meeting_002#u051",
+                "index": 51,
+                "speaker": "Meera",
+                "timestamp": "02:53",
+                "text": "Three of them told me they are still finalizing the problem statement."
+              },
+              {
+                "utterance": "meeting_002#u052",
+                "index": 52,
+                "speaker": "Jayashree",
+                "timestamp": "02:59",
+                "text": "That's not acceptable."
+              },
+              {
+                "utterance": "meeting_002#u053",
+                "index": 53,
+                "speaker": "Jayashree",
+                "timestamp": "03:01",
+                "text": "The extension was two weeks, not unlimited."
+              },
+              {
+                "utterance": "meeting_002#u054",
+                "index": 54,
+                "speaker": "Jayashree",
+                "timestamp": "03:05",
+                "text": "Who are these teams?"
+              }
+            ]
+          },
+          {
+            "chunk_id": "meeting_004:w02",
+            "meeting_id": "meeting_004",
+            "window_index": 2,
+            "start": 62.4,
+            "end": 115.42,
+            "start_ts": "01:02",
+            "end_ts": "01:55",
+            "speakers": [
+              "Pavan",
+              "Meera",
+              "Jayashree"
+            ],
+            "utterance_start": 20,
+            "utterance_end": 35,
+            "similarity": null,
+            "source": "cited_by_rows",
+            "linked_entities": [
+              "Meera",
+              "Pavan",
+              "Jayashree",
+              "GPU prices"
+            ],
+            "utterances": [
+              {
+                "utterance": "meeting_004#u020",
+                "index": 20,
+                "speaker": "Pavan",
+                "timestamp": "01:02",
+                "text": "GPU prices have come down."
+              },
+              {
+                "utterance": "meeting_004#u021",
+                "index": 21,
+                "speaker": "Pavan",
+                "timestamp": "01:05",
+                "text": "The same machine that quoted 1.12 locks in December is now 95,000."
+              },
+              {
+                "utterance": "meeting_004#u022",
+                "index": 22,
+                "speaker": "Pavan",
+                "timestamp": "01:10",
+                "text": "Two machines come to 1.9 locks."
+              },
+              {
+                "utterance": "meeting_004#u023",
+                "index": 23,
+                "speaker": "Meera",
+                "timestamp": "01:14",
+                "text": "That's below what we budgeted for phase 2."
+              },
+              {
+                "utterance": "meeting_004#u024",
+                "index": 24,
+                "speaker": "Pavan",
+                "timestamp": "01:18",
+                "text": "Yes ma'am."
+              },
+              {
+                "utterance": "meeting_004#u025",
+                "index": 25,
+                "speaker": "Pavan",
+                "timestamp": "01:20",
+                "text": "We had planned 2.2 locks again."
+              },
+              {
+                "utterance": "meeting_004#u026",
+                "index": 26,
+                "speaker": "Pavan",
+                "timestamp": "01:23",
+                "text": "So we are 30,000 under."
+              },
+              {
+                "utterance": "meeting_004#u027",
+                "index": 27,
+                "speaker": "Jayashree",
+                "timestamp": "01:26",
+                "text": "Then let's use the difference."
+              },
+              {
+                "utterance": "meeting_004#u028",
+                "index": 28,
+                "speaker": "Jayashree",
+                "timestamp": "01:29",
+                "text": "Meera, you mentioned needing API credits for the language model module."
+              },
+              {
+                "utterance": "meeting_004#u029",
+                "index": 29,
+                "speaker": "Meera",
+                "timestamp": "01:35",
+                "text": "I did."
+              },
+              {
+                "utterance": "meeting_004#u030",
+                "index": 30,
+                "speaker": "Meera",
+                "timestamp": "01:36",
+                "text": "The new NLP syllabus has students fine-tuning and calling hosted models."
+              },
+              {
+                "utterance": "meeting_004#u031",
+                "index": 31,
+                "speaker": "Meera",
+                "timestamp": "01:41",
+                "text": "40,000 rupees would cover a full semester for 60 students."
+              },
+              {
+                "utterance": "meeting_004#u032",
+                "index": 32,
+                "speaker": "Jayashree",
+                "timestamp": "01:48",
+                "text": "We have 30,000 spare."
+              },
+              {
+                "utterance": "meeting_004#u033",
+                "index": 33,
+                "speaker": "Jayashree",
+                "timestamp": "01:50",
+                "text": "Can you manage with that?"
+              },
+              {
+                "utterance": "meeting_004#u034",
+                "index": 34,
+                "speaker": "Meera",
+                "timestamp": "01:53",
+                "text": "If students share team accounts, yes."
+              }
+            ]
+          },
+          {
+            "chunk_id": "meeting_004:w00",
+            "meeting_id": "meeting_004",
+            "window_index": 0,
+            "start": 0.22,
+            "end": 49.32,
+            "start_ts": "00:00",
+            "end_ts": "00:49",
+            "speakers": [
+              "Jayashree",
+              "Pavan",
+              "Ramesh"
+            ],
+            "utterance_start": 0,
+            "utterance_end": 15,
+            "similarity": null,
+            "source": "cited_by_rows",
+            "linked_entities": [
+              "Lab phase two",
+              "Jayashree",
+              "Pavan",
+              "Dedicated line"
+            ],
+            "utterances": [
+              {
+                "utterance": "meeting_004#u000",
+                "index": 0,
+                "speaker": "Jayashree",
+                "timestamp": "00:00",
+                "text": "Good morning."
+              },
+              {
+                "utterance": "meeting_004#u001",
+                "index": 1,
+                "speaker": "Jayashree",
+                "timestamp": "00:02",
+                "text": "Three things today."
+              },
+              {
+                "utterance": "meeting_004#u002",
+                "index": 2,
+                "speaker": "Jayashree",
+                "timestamp": "00:04",
+                "text": "The lab phase two, the enforces agreement and the elective rollout."
+              },
+              {
+                "utterance": "meeting_004#u003",
+                "index": 3,
+                "speaker": "Jayashree",
+                "timestamp": "00:09",
+                "text": "Pavan, start with the lab."
+              },
+              {
+                "utterance": "meeting_004#u004",
+                "index": 4,
+                "speaker": "Pavan",
+                "timestamp": "00:13",
+                "text": "Ma'am, phase one is complete."
+              },
+              {
+                "utterance": "meeting_004#u005",
+                "index": 5,
+                "speaker": "Pavan",
+                "timestamp": "00:15",
+                "text": "Two workstations delivered on the 14th, installed and running."
+              },
+              {
+                "utterance": "meeting_004#u006",
+                "index": 6,
+                "speaker": "Pavan",
+                "timestamp": "00:20",
+                "text": "Total spend was 2.2 lakhs, exactly the approved figure."
+              },
+              {
+                "utterance": "meeting_004#u007",
+                "index": 7,
+                "speaker": "Jayashree",
+                "timestamp": "00:25",
+                "text": "Any issues with installation?"
+              },
+              {
+                "utterance": "meeting_004#u008",
+                "index": 8,
+                "speaker": "Pavan",
+                "timestamp": "00:28",
+                "text": "One."
+              },
+              {
+                "utterance": "meeting_004#u009",
+                "index": 9,
+                "speaker": "Pavan",
+                "timestamp": "00:30",
+                "text": "The lab's existing power circuit could not handle both machines at full load."
+              },
+              {
+                "utterance": "meeting_004#u010",
+                "index": 10,
+                "speaker": "Pavan",
+                "timestamp": "00:34",
+                "text": "We had to add a dedicated line."
+              },
+              {
+                "utterance": "meeting_004#u011",
+                "index": 11,
+                "speaker": "Pavan",
+                "timestamp": "00:37",
+                "text": "That cost 18,000 rupees, which I paid from the maintenance head."
+              },
+              {
+                "utterance": "meeting_004#u012",
+                "index": 12,
+                "speaker": "Ramesh",
+                "timestamp": "00:42",
+                "text": "Was that approved?"
+              },
+              {
+                "utterance": "meeting_004#u013",
+                "index": 13,
+                "speaker": "Pavan",
+                "timestamp": "00:45",
+                "text": "I informed the chairperson before spending."
+              },
+              {
+                "utterance": "meeting_004#u014",
+                "index": 14,
+                "speaker": "Pavan",
+                "timestamp": "00:48",
+                "text": "It was an emergency."
+              }
+            ]
+          },
+          {
+            "chunk_id": "meeting_004:w03",
+            "meeting_id": "meeting_004",
+            "window_index": 3,
+            "start": 96.42,
+            "end": 148.9,
+            "start_ts": "01:36",
+            "end_ts": "02:29",
+            "speakers": [
+              "Meera",
+              "Jayashree",
+              "Pavan"
+            ],
+            "utterance_start": 30,
+            "utterance_end": 45,
+            "similarity": null,
+            "source": "cited_by_rows",
+            "linked_entities": [
+              "Jayashree",
+              "Meera",
+              "New NLP syllabus",
+              "Restructure assignment to be team-based"
+            ],
+            "utterances": [
+              {
+                "utterance": "meeting_004#u030",
+                "index": 30,
+                "speaker": "Meera",
+                "timestamp": "01:36",
+                "text": "The new NLP syllabus has students fine-tuning and calling hosted models."
+              },
+              {
+                "utterance": "meeting_004#u031",
+                "index": 31,
+                "speaker": "Meera",
+                "timestamp": "01:41",
+                "text": "40,000 rupees would cover a full semester for 60 students."
+              },
+              {
+                "utterance": "meeting_004#u032",
+                "index": 32,
+                "speaker": "Jayashree",
+                "timestamp": "01:48",
+                "text": "We have 30,000 spare."
+              },
+              {
+                "utterance": "meeting_004#u033",
+                "index": 33,
+                "speaker": "Jayashree",
+                "timestamp": "01:50",
+                "text": "Can you manage with that?"
+              },
+              {
+                "utterance": "meeting_004#u034",
+                "index": 34,
+                "speaker": "Meera",
+                "timestamp": "01:53",
+                "text": "If students share team accounts, yes."
+              },
+              {
+                "utterance": "meeting_004#u035",
+                "index": 35,
+                "speaker": "Meera",
+                "timestamp": "01:57",
+                "text": "I'll restructure the assignment to be team-based rather than individual."
+              },
+              {
+                "utterance": "meeting_004#u036",
+                "index": 36,
+                "speaker": "Jayashree",
+                "timestamp": "02:02",
+                "text": "Do that!"
+              },
+              {
+                "utterance": "meeting_004#u037",
+                "index": 37,
+                "speaker": "Jayashree",
+                "timestamp": "02:03",
+                "text": "Bhavan?"
+              },
+              {
+                "utterance": "meeting_004#u038",
+                "index": 38,
+                "speaker": "Jayashree",
+                "timestamp": "02:04",
+                "text": "Raise the phase to purchase order for 1.9 lakhs."
+              },
+              {
+                "utterance": "meeting_004#u039",
+                "index": 39,
+                "speaker": "Jayashree",
+                "timestamp": "02:09",
+                "text": "What's the delivery timeline?"
+              },
+              {
+                "utterance": "meeting_004#u040",
+                "index": 40,
+                "speaker": "Pavan",
+                "timestamp": "02:12",
+                "text": "Vendor says 3 weeks from purchase order."
+              },
+              {
+                "utterance": "meeting_004#u041",
+                "index": 41,
+                "speaker": "Pavan",
+                "timestamp": "02:15",
+                "text": "If I raise it this week, machines arrive by March 15."
+              },
+              {
+                "utterance": "meeting_004#u042",
+                "index": 42,
+                "speaker": "Jayashree",
+                "timestamp": "02:20",
+                "text": "March 15 is the deadline then."
+              },
+              {
+                "utterance": "meeting_004#u043",
+                "index": 43,
+                "speaker": "Jayashree",
+                "timestamp": "02:23",
+                "text": "The elective starts in April, so that gives us buffer."
+              },
+              {
+                "utterance": "meeting_004#u044",
+                "index": 44,
+                "speaker": "Jayashree",
+                "timestamp": "02:27",
+                "text": "Ramesh, the syllabus."
+              }
+            ]
+          }
+        ],
+        "retrieval_error": null,
+        "chunks_capped": false,
+        "answer": {
+          "meetings": [
+            {
+              "meeting_id": "meeting_001",
+              "mode": "retrieval",
+              "status": "no_match",
+              "reason": "subject not mentioned in this meeting's material (subject: new library cost)",
+              "gate": {
+                "subject": "new library cost",
+                "quote": "not mentioned",
+                "passed": false,
+                "reason": "subject not mentioned in this meeting's material"
+              },
+              "lines": []
+            },
+            {
+              "meeting_id": "meeting_002",
+              "mode": "cypher+chunks",
+              "status": "no_match",
+              "reason": "subject not mentioned in this meeting's material (subject: new library cost)",
+              "gate": {
+                "subject": "new library cost",
+                "quote": "not mentioned",
+                "passed": false,
+                "reason": "subject not mentioned in this meeting's material"
+              },
+              "lines": []
+            },
+            {
+              "meeting_id": "meeting_003",
+              "mode": "retrieval",
+              "status": "no_match",
+              "reason": "subject not mentioned in this meeting's material (subject: new library cost)",
+              "gate": {
+                "subject": "new library cost",
+                "quote": "not mentioned",
+                "passed": false,
+                "reason": "subject not mentioned in this meeting's material"
+              },
+              "lines": []
+            },
+            {
+              "meeting_id": "meeting_004",
+              "mode": "cypher+chunks",
+              "status": "no_match",
+              "reason": "subject not mentioned in this meeting's material (subject: new library cost)",
+              "gate": {
+                "subject": "new library cost",
+                "quote": "not mentioned",
+                "passed": false,
+                "reason": "subject not mentioned in this meeting's material"
+              },
+              "lines": []
+            },
+            {
+              "meeting_id": "meeting_005",
+              "mode": "retrieval",
+              "status": "no_match",
+              "reason": "subject not mentioned in this meeting's material (subject: new library cost)",
+              "gate": {
+                "subject": "new library cost",
+                "quote": "not mentioned",
+                "passed": false,
+                "reason": "subject not mentioned in this meeting's material"
+              },
+              "lines": []
+            }
+          ],
+          "no_match": [
+            "meeting_001",
+            "meeting_002",
+            "meeting_003",
+            "meeting_004",
+            "meeting_005"
+          ],
+          "lines_returned": 0,
+          "lines_dropped_uncited": 0,
+          "lines_dropped_by_gate": 0
+        },
+        "timing": {
+          "cypher_ms": 1364,
+          "retrieval_ms": 40,
+          "answer_ms": 1564,
+          "total_ms": 2978
+        }
+      }
+    },
+    {
+      "id": "T6",
+      "question": "Who is in charge of the annual sports day?",
+      "pass": true,
+      "response": {
+        "question": "Who is in charge of the annual sports day?",
+        "meetings_in_scope": [
+          "meeting_001",
+          "meeting_002",
+          "meeting_003",
+          "meeting_004",
+          "meeting_005"
+        ],
+        "mode_requested": "auto",
+        "mode": "retrieval",
+        "fallback_reason": "zero_rows",
+        "fallback_meetings": [],
+        "model": "gemini-2.5-flash-lite",
+        "similarity_floor": 0.3,
+        "top_k_per_meeting": 5,
+        "answer_temperature": 0.0,
+        "cypher": {
+          "query": "MATCH (p:Entity)-[r:RELATION]->(e:Entity) WHERE toLower(e.name) CONTAINS 'sports day' OR toLower(p.name) CONTAINS 'sports day' RETURN p.name AS person, r.type AS relation_type, e.name AS event, r.source_meeting AS meeting ORDER BY r.stated_at LIMIT 200",
+          "attempts": [
+            {
+              "cypher": "MATCH (p:Entity)-[r:RELATION]->(e:Entity) WHERE (toLower(e.name) CONTAINS 'annual sports day' AND r.type = 'heads') OR (toLower(p.name) CONTAINS 'annual sports day' AND r.type = 'heads') RETURN p.name AS person, e.name AS event, r.source_meeting AS meeting ORDER BY r.stated_at LIMIT 200",
+              "outcome": "zero_rows",
+              "rows": 0
+            },
+            {
+              "cypher": "MATCH (p:Entity)-[r:RELATION]->(e:Entity) WHERE toLower(e.name) CONTAINS 'annual sports day' OR toLower(p.name) CONTAINS 'annual sports day' RETURN p.name AS person, r.type AS relation_type, e.name AS event, r.source_meeting AS meeting ORDER BY r.stated_at LIMIT 200",
+              "outcome": "zero_rows",
+              "rows": 0
+            },
+            {
+              "cypher": "MATCH (p:Entity)-[r:RELATION]->(e:Entity) WHERE toLower(e.name) CONTAINS 'sports day' OR toLower(p.name) CONTAINS 'sports day' RETURN p.name AS person, r.type AS relation_type, e.name AS event, r.source_meeting AS meeting ORDER BY r.stated_at LIMIT 200",
+              "outcome": "zero_rows",
+              "rows": 0
+            }
+          ],
+          "row_count": 0,
+          "truncated": false,
+          "error": null
+        },
+        "rows": [],
+        "chunks": [],
+        "retrieval_error": null,
+        "answer": {
+          "meetings": [
+            {
+              "meeting_id": "meeting_001",
+              "mode": "retrieval",
+              "status": "no_match",
+              "reason": "nothing above the similarity floor (best 0.15 < 0.3)",
+              "gate": null,
+              "lines": []
+            },
+            {
+              "meeting_id": "meeting_002",
+              "mode": "retrieval",
+              "status": "no_match",
+              "reason": "nothing above the similarity floor (best 0.17 < 0.3)",
+              "gate": null,
+              "lines": []
+            },
+            {
+              "meeting_id": "meeting_003",
+              "mode": "retrieval",
+              "status": "no_match",
+              "reason": "nothing above the similarity floor (best 0.12 < 0.3)",
+              "gate": null,
+              "lines": []
+            },
+            {
+              "meeting_id": "meeting_004",
+              "mode": "retrieval",
+              "status": "no_match",
+              "reason": "nothing above the similarity floor (best 0.15 < 0.3)",
+              "gate": null,
+              "lines": []
+            },
+            {
+              "meeting_id": "meeting_005",
+              "mode": "retrieval",
+              "status": "no_match",
+              "reason": "nothing above the similarity floor (best 0.16 < 0.3)",
+              "gate": null,
+              "lines": []
+            }
+          ],
+          "no_match": [
+            "meeting_001",
+            "meeting_002",
+            "meeting_003",
+            "meeting_004",
+            "meeting_005"
+          ],
+          "lines_returned": 0,
+          "lines_dropped_uncited": 0,
+          "lines_dropped_by_gate": 0
+        },
+        "timing": {
+          "cypher_ms": 3575,
+          "retrieval_ms": 85,
+          "total_ms": 3664
+        }
+      }
+    }
+  ]
+}

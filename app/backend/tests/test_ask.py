@@ -21,18 +21,33 @@ from .. import config
 from ._harness import check, run
 
 REF = re.compile(r"meeting_\d{3}#u\d{3}")
+EXCERPT = re.compile(r"^(meeting_\d{3})#u\d{3} \d\d:\d\d [^:]+: (.*)$")
+ROW = re.compile(r"^\[R\d+\] (.*?)  <- extracted from (meeting_\d{3})#u\d{3}")
 
 
-def fake_answer(user: str, extra=None):
-    """Cite the first utterance id the prompt offers for each meeting, plus
-    the given extra lines (used to check dropping)."""
-    lines, seen = [], set()
-    for ref in REF.findall(user):
-        m = ref.split("#")[0]
-        if m not in seen:
-            seen.add(m)
-            lines.append({"meeting": m, "text": f"fact from {ref}", "cite": ref})
-    return json.dumps({"lines": lines + (extra or [])})
+def fake_answer(user: str, extra=None, quotes=None):
+    """Per-meeting gated answer in the /ask format: for each meeting the
+    prompt offers, quote a line of its material verbatim (or use `quotes`),
+    and cite the first utterance id offered for it. `extra` lines are added
+    to their meeting's lines (used to check dropping)."""
+    first_ref, quote = {}, {}
+    for line in user.splitlines():
+        for ref in REF.findall(line):
+            first_ref.setdefault(ref.split("#")[0], ref)
+        m = EXCERPT.match(line)
+        if m:
+            quote.setdefault(m.group(1), m.group(2))
+        m = ROW.match(line)
+        if m:
+            quote.setdefault(m.group(2), m.group(1))
+    entries = []
+    for mid, ref in first_ref.items():
+        lines = [{"text": f"fact from {ref}", "cite": ref}]
+        lines += [{"text": x["text"], "cite": x["cite"]} for x in (extra or []) if x["meeting"] == mid]
+        entries.append({"meeting": mid, "subject": "the subject",
+                        "subject_quote": (quotes or {}).get(mid, quote.get(mid, "not mentioned")),
+                        "then_lines": lines})
+    return json.dumps({"meetings": entries})
 
 
 class Calls:
@@ -107,6 +122,36 @@ def test_cypher_hit():
     reasons = {m["meeting_id"]: m["reason"] for m in a["meetings"]}
     check("hit: no-match reason given (floor, for a retrieval meeting)",
           reasons["meeting_004"].startswith("nothing above the similarity floor"), reasons["meeting_004"])
+
+
+def test_gate():
+    # "not mentioned" for meeting_001: that meeting is no match, its lines dropped by the gate.
+    d, _ = deps(HIT_ROWS, llm=lambda u: fake_answer(u, quotes={"meeting_001": "not mentioned"}))
+    r = ask_mod.ask("What GPU prices were mentioned?", deps=d)
+    st = {m["meeting_id"]: m for m in r["answer"]["meetings"]}
+    check("gate: 'not mentioned' -> no match", st["meeting_001"]["status"] == "no_match"
+          and "not mentioned" in st["meeting_001"]["reason"], st["meeting_001"]["reason"])
+    check("gate: lines counted as dropped by the gate, not as uncited",
+          r["answer"]["lines_dropped_by_gate"] == 1 and r["answer"]["lines_dropped_uncited"] == 0)
+    check("gate: other meeting unaffected", st["meeting_002"]["status"] == "answered"
+          and st["meeting_002"]["gate"]["passed"])
+    # A quote that is not in that meeting's material: rejected.
+    d, _ = deps(HIT_ROWS, llm=lambda u: fake_answer(u, quotes={"meeting_002": "The cafeteria renovation got 5 lakhs"}))
+    r = ask_mod.ask("How much was approved for the cafeteria renovation?", deps=d)
+    m2 = next(m for m in r["answer"]["meetings"] if m["meeting_id"] == "meeting_002")
+    check("gate: fabricated quote -> no match", m2["status"] == "no_match"
+          and "quote not found" in m2["reason"], m2["reason"])
+    # A quote from ANOTHER meeting's material does not count for this one.
+    d, _ = deps(HIT_ROWS, llm=lambda u: fake_answer(u, quotes={"meeting_002": "300000"}))
+    r = ask_mod.ask("x prices", deps=d)
+    m2 = next(m for m in r["answer"]["meetings"] if m["meeting_id"] == "meeting_002")
+    check("gate: a quote from another meeting's material is rejected", m2["status"] == "no_match", m2["reason"])
+    # Normalisation: case, spacing, surrounding quotes and end punctuation are ignored.
+    corpus = "new quotes are coming in at about 1.12 lakhs per machine."
+    check("gate: case / quote marks / trailing period ignored",
+          ask_mod.gate({"subject_quote": ' “New quotes are coming in at  about 1.12 Lakhs per machine.” '}, corpus)[0])
+    check("gate: a fragment shorter than 4 chars is rejected", not ask_mod.gate({"subject_quote": "new"}, corpus)[0])
+    check("gate: empty quote is rejected", not ask_mod.gate({"subject_quote": ""}, corpus)[0])
 
 
 def test_all_meetings_have_rows():
@@ -272,7 +317,7 @@ def test_live_generated_write_is_rejected():
 
 
 if __name__ == "__main__":
-    run([test_cypher_hit, test_all_meetings_have_rows, test_retrieval_error_is_not_a_crash,
+    run([test_cypher_hit, test_gate, test_all_meetings_have_rows, test_retrieval_error_is_not_a_crash,
          test_cypher_miss_falls_back_to_retrieval, test_cypher_error_falls_back,
          test_untraceable_rows_fall_back, test_meeting_filter, test_graph_only_mode, test_malformed_llm_output,
          test_live_cypher_hit, test_live_cypher_miss, test_live_generated_write_is_rejected])
