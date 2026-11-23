@@ -73,8 +73,8 @@ def test_legacy_format():
     check("legacy: 2 utterances", len(t.utterances) == 2)
     check("legacy: real timestamps", t.utterances[1].start_time == 6.0,
           str(t.utterances[1].start_time))
-    check("legacy: speaker ids", [u.speaker_id for u in t.utterances]
-          == ["SPEAKER_00", "SPEAKER_01"])
+    check("legacy: speaker ids normalised", [u.speaker_id for u in t.utterances]
+          == ["SPEAKER_0", "SPEAKER_1"], str([u.speaker_id for u in t.utterances]))
     os.unlink(p)
 
 
@@ -87,9 +87,9 @@ def test_current_plain_format():
     )
     t = parse_diarized_text(p, "plain")
     check("plain: 3 utterances", len(t.utterances) == 3, str(len(t.utterances)))
-    check("plain: speaker ids zero-padded",
+    check("plain: speaker ids normalised (same form as .srt)",
           [u.speaker_id for u in t.utterances]
-          == ["SPEAKER_00", "SPEAKER_02", "SPEAKER_00"],
+          == ["SPEAKER_0", "SPEAKER_2", "SPEAKER_0"],
           str([u.speaker_id for u in t.utterances]))
     check("plain: synthetic clock monotonic",
           [u.start_time for u in t.utterances] == [0.0, 4.0, 8.0])
@@ -99,22 +99,27 @@ def test_current_plain_format():
 def test_bom_handling():
     """diarize.py writes utf-8-sig; a BOM must not break utterance #1."""
     p = write_tmp("Speaker 0: First line matters.\n", ".txt", encoding="utf-8-sig")
-    t = parse_diarized_text(p, "bom")
+    # One-line, one-speaker fixture: tests mechanics, so the file checks are off.
+    t = parse_diarized_text(p, "bom", validate=False)
     check("BOM: first utterance parsed", len(t.utterances) == 1, str(len(t.utterances)))
     check("BOM: no \\ufeff leaked into speaker id",
-          t.utterances[0].speaker_id == "SPEAKER_00", repr(t.utterances[0].speaker_id))
+          t.utterances[0].speaker_id == "SPEAKER_0", repr(t.utterances[0].speaker_id))
     os.unlink(p)
 
 
 def test_prose_colon_not_a_speaker():
     p = write_tmp(
         "Speaker 0: Right.\nOkay: so the thing is.\nSpeaker 1: Mm.\n", ".txt")
-    t = parse_diarized_text(p, "prose")
+    # Mechanics: a continuation line is merged, not turned into a speaker.
+    t = parse_diarized_text(p, "prose", validate=False)
     check("prose colon: no phantom speaker", len(t.utterances) == 2,
           str([(u.speaker_id, u.text) for u in t.utterances]))
     check("prose colon: merged into previous turn",
           t.utterances[0].text == "Right. Okay: so the thing is.",
           repr(t.utterances[0].text))
+    # File level: 1 of 3 lines is not a turn (67% < 90%), so validation flags it.
+    raises("prose colon: file-level check flags the unparsed line",
+           lambda: parse_diarized_text(p, "prose"))
     os.unlink(p)
 
 
@@ -133,10 +138,11 @@ def test_srt_preferred_over_txt():
     srt.write_text(
         "1\n00:00:07,000 --> 00:00:09,500\n[SPEAKER_00]: no timestamps here.\n",
         encoding="utf-8")
-    t = parse_transcript(str(txt))
+    # One-cue fixtures: tests file selection, so the file checks are off.
+    t = parse_transcript(str(txt), validate=False)
     check("prefers sibling .srt", t.utterances[0].start_time == 7.0,
           f"start={t.utterances[0].start_time} (0.0 means it used the .txt)")
-    t2 = parse_transcript(str(txt), prefer_srt=False)
+    t2 = parse_transcript(str(txt), prefer_srt=False, validate=False)
     check("prefer_srt=False forces the .txt", t2.utterances[0].start_time == 0.0)
 
 
