@@ -11,7 +11,8 @@ tuning question through POST /ask N times and scores each run:
 
     python -m app.backend.scripts.gpu_check --runs 4
 
-Writes results/track_a/gpu_check_run{i}.json and gpu_check_summary.json.
+Writes results/track_a/gpu_check_run{i}.json and gpu_check_summary.json, or
+gpu_check_<tag>_run{i}.json and gpu_check_<tag>_summary.json with --tag.
 """
 import argparse
 import json
@@ -55,12 +56,14 @@ def score(resp):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", type=int, default=4)
+    ap.add_argument("--tag", default="", help="infix for the output files")
     args = ap.parse_args()
     c = TestClient(app)
     summary = []
     for i in range(1, args.runs + 1):
         resp = c.post("/ask", json={"question": QUESTION}).json()
-        (config.RESULTS / f"gpu_check_run{i}.json").write_text(json.dumps(resp, indent=2) + "\n", encoding="utf-8")
+        pre = f"gpu_check_{args.tag}_" if args.tag else "gpu_check_"
+        (config.RESULTS / f"{pre}run{i}.json").write_text(json.dumps(resp, indent=2) + "\n", encoding="utf-8")
         s = score(resp)
         s.update(run=i, mode=resp["mode"], lines=resp["answer"]["lines_returned"],
                  dropped=resp["answer"]["lines_dropped_uncited"], temperature=resp["answer_temperature"])
@@ -78,7 +81,7 @@ def main():
                 print(f"     {m['meeting_id'][-3:]} no match: {m['reason']}")
     out = {"question": QUESTION, "criteria": "see module docstring", "runs": summary,
            "all_pass": all(s["pass"] for s in summary)}
-    (config.RESULTS / "gpu_check_summary.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    (config.RESULTS / (f"gpu_check_{args.tag}_summary.json" if args.tag else "gpu_check_summary.json")).write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print(f"\nALL RUNS PASS: {out['all_pass']}")
 
 

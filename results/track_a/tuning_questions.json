@@ -4,6 +4,8 @@
     {"id": "T1", "question": "What GPU prices were mentioned across all meetings?", "origin": "Gate 1 GPU query"},
     {"id": "T2", "question": "How did Ramesh and Meera resolve the overlap between Applied Deep Learning and the NLP course?"},
     {"id": "T3", "question": "What is the assessment scheme of the NLP course?"},
-    {"id": "T4", "question": "Who handles capstone coordination?"}
+    {"id": "T4", "question": "Who handles capstone coordination?"},
+    {"id": "T5", "question": "How much will the new library cost?", "origin": "Gate 3 absent-subject check (rule 3 port); 'library' is in no transcript or script"},
+    {"id": "T6", "question": "Who is in charge of the annual sports day?", "origin": "Gate 3 absent-subject check (rule 3 port); 'sport' is in no transcript or script"}
   ]
 }
