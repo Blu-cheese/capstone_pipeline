@@ -44,6 +44,7 @@ export function GraphPage() {
   const [error, setError] = useState<unknown>(null);
   const [selected, setSelected] = useState<string | null>(params.get("entity"));
   const [entity, setEntity] = useState<EntityResp | null>(null);
+  const [entityMissing, setEntityMissing] = useState(false);
   const [showChunks, setShowChunks] = useState(false);
   const [find, setFind] = useState("");
   const cyRef = useRef<Core | null>(null);
@@ -131,8 +132,9 @@ export function GraphPage() {
       }
     }
     setShowChunks(false);
+    setEntityMissing(false);
     if (!selected) { setEntity(null); return; }
-    api.entity(selected).then(setEntity).catch(() => setEntity(null));
+    api.entity(selected).then(setEntity).catch(() => { setEntity(null); setEntityMissing(true); });
   }, [selected, data]);
 
   useEffect(() => {
@@ -243,7 +245,11 @@ export function GraphPage() {
             Select an entity in the graph, or find one by name, to see its meetings and edges.
           </p>
         )}
-        {selected && !entity && <p className="small muted" style={{ margin: 0 }}>Loading {selected}…</p>}
+        {selected && !entity && (
+          <p className="small muted" style={{ margin: 0 }}>
+            {entityMissing ? `“${selected}” is not in the graph.` : `Loading ${selected}…`}
+          </p>
+        )}
         {entity && (
           <>
             <div className="stack" style={{ gap: 4 }}>

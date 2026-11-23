@@ -28,8 +28,9 @@ def meeting_list() -> Dict:
     counts = {r["m"]: r for r in db.read(
         "MATCH (e:Entity)-[r:RELATION]-(:Entity) "
         "RETURN r.source_meeting AS m, count(DISTINCT r) AS relations, count(DISTINCT e) AS entities")}
+    # OPTIONAL MATCH: on an empty graph a plain MATCH returns no row at all.
     totals = db.read("MATCH (e:Entity) WITH count(e) AS ent "
-                     "MATCH (:Entity)-[r:RELATION]->(:Entity) RETURN ent, count(r) AS rel")[0]
+                     "OPTIONAL MATCH (:Entity)-[r:RELATION]->(:Entity) RETURN ent, count(r) AS rel")[0]
     smaps = meetings.speaker_maps()
     rows = []
     for m in config.FROZEN_MEETINGS:
@@ -67,9 +68,13 @@ def pipeline_summary(totals: Dict) -> Dict:
              "detail": f"{sum(c['utterances'] for c in checks)} speaker turns"},
             {"stage": "extract", "status": "done",
              "detail": f"{cov['windows_extracted']}/{cov['windows_total']} windows, {cov['windows_failed']} failed"},
-            {"stage": "resolve", "status": "done", "detail": f"{adh['triples_seen']} raw -> {totals['rel']} triples"},
-            {"stage": "write", "status": "done",
-             "detail": f"{totals['ent']} entities, {totals['rel']} relations, {chunks} chunks indexed"},
+            {"stage": "resolve", "status": "done",
+             "detail": f"{adh['triples_seen']} raw → {len(meetings.all_triples())} triples"},
+            # The write stage reports what is actually in Neo4j now, not what was written once.
+            ({"stage": "write", "status": "done",
+              "detail": f"{totals['ent']} entities, {totals['rel']} relations, {chunks} chunks indexed"}
+             if totals["ent"] else
+             {"stage": "write", "status": "missing", "detail": "the graph is empty: nothing is in Neo4j"}),
         ],
         "parse_checks": checks,
         "warnings": [c["message"] for c in checks if not c["passed"]],

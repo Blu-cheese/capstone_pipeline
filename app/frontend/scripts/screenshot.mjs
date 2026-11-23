@@ -57,7 +57,7 @@ try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
-    await page.goto(BASE + s.path, { waitUntil: "networkidle" });
+    await page.goto(BASE + s.path, { waitUntil: state ? "load" : "networkidle" });
     if (state) await page.waitForTimeout(2500);
     else await s.run(page);
     const file = join(outDir, `${s.file}${state ? "_" + state : ""}.png`);

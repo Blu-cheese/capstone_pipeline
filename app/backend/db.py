@@ -17,8 +17,11 @@ _driver = None
 def get_driver():
     global _driver
     if _driver is None:
+        # Bounded timeouts: with Neo4j down, the default managed-transaction
+        # retry (30 s) made every request hang before its 503. Fail in seconds.
         _driver = GraphDatabase.driver(
-            config.NEO4J_URI, auth=(config.NEO4J_USER, config.NEO4J_PASSWORD))
+            config.NEO4J_URI, auth=(config.NEO4J_USER, config.NEO4J_PASSWORD),
+            connection_timeout=5, max_transaction_retry_time=5, connection_acquisition_timeout=10)
     return _driver
 
 
@@ -40,10 +43,12 @@ def write(query: str, **params: Any) -> List[Dict]:
 
 
 def ping() -> Optional[str]:
-    """Return the Neo4j version string, or None if unreachable."""
+    """Return the Neo4j version string, or None if unreachable. One auto-commit
+    query, no retries, so /health answers in well under a second either way."""
     try:
-        rows = read("CALL dbms.components() YIELD versions, edition "
-                    "RETURN versions[0] AS v, edition AS e")
-        return f"{rows[0]['v']} {rows[0]['e']}"
+        with get_driver().session(default_access_mode=READ_ACCESS) as s:
+            rec = s.run("CALL dbms.components() YIELD versions, edition "
+                        "RETURN versions[0] AS v, edition AS e").single()
+        return f"{rec['v']} {rec['e']}"
     except Exception:
         return None

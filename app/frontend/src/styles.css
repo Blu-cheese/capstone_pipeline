@@ -60,6 +60,7 @@ h3 { margin: 0; font-size: 13px; font-weight: 600; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .grow { flex: 1 1 auto; }
 .state-panel { padding: 24px; max-width: 720px; margin: 40px auto; display: flex; flex-direction: column; gap: 12px; flex: 1 1 100%; }
+.state-panel .btn { align-self: flex-start; }
 .banner { padding: 10px 14px; border-radius: 6px; font-size: 14px; background: var(--warn-fill); color: var(--warn); border: 1px solid #f0d9a8; }
 .banner.info { background: var(--accent-fill); color: var(--accent-dark); border-color: #c6d4f5; }
 .banner.bad { background: var(--bad-fill); color: var(--bad); border-color: #f3c3bf; }
