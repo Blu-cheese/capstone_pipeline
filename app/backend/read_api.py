@@ -1,0 +1,216 @@
+"""
+Data for the read endpoints (TRACK_A_UI_SPEC.md §2.5). All Neo4j access is
+read-only, and only :Entity / :RELATION / :Chunk / MENTIONED_IN are read; the
+5 :Meeting nodes and APPEARS_IN edges are never returned (Gate 1 decision).
+Entity types are filtered on e.type, never on labels (22 entities carry two
+type labels).
+"""
+from collections import defaultdict
+from typing import Dict, List, Optional
+
+from . import config, db, meetings
+
+ALIASES_NOTE = ("Not recorded. The entity resolver kept its alias decisions in memory only, and the "
+                "raw pre-resolution names were not saved for the 5 frozen meetings.")
+
+
+def _triple_index() -> Dict:
+    return {t.key(): t for t in meetings.all_triples()}
+
+
+def _key(s, r, o, m, t):
+    return (s, r, o, m, round(float(t), 3))
+
+
+# ------------------------------------------------------------------ meetings
+
+def meeting_list() -> Dict:
+    counts = {r["m"]: r for r in db.read(
+        "MATCH (e:Entity)-[r:RELATION]-(:Entity) "
+        "RETURN r.source_meeting AS m, count(DISTINCT r) AS relations, count(DISTINCT e) AS entities")}
+    totals = db.read("MATCH (e:Entity) WITH count(e) AS ent "
+                     "MATCH (:Entity)-[r:RELATION]->(:Entity) RETURN ent, count(r) AS rel")[0]
+    smaps = meetings.speaker_maps()
+    rows = []
+    for m in config.FROZEN_MEETINGS:
+        utts = meetings.utterances(m)
+        dur = max((u.end for u in utts), default=0.0)
+        names = sorted(set(smaps.get(m, {}).values()))
+        c = counts.get(m, {})
+        rows.append({
+            "meeting_id": m, "date": meetings.meeting_dates().get(m), "duration_s": round(dur, 1),
+            "duration": meetings.fmt_ts(dur), "speakers": names, "speaker_count": len(names),
+            "model": meetings.extraction_model(), "relations": c.get("relations", 0),
+            "entities": c.get("entities", 0), "chunks": len(meetings.chunks(m)),
+            "status": "In graph" if c.get("relations") else "Not in graph",
+        })
+    people = sorted({n for mp in smaps.values() for n in mp.values()})
+    return {"meetings": rows,
+            "summary": {"meetings": len(rows), "entities": totals["ent"], "relations": totals["rel"],
+                        "speakers": len(people)}}
+
+
+def meeting_detail(meeting_id: str, sample_ids: Optional[set] = None,
+                   labelled_ids: Optional[set] = None) -> Optional[Dict]:
+    if meeting_id not in config.FROZEN_MEETINGS:
+        return None
+    sample_ids = sample_ids or set()
+    labelled_ids = labelled_ids or set()
+    utts = meetings.utterances(meeting_id)
+    chunks = meetings.chunks(meeting_id)
+    triples = meetings.triples(meeting_id)
+
+    in_chunks = defaultdict(list)
+    for c in chunks:
+        for i in range(c.utterance_start, c.utterance_end):
+            in_chunks[i].append(c.chunk_id)
+    by_chunk = defaultdict(list)
+    for t in triples:
+        for cid in t.chunk_ids:
+            by_chunk[cid].append(t.triple_id)
+
+    ent = db.read("""
+        MATCH (e:Entity)-[r:RELATION]-(:Entity) WHERE r.source_meeting = $m
+        WITH DISTINCT e
+        RETURN count(e) AS touched,
+               sum(CASE WHEN e.first_meeting = $m THEN 1 ELSE 0 END) AS new,
+               sum(CASE WHEN e.first_meeting < $m THEN 1 ELSE 0 END) AS merged""", m=meeting_id)[0]
+    sample_here = [t.triple_id for t in triples if t.triple_id in sample_ids]
+    dur = max((u.end for u in utts), default=0.0)
+    return {
+        "meeting_id": meeting_id, "date": meetings.meeting_dates().get(meeting_id),
+        "duration_s": round(dur, 1), "duration": meetings.fmt_ts(dur),
+        "model": meetings.extraction_model(),
+        "speaker_map": meetings.speaker_maps().get(meeting_id, {}),
+        "speakers": sorted(set(meetings.speaker_maps().get(meeting_id, {}).values())),
+        "stats": {"speaker_turns": len(utts), "triples": len(triples),
+                  "entities": ent["touched"], "new_entities": ent["new"], "merged_entities": ent["merged"],
+                  "sample_triples": len(sample_here),
+                  "reviewed_sample_triples": len([t for t in sample_here if t in labelled_ids])},
+        "utterances": [{"index": u.index, "speaker": u.speaker, "speaker_id": u.speaker_id,
+                        "start": u.start, "end": u.end, "timestamp": meetings.fmt_ts(u.start),
+                        "text": u.text, "chunk_ids": in_chunks[u.index]} for u in utts],
+        "chunks": [{"chunk_id": c.chunk_id, "window_index": c.window_index,
+                    "utterance_start": c.utterance_start, "utterance_end": c.utterance_end,
+                    "start": c.start_ts, "end": c.end_ts,
+                    "start_ts": meetings.fmt_ts(c.start_ts), "end_ts": meetings.fmt_ts(c.end_ts),
+                    "speakers": c.speakers, "triple_ids": by_chunk[c.chunk_id]} for c in chunks],
+        "triples": [{"triple_id": t.triple_id, "subject": t.subject, "subject_type": t.subject_type,
+                     "relation": t.relation, "object": t.object, "object_type": t.object_type,
+                     "confidence": t.confidence, "utterance_index": t.utterance_index,
+                     "speaker": t.speaker, "timestamp": meetings.fmt_ts(t.utterance_time),
+                     "utterance_time": t.utterance_time, "chunk_ids": t.chunk_ids,
+                     "deadline_date": t.deadline_date or None,
+                     "in_sample": t.triple_id in sample_ids} for t in triples],
+    }
+
+
+# --------------------------------------------------------------------- graph
+
+def graph(meeting_ids: Optional[List[str]] = None, types: Optional[List[str]] = None,
+          hide_discussed: bool = True, limit: int = config.MAX_GRAPH_NODES) -> Dict:
+    all_types = [r["t"] for r in db.read(
+        "MATCH (e:Entity) RETURN e.type AS t, count(*) AS c ORDER BY c DESC, t")]
+    meeting_ids = meeting_ids or list(config.FROZEN_MEETINGS)
+    types = types or all_types
+    rows = db.read("""
+        MATCH (a:Entity)-[r:RELATION]->(b:Entity)
+        WHERE r.source_meeting IN $meetings AND a.type IN $types AND b.type IN $types
+        RETURN a.name AS s, a.type AS st, b.name AS o, b.type AS ot, r.type AS rel,
+               r.source_meeting AS m, r.utterance_time AS t, r.chunk_ids AS chunk_ids,
+               r.confidence AS confidence""", meetings=meeting_ids, types=types)
+    hidden = sum(1 for r in rows if r["rel"] == "discussed") if hide_discussed else 0
+    if hide_discussed:
+        rows = [r for r in rows if r["rel"] != "discussed"]
+    idx = _triple_index()
+
+    degree, ntype, nmeet = defaultdict(int), {}, defaultdict(set)
+    for r in rows:
+        for n, ty in ((r["s"], r["st"]), (r["o"], r["ot"])):
+            degree[n] += 1
+            ntype[n] = ty
+            nmeet[n].add(r["m"])
+    nodes_total, edges_total = len(degree), len(rows)
+    keep = sorted(degree, key=lambda n: (-degree[n], n))
+    capped = len(keep) > limit
+    keep = set(keep[:limit])
+    edges = []
+    for r in rows:
+        if r["s"] in keep and r["o"] in keep:
+            t = idx.get(_key(r["s"], r["rel"], r["o"], r["m"], r["t"]))
+            edges.append({"id": t.triple_id if t else f"{r['m']}:{r['s']}|{r['rel']}|{r['o']}",
+                          "source": r["s"], "target": r["o"], "relation": r["rel"],
+                          "meeting_id": r["m"], "utterance_time": r["t"],
+                          "timestamp": meetings.fmt_ts(r["t"]), "chunk_ids": r["chunk_ids"] or [],
+                          "confidence": r["confidence"]})
+    nodes = [{"id": n, "name": n, "type": ntype[n], "degree": degree[n], "meetings": sorted(nmeet[n])}
+             for n in sorted(keep, key=lambda n: (-degree[n], n))]
+    return {"nodes": nodes, "edges": edges,
+            "counts": {"nodes_shown": len(nodes), "edges_shown": len(edges),
+                       "nodes_total": nodes_total, "edges_total": edges_total,
+                       "hidden_discussed": hidden},
+            "capped": capped, "cap": limit,
+            "cap_notice": (f"Showing the {limit} highest-degree of {nodes_total} entities." if capped else None),
+            "filters": {"meetings": meeting_ids, "types": types, "hide_discussed": hide_discussed},
+            "available": {"meetings": list(config.FROZEN_MEETINGS), "types": all_types}}
+
+
+def entity(name: str) -> Optional[Dict]:
+    found = db.read("MATCH (e:Entity {name: $n}) RETURN e.name AS name, e.type AS type, "
+                    "e.first_seen AS first_seen, e.last_seen AS last_seen, e.first_meeting AS first_meeting, "
+                    "e.last_meeting AS last_meeting, e.resolved_date AS resolved_date", n=name)
+    if not found:
+        return None
+    e = found[0]
+    rows = db.read("""
+        MATCH (a:Entity)-[r:RELATION]->(b:Entity) WHERE a.name = $n OR b.name = $n
+        RETURN a.name AS s, a.type AS st, b.name AS o, b.type AS ot, r.type AS rel,
+               r.source_meeting AS m, r.utterance_time AS t, r.chunk_ids AS chunk_ids
+        ORDER BY r.stated_at""", n=name)
+    idx = _triple_index()
+    edges = []
+    for r in rows:
+        t = idx.get(_key(r["s"], r["rel"], r["o"], r["m"], r["t"]))
+        out = r["s"] == name
+        edges.append({"triple_id": t.triple_id if t else None,
+                      "direction": "self" if r["s"] == r["o"] else ("out" if out else "in"),
+                      "relation": r["rel"], "other": r["o"] if out else r["s"],
+                      "other_type": r["ot"] if out else r["st"], "meeting_id": r["m"],
+                      "timestamp": meetings.fmt_ts(r["t"]), "utterance_time": r["t"],
+                      "speaker": t.speaker if t else None, "chunk_ids": r["chunk_ids"] or []})
+    chunks = db.read("""
+        MATCH (:Entity {name: $n})-[:MENTIONED_IN]->(c:Chunk)
+        RETURN c.chunk_id AS chunk_id, c.meeting_id AS meeting_id, c.window_index AS window_index,
+               c.start_ts AS start, c.end_ts AS end, c.speakers AS speakers
+        ORDER BY c.meeting_id, c.window_index""", n=name)
+    for c in chunks:
+        c["start_ts"], c["end_ts"] = meetings.fmt_ts(c["start"]), meetings.fmt_ts(c["end"])
+    frozen = all(m in config.FROZEN_MEETINGS for m in {x["meeting_id"] for x in edges})
+    return {**e, "aliases": None if frozen else [],
+            "aliases_recorded": not frozen, "aliases_note": ALIASES_NOTE if frozen else None,
+            "meetings": sorted({x["meeting_id"] for x in edges}), "edges": edges, "chunks": chunks}
+
+
+def chunk_detail(chunk_id: str) -> Optional[Dict]:
+    c = meetings.chunk_by_id(chunk_id)
+    if c is None:
+        return None
+    utts = meetings.utterances(c.meeting_id)[c.utterance_start:c.utterance_end]
+    return {"chunk_id": c.chunk_id, "meeting_id": c.meeting_id, "window_index": c.window_index,
+            "start_ts": meetings.fmt_ts(c.start_ts), "end_ts": meetings.fmt_ts(c.end_ts),
+            "speakers": c.speakers,
+            "utterances": [{"index": u.index, "speaker": u.speaker, "timestamp": meetings.fmt_ts(u.start),
+                            "text": u.text} for u in utts],
+            "triple_ids": [t.triple_id for t in meetings.triples(c.meeting_id) if c.chunk_id in t.chunk_ids]}
+
+
+def health() -> Dict:
+    version = db.ping()
+    out = {"backend": "ok", "neo4j": {"reachable": version is not None, "version": version}}
+    if version:
+        try:
+            out["graph"] = db.read("MATCH (e:Entity) WITH count(e) AS ent "
+                                   "OPTIONAL MATCH (c:Chunk) RETURN ent AS entities, count(c) AS chunks")[0]
+        except Exception:
+            out["graph"] = None
+    return out

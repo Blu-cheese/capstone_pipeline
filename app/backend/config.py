@@ -35,3 +35,22 @@ WINDOW_OVERLAP = 5
 
 # --- Extraction / answering model. Gemini 2.5 Flash-Lite only (Gate 1 decision 4).
 LLM_MODEL = "gemini-2.5-flash-lite"
+
+# --- /ask (spec §2.4)
+VECTOR_INDEX = "chunk_embedding"
+TOP_K_PER_MEETING = 3            # retrieval fallback: top chunks per meeting above the floor
+MAX_CYPHER_CHUNKS_PER_MEETING = 5   # cypher+chunks: cited chunks per meeting, most-cited first
+# Raw cosine similarity (Neo4j's vector score is (1 + cos) / 2; retrieval.py converts).
+# Chosen ONCE from the tuning questions (results/track_a/tuning_questions.json,
+# results/track_a/retrieval_tuning.json) after the held-out set was committed
+# (999dec4). FROZEN: do not retune on the held-out questions.
+# Rule: largest floor keeping every relevant chunk the top-3 cut reaches
+# (lowest 0.3025). It is a weak filter; see retrieval_tuning.json "finding".
+SIMILARITY_FLOOR = 0.30
+
+# --- /graph (spec §2.5)
+MAX_GRAPH_NODES = 500
+
+# --- Labelling (spec §2.6)
+LABEL_SAMPLE = RESULTS / "label_sample.json"
+TRIPLE_LABELS = RESULTS / "triple_labels.jsonl"

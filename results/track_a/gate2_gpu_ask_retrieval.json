@@ -1,0 +1,312 @@
+{
+  "question": "What GPU prices were mentioned across all meetings?",
+  "meetings_in_scope": [
+    "meeting_001",
+    "meeting_002",
+    "meeting_003",
+    "meeting_004",
+    "meeting_005"
+  ],
+  "mode_requested": "retrieval",
+  "mode": "retrieval",
+  "fallback_reason": null,
+  "model": "gemini-2.5-flash-lite",
+  "similarity_floor": 0.3,
+  "cypher": null,
+  "rows": [],
+  "chunks": [
+    {
+      "chunk_id": "meeting_001:w02",
+      "meeting_id": "meeting_001",
+      "window_index": 2,
+      "start": 68.44,
+      "end": 116.12,
+      "start_ts": "01:08",
+      "end_ts": "01:56",
+      "speakers": [
+        "Jayashree",
+        "Ramesh",
+        "Pavan"
+      ],
+      "utterance_start": 20,
+      "utterance_end": 35,
+      "similarity": 0.408,
+      "source": "retrieval"
+    },
+    {
+      "chunk_id": "meeting_002:w02",
+      "meeting_id": "meeting_002",
+      "window_index": 2,
+      "start": 68.74,
+      "end": 117.66,
+      "start_ts": "01:09",
+      "end_ts": "01:58",
+      "speakers": [
+        "Ramesh",
+        "Jayashree",
+        "Pavan"
+      ],
+      "utterance_start": 20,
+      "utterance_end": 35,
+      "similarity": 0.4691,
+      "source": "retrieval"
+    },
+    {
+      "chunk_id": "meeting_002:w01",
+      "meeting_id": "meeting_002",
+      "window_index": 1,
+      "start": 33.96,
+      "end": 81.88,
+      "start_ts": "00:34",
+      "end_ts": "01:22",
+      "speakers": [
+        "Ramesh",
+        "Meera",
+        "Jayashree",
+        "Pavan"
+      ],
+      "utterance_start": 10,
+      "utterance_end": 25,
+      "similarity": 0.393,
+      "source": "retrieval"
+    },
+    {
+      "chunk_id": "meeting_003:w11",
+      "meeting_id": "meeting_003",
+      "window_index": 11,
+      "start": 408.6,
+      "end": 450.86,
+      "start_ts": "06:49",
+      "end_ts": "07:31",
+      "speakers": [
+        "Keshavan",
+        "Jayashree",
+        "Priya",
+        "Kumar"
+      ],
+      "utterance_start": 110,
+      "utterance_end": 125,
+      "similarity": 0.3599,
+      "source": "retrieval"
+    },
+    {
+      "chunk_id": "meeting_003:w12",
+      "meeting_id": "meeting_003",
+      "window_index": 12,
+      "start": 435.46,
+      "end": 488.5,
+      "start_ts": "07:15",
+      "end_ts": "08:08",
+      "speakers": [
+        "Kumar",
+        "Keshavan",
+        "Priya",
+        "Jayashree"
+      ],
+      "utterance_start": 120,
+      "utterance_end": 135,
+      "similarity": 0.3508,
+      "source": "retrieval"
+    },
+    {
+      "chunk_id": "meeting_003:w13",
+      "meeting_id": "meeting_003",
+      "window_index": 13,
+      "start": 469.78,
+      "end": 511.92,
+      "start_ts": "07:50",
+      "end_ts": "08:32",
+      "speakers": [
+        "Jayashree",
+        "Kumar",
+        "Keshavan",
+        "Priya"
+      ],
+      "utterance_start": 130,
+      "utterance_end": 143,
+      "similarity": 0.3234,
+      "source": "retrieval"
+    },
+    {
+      "chunk_id": "meeting_004:w01",
+      "meeting_id": "meeting_004",
+      "window_index": 1,
+      "start": 34.48,
+      "end": 78.86,
+      "start_ts": "00:34",
+      "end_ts": "01:19",
+      "speakers": [
+        "Pavan",
+        "Ramesh",
+        "Jayashree",
+        "Meera"
+      ],
+      "utterance_start": 10,
+      "utterance_end": 25,
+      "similarity": 0.46,
+      "source": "retrieval"
+    },
+    {
+      "chunk_id": "meeting_005:w05",
+      "meeting_id": "meeting_005",
+      "window_index": 5,
+      "start": 184.86,
+      "end": 233.62,
+      "start_ts": "03:05",
+      "end_ts": "03:54",
+      "speakers": [
+        "Keshavan",
+        "Jayashree",
+        "Priya"
+      ],
+      "utterance_start": 50,
+      "utterance_end": 65,
+      "similarity": 0.3611,
+      "source": "retrieval"
+    }
+  ],
+  "answer": {
+    "meetings": [
+      {
+        "meeting_id": "meeting_001",
+        "status": "answered",
+        "reason": null,
+        "lines": [
+          {
+            "text": "The best quote for a workstation was 75,000 from Dell.",
+            "citation": {
+              "meeting_id": "meeting_001",
+              "utterance": "meeting_001#u030",
+              "utterance_index": 30,
+              "speaker": "Pavan",
+              "speaker_id": "SPEAKER_1",
+              "timestamp": "01:40",
+              "start": 100.25999999999999,
+              "chunk_ids": [
+                "meeting_001:w02"
+              ],
+              "quote": "The best one is Dell at 75,000 per workstation."
+            }
+          },
+          {
+            "text": "The total cost for the upgrade was estimated at 3 lakhs.",
+            "citation": {
+              "meeting_id": "meeting_001",
+              "utterance": "meeting_001#u031",
+              "utterance_index": 31,
+              "speaker": "Pavan",
+              "speaker_id": "SPEAKER_1",
+              "timestamp": "01:44",
+              "start": 104.36,
+              "chunk_ids": [
+                "meeting_001:w02"
+              ],
+              "quote": "So about 3 lakhs total for the upgrade."
+            }
+          }
+        ]
+      },
+      {
+        "meeting_id": "meeting_002",
+        "status": "answered",
+        "reason": null,
+        "lines": [
+          {
+            "text": "GPU prices increased, with new quotes at 1.12 Lakhs per machine.",
+            "citation": {
+              "meeting_id": "meeting_002",
+              "utterance": "meeting_002#u026",
+              "utterance_index": 26,
+              "speaker": "Pavan",
+              "speaker_id": "SPEAKER_1",
+              "timestamp": "01:27",
+              "start": 86.68,
+              "chunk_ids": [
+                "meeting_002:w02"
+              ],
+              "quote": "New quotes are coming in at about 1.12 Lakhs per machine."
+            }
+          },
+          {
+            "text": "The cost for four machines came to 4.5 lakhs.",
+            "citation": {
+              "meeting_id": "meeting_002",
+              "utterance": "meeting_002#u029",
+              "utterance_index": 29,
+              "speaker": "Pavan",
+              "speaker_id": "SPEAKER_1",
+              "timestamp": "01:37",
+              "start": 97.32,
+              "chunk_ids": [
+                "meeting_002:w02"
+              ],
+              "quote": "For four machines, it comes to 4.5 lakhs."
+            }
+          }
+        ]
+      },
+      {
+        "meeting_id": "meeting_003",
+        "status": "no_match",
+        "reason": "retrieved excerpts did not answer the question",
+        "lines": []
+      },
+      {
+        "meeting_id": "meeting_004",
+        "status": "answered",
+        "reason": null,
+        "lines": [
+          {
+            "text": "GPU prices decreased, with a machine now costing 95,000.",
+            "citation": {
+              "meeting_id": "meeting_004",
+              "utterance": "meeting_004#u021",
+              "utterance_index": 21,
+              "speaker": "Pavan",
+              "speaker_id": "SPEAKER_3",
+              "timestamp": "01:05",
+              "start": 65.12,
+              "chunk_ids": [
+                "meeting_004:w01"
+              ],
+              "quote": "The same machine that quoted 1.12 locks in December is now 95,000."
+            }
+          },
+          {
+            "text": "Two machines cost 1.9 lakhs.",
+            "citation": {
+              "meeting_id": "meeting_004",
+              "utterance": "meeting_004#u022",
+              "utterance_index": 22,
+              "speaker": "Pavan",
+              "speaker_id": "SPEAKER_3",
+              "timestamp": "01:10",
+              "start": 70.48,
+              "chunk_ids": [
+                "meeting_004:w01"
+              ],
+              "quote": "Two machines come to 1.9 locks."
+            }
+          }
+        ]
+      },
+      {
+        "meeting_id": "meeting_005",
+        "status": "no_match",
+        "reason": "retrieved excerpts did not answer the question",
+        "lines": []
+      }
+    ],
+    "no_match": [
+      "meeting_003",
+      "meeting_005"
+    ],
+    "lines_returned": 6,
+    "lines_dropped_uncited": 0
+  },
+  "timing": {
+    "retrieval_ms": 5151,
+    "answer_ms": 1713,
+    "total_ms": 6873
+  }
+}

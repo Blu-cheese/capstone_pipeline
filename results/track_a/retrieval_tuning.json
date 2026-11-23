@@ -1,0 +1,505 @@
+{
+ "_note": "Similarity floor tuning (TRACK_A_UI_SPEC.md \u00a72.4). Run once on the 4 tuning questions after heldout_questions.json was committed (999dec4). Relevance per meeting comes from the transcripts: a chunk is relevant if it contains a hand-picked evidence utterance. Similarities are raw cosine (Neo4j vector score converted), MiniLM all-MiniLM-L6-v2 on 'Name: text' window lines.",
+ "chosen_floor": 0.3,
+ "rule": "Largest floor that keeps every relevant chunk the top-3-per-meeting cut can reach (recall first). Lowest such chunk: 0.3025 (T4 meeting_001), so the floor is 0.30.",
+ "summary": {
+  "relevant_meetings_best_relevant_similarity": [
+   0.0862,
+   0.2667,
+   0.3025,
+   0.408,
+   0.46,
+   0.4691,
+   0.4794,
+   0.7149
+  ],
+  "relevant_within_top3": [
+   0.3025,
+   0.408,
+   0.46,
+   0.4691,
+   0.4794,
+   0.7149
+  ],
+  "non_relevant_meetings_best_similarity": [
+   0.174,
+   0.2072,
+   0.2554,
+   0.3611,
+   0.3748,
+   0.4138,
+   0.4167,
+   0.4346,
+   0.4563,
+   0.4748,
+   0.4838,
+   0.5087
+  ],
+  "relevant_kept_by_floor_and_top3": "6/8",
+  "non_relevant_meetings_filtered_by_floor": "3/12"
+ },
+ "finding": "The floor is a weak filter. Window-level MiniLM similarity overlaps heavily between relevant (0.27-0.71) and non-relevant meetings (0.17-0.51), so most non-relevant meetings still return 3 chunks and 'no match' for them depends on the answer step writing no cited line. Two relevant chunks (T1 meeting_003, T4 meeting_003, each a single line in a 15-utterance window) rank 4th and are lost to the top-3 cut, not to the floor.",
+ "questions": {
+  "T1": {
+   "question": "What GPU prices were mentioned across all meetings?",
+   "meetings": {
+    "meeting_001": {
+     "relevant": true,
+     "relevant_chunks": [
+      "meeting_001:w02",
+      "meeting_001:w03"
+     ],
+     "best_relevant_similarity": 0.408,
+     "best_relevant_rank": 0,
+     "top3": [
+      [
+       "meeting_001:w02",
+       0.408
+      ],
+      [
+       "meeting_001:w03",
+       0.2708
+      ],
+      [
+       "meeting_001:w06",
+       0.1842
+      ]
+     ],
+     "best_similarity": 0.408
+    },
+    "meeting_002": {
+     "relevant": true,
+     "relevant_chunks": [
+      "meeting_002:w01",
+      "meeting_002:w02",
+      "meeting_002:w03"
+     ],
+     "best_relevant_similarity": 0.4691,
+     "best_relevant_rank": 0,
+     "top3": [
+      [
+       "meeting_002:w02",
+       0.4691
+      ],
+      [
+       "meeting_002:w01",
+       0.393
+      ],
+      [
+       "meeting_002:w06",
+       0.2737
+      ]
+     ],
+     "best_similarity": 0.4691
+    },
+    "meeting_003": {
+     "relevant": true,
+     "relevant_chunks": [
+      "meeting_003:w04"
+     ],
+     "best_relevant_similarity": 0.2667,
+     "best_relevant_rank": 3,
+     "top3": [
+      [
+       "meeting_003:w11",
+       0.3599
+      ],
+      [
+       "meeting_003:w12",
+       0.3508
+      ],
+      [
+       "meeting_003:w13",
+       0.3234
+      ]
+     ],
+     "best_similarity": 0.3599
+    },
+    "meeting_004": {
+     "relevant": true,
+     "relevant_chunks": [
+      "meeting_004:w01",
+      "meeting_004:w02"
+     ],
+     "best_relevant_similarity": 0.46,
+     "best_relevant_rank": 0,
+     "top3": [
+      [
+       "meeting_004:w01",
+       0.46
+      ],
+      [
+       "meeting_004:w02",
+       0.2851
+      ],
+      [
+       "meeting_004:w04",
+       0.2838
+      ]
+     ],
+     "best_similarity": 0.46
+    },
+    "meeting_005": {
+     "relevant": false,
+     "relevant_chunks": [],
+     "best_relevant_similarity": null,
+     "best_relevant_rank": null,
+     "top3": [
+      [
+       "meeting_005:w05",
+       0.3611
+      ],
+      [
+       "meeting_005:w11",
+       0.2022
+      ],
+      [
+       "meeting_005:w12",
+       0.1853
+      ]
+     ],
+     "best_similarity": 0.3611
+    }
+   }
+  },
+  "T2": {
+   "question": "How did Ramesh and Meera resolve the overlap between Applied Deep Learning and the NLP course?",
+   "meetings": {
+    "meeting_001": {
+     "relevant": true,
+     "relevant_chunks": [
+      "meeting_001:w00",
+      "meeting_001:w01"
+     ],
+     "best_relevant_similarity": 0.7149,
+     "best_relevant_rank": 0,
+     "top3": [
+      [
+       "meeting_001:w00",
+       0.7149
+      ],
+      [
+       "meeting_001:w01",
+       0.5203
+      ],
+      [
+       "meeting_001:w08",
+       0.2646
+      ]
+     ],
+     "best_similarity": 0.7149
+    },
+    "meeting_002": {
+     "relevant": false,
+     "relevant_chunks": [],
+     "best_relevant_similarity": null,
+     "best_relevant_rank": null,
+     "top3": [
+      [
+       "meeting_002:w01",
+       0.4167
+      ],
+      [
+       "meeting_002:w09",
+       0.3903
+      ],
+      [
+       "meeting_002:w10",
+       0.378
+      ]
+     ],
+     "best_similarity": 0.4167
+    },
+    "meeting_003": {
+     "relevant": false,
+     "relevant_chunks": [],
+     "best_relevant_similarity": null,
+     "best_relevant_rank": null,
+     "top3": [
+      [
+       "meeting_003:w00",
+       0.4748
+      ],
+      [
+       "meeting_003:w06",
+       0.4136
+      ],
+      [
+       "meeting_003:w05",
+       0.3892
+      ]
+     ],
+     "best_similarity": 0.4748
+    },
+    "meeting_004": {
+     "relevant": false,
+     "relevant_chunks": [],
+     "best_relevant_similarity": null,
+     "best_relevant_rank": null,
+     "top3": [
+      [
+       "meeting_004:w05",
+       0.5087
+      ],
+      [
+       "meeting_004:w04",
+       0.4858
+      ],
+      [
+       "meeting_004:w06",
+       0.475
+      ]
+     ],
+     "best_similarity": 0.5087
+    },
+    "meeting_005": {
+     "relevant": false,
+     "relevant_chunks": [],
+     "best_relevant_similarity": null,
+     "best_relevant_rank": null,
+     "top3": [
+      [
+       "meeting_005:w02",
+       0.4563
+      ],
+      [
+       "meeting_005:w01",
+       0.3737
+      ],
+      [
+       "meeting_005:w00",
+       0.297
+      ]
+     ],
+     "best_similarity": 0.4563
+    }
+   }
+  },
+  "T3": {
+   "question": "What is the assessment scheme of the NLP course?",
+   "meetings": {
+    "meeting_001": {
+     "relevant": false,
+     "relevant_chunks": [],
+     "best_relevant_similarity": null,
+     "best_relevant_rank": null,
+     "top3": [
+      [
+       "meeting_001:w00",
+       0.4838
+      ],
+      [
+       "meeting_001:w01",
+       0.4349
+      ],
+      [
+       "meeting_001:w07",
+       0.2875
+      ]
+     ],
+     "best_similarity": 0.4838
+    },
+    "meeting_002": {
+     "relevant": false,
+     "relevant_chunks": [],
+     "best_relevant_similarity": null,
+     "best_relevant_rank": null,
+     "top3": [
+      [
+       "meeting_002:w00",
+       0.4138
+      ],
+      [
+       "meeting_002:w09",
+       0.355
+      ],
+      [
+       "meeting_002:w10",
+       0.3448
+      ]
+     ],
+     "best_similarity": 0.4138
+    },
+    "meeting_003": {
+     "relevant": true,
+     "relevant_chunks": [
+      "meeting_003:w03"
+     ],
+     "best_relevant_similarity": 0.4794,
+     "best_relevant_rank": 1,
+     "top3": [
+      [
+       "meeting_003:w09",
+       0.4884
+      ],
+      [
+       "meeting_003:w03",
+       0.4794
+      ],
+      [
+       "meeting_003:w00",
+       0.4646
+      ]
+     ],
+     "best_similarity": 0.4884
+    },
+    "meeting_004": {
+     "relevant": false,
+     "relevant_chunks": [],
+     "best_relevant_similarity": null,
+     "best_relevant_rank": null,
+     "top3": [
+      [
+       "meeting_004:w03",
+       0.3748
+      ],
+      [
+       "meeting_004:w10",
+       0.3678
+      ],
+      [
+       "meeting_004:w02",
+       0.348
+      ]
+     ],
+     "best_similarity": 0.3748
+    },
+    "meeting_005": {
+     "relevant": false,
+     "relevant_chunks": [],
+     "best_relevant_similarity": null,
+     "best_relevant_rank": null,
+     "top3": [
+      [
+       "meeting_005:w02",
+       0.4346
+      ],
+      [
+       "meeting_005:w08",
+       0.4344
+      ],
+      [
+       "meeting_005:w09",
+       0.3733
+      ]
+     ],
+     "best_similarity": 0.4346
+    }
+   }
+  },
+  "T4": {
+   "question": "Who handles capstone coordination?",
+   "meetings": {
+    "meeting_001": {
+     "relevant": true,
+     "relevant_chunks": [
+      "meeting_001:w05"
+     ],
+     "best_relevant_similarity": 0.3025,
+     "best_relevant_rank": 0,
+     "top3": [
+      [
+       "meeting_001:w05",
+       0.3025
+      ],
+      [
+       "meeting_001:w04",
+       0.2017
+      ],
+      [
+       "meeting_001:w03",
+       0.1489
+      ]
+     ],
+     "best_similarity": 0.3025
+    },
+    "meeting_002": {
+     "relevant": false,
+     "relevant_chunks": [],
+     "best_relevant_similarity": null,
+     "best_relevant_rank": null,
+     "top3": [
+      [
+       "meeting_002:w04",
+       0.2554
+      ],
+      [
+       "meeting_002:w05",
+       0.0752
+      ],
+      [
+       "meeting_002:w08",
+       0.0648
+      ]
+     ],
+     "best_similarity": 0.2554
+    },
+    "meeting_003": {
+     "relevant": true,
+     "relevant_chunks": [
+      "meeting_003:w10"
+     ],
+     "best_relevant_similarity": 0.0862,
+     "best_relevant_rank": 3,
+     "top3": [
+      [
+       "meeting_003:w07",
+       0.2786
+      ],
+      [
+       "meeting_003:w08",
+       0.1762
+      ],
+      [
+       "meeting_003:w11",
+       0.1059
+      ]
+     ],
+     "best_similarity": 0.2786
+    },
+    "meeting_004": {
+     "relevant": false,
+     "relevant_chunks": [],
+     "best_relevant_similarity": null,
+     "best_relevant_rank": null,
+     "top3": [
+      [
+       "meeting_004:w08",
+       0.2072
+      ],
+      [
+       "meeting_004:w07",
+       0.1478
+      ],
+      [
+       "meeting_004:w03",
+       0.1417
+      ]
+     ],
+     "best_similarity": 0.2072
+    },
+    "meeting_005": {
+     "relevant": false,
+     "relevant_chunks": [],
+     "best_relevant_similarity": null,
+     "best_relevant_rank": null,
+     "top3": [
+      [
+       "meeting_005:w07",
+       0.174
+      ],
+      [
+       "meeting_005:w12",
+       0.1304
+      ],
+      [
+       "meeting_005:w04",
+       0.115
+      ]
+     ],
+     "best_similarity": 0.174
+    }
+   }
+  }
+ }
+}

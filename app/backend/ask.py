@@ -1,0 +1,364 @@
+"""
+POST /ask (TRACK_A_UI_SPEC.md §2.4).
+
+  1. Text-to-Cypher, through query.run_query() (the same code the CLI runs,
+     read-only). If it returns rows, answer from the rows plus the transcript
+     chunks those triples cite: mode "cypher+chunks".
+  2. If Cypher errors, returns no rows, or none of its rows can be traced to a
+     source utterance: embed the question, take the top 3 chunks per meeting
+     above the similarity floor, answer from those: mode "retrieval".
+  3. Every meeting in scope is in the answer, either with cited lines or as
+     "no match" with a reason. Never silently dropped.
+
+Every answer line must cite one utterance id (meeting_00N#uNNN) that was in
+the material given to the model. Lines with a missing or unknown citation are
+dropped before returning, and counted.
+
+mode="cypher" (graph only, debug) answers from the rows and each row's own
+source utterance, without chunks or retrieval. mode="retrieval" skips Cypher.
+"""
+import json
+import re
+import time
+from collections import defaultdict
+from dataclasses import dataclass
+from typing import Callable, Dict, List, Optional, Tuple
+
+from extractors.llm_extractor import RELATION_TYPES
+
+from . import config, meetings
+
+ANSWER_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "lines": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "meeting": {"type": "string"},
+                    "text": {"type": "string"},
+                    "cite": {"type": "string"},
+                },
+                "required": ["meeting", "text", "cite"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["lines"],
+    "additionalProperties": False,
+}
+
+ANSWER_SYSTEM_PROMPT = """You answer questions about college staff meetings using ONLY the material provided: facts from a knowledge graph built from the meetings, and excerpts of the meeting transcripts.
+
+RULES:
+1. Use only the provided material. Never use outside knowledge and never guess. If the material for a meeting does not answer the question, write no line for that meeting.
+2. Write one line per fact. Each line is one short sentence about one meeting and states something that answers the question.
+3. Every line must cite exactly one utterance id from the material, written exactly as given (for example meeting_002#u021), and that utterance must support the line. A graph fact's id is the utterance it was extracted from. Lines without a valid id are discarded.
+4. When the question asks about amounts, prices, dates, counts or durations, report every specific figure in the material that answers it, with what it refers to. Keep numbers as stated.
+5. Graph facts are automatically extracted and can be wrong. When a graph fact and the transcript disagree, follow the transcript.
+6. The transcripts come from speech recognition and contain errors in names and words. Do not invent corrections beyond the obvious.
+
+Return JSON: {"lines": [{"meeting": "meeting_00N", "text": "...", "cite": "meeting_00N#uNNN"}]}"""
+
+_MEETING_RE = re.compile(r"^meeting_\d{3}$")
+_CITE_RE = re.compile(r"(meeting_\d{3})#u(\d+)")
+
+
+def uref(meeting_id: str, index: int) -> str:
+    return f"{meeting_id}#u{index:03d}"
+
+
+# --------------------------------------------------------------- dependencies
+
+@dataclass
+class AskDeps:
+    """Everything /ask touches outside this module, so tests can fake it."""
+    run_query: Callable[[str], object]                      # -> query.QueryRun
+    retrieve: Callable[[str, List[str], float], Dict]       # -> {meeting: {"chunks": [(id, sim)], "best_similarity"}}
+    llm: Callable[[str, str], str]                          # (system, user) -> JSON text
+    floor: Optional[float] = None
+
+
+def default_deps() -> AskDeps:
+    import query as query_mod
+    from graph.neo4j_graph import KnowledgeGraph
+    from . import db, retrieval
+
+    kg = KnowledgeGraph(uri=config.NEO4J_URI, user=config.NEO4J_USER, password=config.NEO4J_PASSWORD)
+    kg.driver = db.get_driver()
+
+    def run_query(q):
+        return query_mod.run_query(q, kg, verbose=False, model=config.LLM_MODEL)
+
+    def llm(system, user):
+        return query_mod.call_llm(
+            system, user, model=config.LLM_MODEL, max_tokens=2000,
+            response_format={"type": "json_schema",
+                             "json_schema": {"name": "cited_answer", "strict": True, "schema": ANSWER_SCHEMA}})
+
+    return AskDeps(run_query=run_query, retrieve=retrieval.retrieve, llm=llm, floor=config.SIMILARITY_FLOOR)
+
+
+# ------------------------------------------------------------- row -> triples
+
+def _string_values(row: Dict) -> List[str]:
+    out = []
+    for v in row.values():
+        if isinstance(v, str):
+            out.append(v)
+        elif isinstance(v, list):
+            out.extend(x for x in v if isinstance(x, str))
+    return out
+
+
+def match_rows(rows: List[Dict], triples: List[meetings.Triple]) -> List[List[meetings.Triple]]:
+    """
+    Tie each Cypher row back to the graph edge(s) it came from, so the row can
+    cite its source utterance. Generated queries return both endpoint names,
+    r.type and usually r.source_meeting (query.py prompt rules 5 and 14); a
+    row matches a triple when both endpoint names appear among its values,
+    and the relation / meeting agree when the row has them.
+    """
+    by_pair = defaultdict(list)
+    for t in triples:
+        by_pair[(t.subject, t.object)].append(t)
+    out = []
+    for row in rows:
+        vals = _string_values(row)
+        meeting = next((v for v in vals if _MEETING_RE.match(v)), None)
+        rels = {v for v in vals if v in RELATION_TYPES}
+        found, seen = [], set()
+        for a in vals:
+            for b in vals:
+                for t in by_pair.get((a, b), []):
+                    if t.triple_id in seen:
+                        continue
+                    if rels and t.relation not in rels:
+                        continue
+                    if meeting and t.meeting_id != meeting:
+                        continue
+                    seen.add(t.triple_id)
+                    found.append(t)
+        out.append(found)
+    return out
+
+
+# ----------------------------------------------------------------- material
+
+def _citation(meeting_id: str, index: int, chunk_ids: List[str]) -> Dict:
+    u = meetings.utterances(meeting_id)[index]
+    return {"meeting_id": meeting_id, "utterance": uref(meeting_id, index), "utterance_index": index,
+            "speaker": u.speaker, "speaker_id": u.speaker_id, "timestamp": meetings.fmt_ts(u.start),
+            "start": u.start, "chunk_ids": chunk_ids, "quote": u.text}
+
+
+def _chunk_view(c: meetings.Chunk, similarity: Optional[float], source: str) -> Dict:
+    return {"chunk_id": c.chunk_id, "meeting_id": c.meeting_id, "window_index": c.window_index,
+            "start": c.start_ts, "end": c.end_ts,
+            "start_ts": meetings.fmt_ts(c.start_ts), "end_ts": meetings.fmt_ts(c.end_ts),
+            "speakers": c.speakers, "utterance_start": c.utterance_start, "utterance_end": c.utterance_end,
+            "similarity": similarity, "source": source}
+
+
+def _render_excerpts(chunks_by_meeting: Dict[str, List[meetings.Chunk]]) -> Tuple[str, Dict[str, List[str]]]:
+    """Render each meeting's selected chunks as one de-duplicated run of
+    utterance lines (windows overlap). Returns text and utterance -> chunk ids."""
+    lines, owners = [], defaultdict(list)
+    for m, chs in chunks_by_meeting.items():
+        if not chs:
+            continue
+        idx = sorted({i for c in chs for i in range(c.utterance_start, c.utterance_end)})
+        for c in chs:
+            for i in range(c.utterance_start, c.utterance_end):
+                owners[uref(m, i)].append(c.chunk_id)
+        utts = meetings.utterances(m)
+        lines.append(f"=== {m} ({meetings.meeting_dates().get(m, '')}), chunks "
+                     + ", ".join(c.chunk_id for c in sorted(chs, key=lambda c: c.window_index)))
+        prev = None
+        for i in idx:
+            if prev is not None and i != prev + 1:
+                lines.append("   ...")
+            u = utts[i]
+            lines.append(f"{uref(m, i)} {meetings.fmt_ts(u.start)} {u.speaker}: {u.text}")
+            prev = i
+    return "\n".join(lines), owners
+
+
+def _render_rows(rows: List[Dict], matches: List[List[meetings.Triple]], with_quote: bool) -> str:
+    out = []
+    for i, (row, ts) in enumerate(zip(rows, matches), 1):
+        vals = " | ".join(f"{k}={v}" for k, v in row.items())
+        if ts:
+            srcs = []
+            for t in ts[:3]:
+                u = meetings.utterances(t.meeting_id)[t.utterance_index]
+                s = f"{uref(t.meeting_id, t.utterance_index)} ({u.speaker}, {meetings.fmt_ts(u.start)})"
+                if with_quote:
+                    s += f' "{u.text}"'
+                srcs.append(s)
+            out.append(f"[R{i}] {vals}  <- extracted from {'; '.join(srcs)}")
+        else:
+            out.append(f"[R{i}] {vals}  <- source utterance unknown (cannot be cited)")
+    return "\n".join(out)
+
+
+def _parse_lines(text: str) -> List[Dict]:
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        a, b = text.find("{"), text.rfind("}")
+        data = json.loads(text[a:b + 1]) if a >= 0 and b > a else {"lines": []}
+    lines = data.get("lines", []) if isinstance(data, dict) else []
+    return [x for x in lines if isinstance(x, dict)]
+
+
+# ---------------------------------------------------------------------- ask
+
+def ask(question: str, meeting_ids: Optional[List[str]] = None, mode: str = "auto",
+        deps: Optional[AskDeps] = None) -> Dict:
+    deps = deps or default_deps()
+    scope = list(meeting_ids) if meeting_ids else list(config.FROZEN_MEETINGS)
+    t0 = time.time()
+    timing = {}
+    resp = {"question": question, "meetings_in_scope": scope, "mode_requested": mode,
+            "mode": None, "fallback_reason": None, "model": config.LLM_MODEL,
+            "similarity_floor": deps.floor, "cypher": None, "rows": [], "chunks": []}
+
+    allowed: Dict[str, List[str]] = {}            # utterance ref -> chunk ids it sits in
+    rows_text = excerpts_text = ""
+    chunks_by_meeting: Dict[str, List[meetings.Chunk]] = {}
+    retrieval_info: Dict[str, Dict] = {}
+    rows_meetings = set()
+
+    # ---- 1. Cypher
+    use_rows = False
+    if mode in ("auto", "cypher"):
+        tq = time.time()
+        run = deps.run_query(question)
+        timing["cypher_ms"] = int(1000 * (time.time() - tq))
+        rows = [] if run.error else (run.rows or [])
+        resp["cypher"] = {"query": run.cypher, "attempts": run.attempts, "row_count": len(rows),
+                          "truncated": run.truncated, "error": run.error}
+        matches = match_rows(rows, meetings.all_triples())
+        in_scope = [(r, [t for t in ts if t.meeting_id in scope]) for r, ts in zip(rows, matches)]
+        cited = [(r, ts) for r, ts in in_scope if ts]
+        for i, (r, ts) in enumerate(zip(rows, matches), 1):
+            resp["rows"].append({
+                "row_id": f"R{i}", "values": r,
+                "triple_ids": [t.triple_id for t in ts],
+                "sources": [_citation(t.meeting_id, t.utterance_index, t.chunk_ids) for t in ts[:3]
+                            if t.meeting_id in scope]})
+        if run.error:
+            resp["fallback_reason"] = "cypher_error"
+        elif not rows:
+            resp["fallback_reason"] = "zero_rows"
+        elif not cited:
+            resp["fallback_reason"] = ("rows_outside_meeting_filter"
+                                       if any(ts for ts in matches) else "rows_not_traceable_to_utterances")
+        else:
+            use_rows = True
+            c_rows = [r for r, _ in cited]
+            c_matches = [ts for _, ts in cited]
+            rows_meetings = {t.meeting_id for ts in c_matches for t in ts}
+            for ts in c_matches:
+                for t in ts:
+                    allowed.setdefault(uref(t.meeting_id, t.utterance_index), list(t.chunk_ids))
+            if mode == "cypher":
+                resp["mode"] = "cypher"
+                rows_text = _render_rows(c_rows, c_matches, with_quote=True)
+            else:
+                resp["mode"] = "cypher+chunks"
+                rows_text = _render_rows(c_rows, c_matches, with_quote=False)
+                count = defaultdict(int)
+                for ts in c_matches:
+                    for t in ts:
+                        for cid in t.chunk_ids:
+                            count[cid] += 1
+                for m in scope:
+                    ids = sorted([c for c in count if c.startswith(m + ":")], key=lambda c: (-count[c], c))
+                    chunks_by_meeting[m] = [meetings.chunk_by_id(c) for c in ids[:config.MAX_CYPHER_CHUNKS_PER_MEETING]]
+                    for c in chunks_by_meeting[m]:
+                        resp["chunks"].append(_chunk_view(c, None, "cited_by_rows"))
+                resp["chunks_capped"] = any(
+                    len([c for c in count if c.startswith(m + ":")]) > config.MAX_CYPHER_CHUNKS_PER_MEETING
+                    for m in scope)
+
+    # ---- 2. Retrieval fallback
+    if mode == "retrieval" or (mode == "auto" and not use_rows):
+        resp["mode"] = "retrieval"
+        if mode == "retrieval":
+            resp["fallback_reason"] = None
+        tr = time.time()
+        retrieval_info = deps.retrieve(question, scope, deps.floor)
+        timing["retrieval_ms"] = int(1000 * (time.time() - tr))
+        for m in scope:
+            chunks_by_meeting[m] = [meetings.chunk_by_id(cid) for cid, _ in retrieval_info[m]["chunks"]]
+            for cid, sim in retrieval_info[m]["chunks"]:
+                resp["chunks"].append(_chunk_view(meetings.chunk_by_id(cid), sim, "retrieval"))
+
+    if mode == "cypher" and not use_rows:
+        resp["mode"] = "cypher"
+
+    # ---- 3. Cited answer
+    excerpts_text, owners = _render_excerpts(chunks_by_meeting)
+    for ref, cids in owners.items():
+        allowed.setdefault(ref, cids)
+        allowed[ref] = sorted(set(allowed[ref]) | set(cids))
+
+    lines_out: Dict[str, List[Dict]] = defaultdict(list)
+    dropped = 0
+    raw_lines: List[Dict] = []
+    if allowed:
+        user = [f"Question: {question}",
+                "Meetings in scope: " + ", ".join(f"{m} ({meetings.meeting_dates().get(m, '')})" for m in scope)]
+        if rows_text:
+            user += ["", "GRAPH FACTS (each extracted from the utterance named after the arrow):", rows_text]
+        if excerpts_text:
+            user += ["", "TRANSCRIPT EXCERPTS (utterance id, time, speaker: text):", excerpts_text]
+        ta = time.time()
+        raw = deps.llm(ANSWER_SYSTEM_PROMPT, "\n".join(user))
+        timing["answer_ms"] = int(1000 * (time.time() - ta))
+        raw_lines = _parse_lines(raw)
+        seen = set()
+        for ln in raw_lines:
+            text = str(ln.get("text", "")).strip()
+            m = _CITE_RE.search(str(ln.get("cite", "")))
+            ref = uref(m.group(1), int(m.group(2))) if m else None
+            if not text or ref is None or ref not in allowed:
+                dropped += 1
+                continue
+            meeting_id = m.group(1)
+            if meeting_id not in scope or (text, ref) in seen:
+                dropped += 1
+                continue
+            seen.add((text, ref))
+            lines_out[meeting_id].append({"text": text, "citation": _citation(meeting_id, int(m.group(2)), allowed[ref])})
+
+    # ---- 4. Every meeting in scope: answered or no match, with a reason
+    per_meeting, no_match = [], []
+    for m in scope:
+        ls = sorted(lines_out.get(m, []), key=lambda x: x["citation"]["start"])
+        if ls:
+            per_meeting.append({"meeting_id": m, "status": "answered", "reason": None, "lines": ls})
+            continue
+        if resp["mode"] == "retrieval":
+            info = retrieval_info.get(m, {})
+            if not info.get("chunks"):
+                best = info.get("best_similarity")
+                reason = (f"nothing above the similarity floor (best {best:.2f} < {deps.floor})"
+                          if best is not None else "no chunks for this meeting")
+            else:
+                reason = "retrieved excerpts did not answer the question"
+        else:
+            reason = ("no graph facts for this meeting" if m not in rows_meetings
+                      else "graph facts and excerpts did not answer the question")
+        per_meeting.append({"meeting_id": m, "status": "no_match", "reason": reason, "lines": []})
+        no_match.append(m)
+
+    resp["answer"] = {"meetings": per_meeting, "no_match": no_match,
+                      "lines_returned": sum(len(p["lines"]) for p in per_meeting),
+                      "lines_dropped_uncited": dropped}
+    timing["total_ms"] = int(1000 * (time.time() - t0))
+    resp["timing"] = timing
+    return resp
