@@ -16,6 +16,7 @@ import argparse
 import json
 import os
 import sys
+from dataclasses import dataclass, field
 from typing import List, Dict, Optional
 
 from utils.env import load_env
@@ -227,13 +228,17 @@ RULES:
 
 
 def call_llm(system_prompt: str, user_prompt: str, model: str = "", api_key: str = "",
-             base_url: str = "", max_retries: int = 4) -> str:
+             base_url: str = "", max_retries: int = 4,
+             response_format: Optional[Dict] = None, max_tokens: int = 1000) -> str:
     """
     Call LLM via OpenAI-compatible API. Same approach as the extractor.
 
     Retries on 429 and 5xx with exponential backoff. Without this a single
     transient 503 surfaced as a raw traceback, which is a poor failure mode
     for an interactive interface.
+
+    response_format (optional, e.g. a json_schema block like the extractor's)
+    is only sent when given, so the CLI's requests are unchanged.
     """
     import urllib.request
     import ssl
@@ -244,15 +249,18 @@ def call_llm(system_prompt: str, user_prompt: str, model: str = "", api_key: str
     base_url = base_url or os.getenv("OPENAI_BASE_URL") or default_base_url(model)
 
     url = f"{base_url.rstrip('/')}/chat/completions"
-    payload = json.dumps({
+    body = {
         "model": model,
         "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
         ],
         "temperature": 0.1,
-        "max_tokens": 1000,
-    }).encode("utf-8")
+        "max_tokens": max_tokens,
+    }
+    if response_format is not None:
+        body["response_format"] = response_format
+    payload = json.dumps(body).encode("utf-8")
 
     headers = {
         "Content-Type": "application/json",
@@ -398,11 +406,19 @@ def repair_cypher(question: str, broken_query: str, error: str, **llm_kwargs) ->
 
 
 def run_cypher(graph: KnowledgeGraph, query: str) -> List[Dict]:
-    """Execute a Cypher query against Neo4j and return results."""
+    """
+    Execute a generated Cypher query against Neo4j and return results.
+
+    READ-ONLY. The query text comes from an LLM, and the graph holds frozen
+    paper numbers, so it runs in a READ session inside a managed read
+    transaction: the server rejects any write clause (CREATE, MERGE, SET,
+    DELETE, ...) and the rejection comes back as an error row, which the
+    repair loop treats like any other failed query.
+    """
     try:
-        with graph.driver.session() as session:
-            result = session.run(query)
-            return result.data()
+        from neo4j import READ_ACCESS
+        with graph.driver.session(default_access_mode=READ_ACCESS) as session:
+            return session.execute_read(lambda tx: tx.run(query).data())
     except Exception as e:
         return [{"error": str(e)}]
 
@@ -497,68 +513,121 @@ Answer the question based on this data."""
     return call_llm(system, user_prompt, **llm_kwargs)
 
 
-def ask(question: str, graph=None, output_dir: str = "./output", verbose: bool = False, **llm_kwargs) -> str:
+@dataclass
+class QueryRun:
+    """The graph half of a question: the Cypher that was finally run, its
+    rows (or a single {"error": ...} row), and every attempt on the way."""
+    cypher: str
+    rows: List[Dict]
+    attempts: List[Dict] = field(default_factory=list)
+    truncated: bool = False
+
+    @property
+    def error(self) -> Optional[str]:
+        if self.rows and "error" in self.rows[0]:
+            return self.rows[0]["error"]
+        return None
+
+
+@dataclass
+class AskResult:
+    """What ask() returns. The CLI prints .answer, exactly as before; the
+    Track A backend also uses .cypher, .rows and .attempts."""
+    question: str
+    answer: str
+    cypher: Optional[str] = None
+    rows: Optional[List[Dict]] = None
+    attempts: List[Dict] = field(default_factory=list)
+    truncated: bool = False
+    backend: str = "neo4j"
+
+    def __str__(self) -> str:
+        return self.answer
+
+
+def run_query(question: str, graph, verbose: bool = False, **llm_kwargs) -> QueryRun:
+    """
+    Question -> Cypher -> rows, with up to MAX_CYPHER_ATTEMPTS attempts.
+
+    The generator occasionally emits SQL constructs or malformed Cypher. One
+    bad generation used to kill the question outright, so a database error is
+    fed back for a corrected attempt, and a valid query that matched nothing
+    is widened. Prints exactly what ask() always printed.
+    """
+    cypher = generate_cypher(question, **llm_kwargs)
+    results = None
+    attempts: List[Dict] = []
+
+    for attempt in range(MAX_CYPHER_ATTEMPTS):
+        if verbose:
+            print(f"\n[Cypher] {cypher}\n")
+
+        results = run_cypher(graph, cypher)
+
+        if results and "error" in results[0]:
+            error = results[0]["error"]
+            attempts.append({"cypher": cypher, "outcome": "error", "error": error})
+            if attempt < MAX_CYPHER_ATTEMPTS - 1:
+                if verbose:
+                    print(f"[Retry {attempt + 1}] Query failed: {error[:160]}\n")
+                cypher = repair_cypher(question, cypher, error, **llm_kwargs)
+            continue
+
+        # A valid query that matched nothing usually means it was too
+        # specific, not that the graph lacks the fact. Widening recovers
+        # most of these; previously this path just gave up.
+        if not results and attempt < MAX_CYPHER_ATTEMPTS - 1:
+            attempts.append({"cypher": cypher, "outcome": "zero_rows", "rows": 0})
+            if verbose:
+                print(f"[Retry {attempt + 1}] Zero rows — broadening\n")
+            cypher = broaden_cypher(question, cypher, **llm_kwargs)
+            continue
+
+        attempts.append({"cypher": cypher, "outcome": "rows" if results else "zero_rows",
+                         "rows": len(results)})
+        break
+
+    if verbose:
+        print(f"[Results] {json.dumps(results, indent=2, default=str)}\n")
+
+    truncated = bool(results) and "error" not in results[0] \
+        and len(results) >= MAX_ROWS
+    if truncated:
+        print(f"[WARN] Result hit the {MAX_ROWS}-row cap — the answer is "
+              f"built from a partial, oldest-first subset.")
+
+    return QueryRun(cypher=cypher, rows=results, attempts=attempts, truncated=truncated)
+
+
+def ask(question: str, graph=None, output_dir: str = "./output", verbose: bool = False,
+        **llm_kwargs) -> AskResult:
     """
     Main query function. Works with both Neo4j and flat file backends.
-    
+
     Args:
         question: Natural language question
         graph: KnowledgeGraph instance (if using Neo4j)
         output_dir: Directory containing flat file graph data
         verbose: Print intermediate Cypher query
         **llm_kwargs: model, api_key, base_url for LLM
-    
+
     Returns:
-        Natural language answer
+        AskResult: .answer (the natural language answer), plus .cypher,
+        .rows and .attempts on the Neo4j path.
     """
     if graph and graph.driver:
         # Neo4j path: question → Cypher → execute → answer.
-        # The generator occasionally emits SQL constructs or malformed
-        # Cypher. One bad generation used to kill the question outright,
-        # so a syntax error is fed back for a corrected attempt.
-        cypher = generate_cypher(question, **llm_kwargs)
-        results = None
-
-        for attempt in range(MAX_CYPHER_ATTEMPTS):
-            if verbose:
-                print(f"\n[Cypher] {cypher}\n")
-
-            results = run_cypher(graph, cypher)
-
-            if results and "error" in results[0]:
-                error = results[0]["error"]
-                if attempt < MAX_CYPHER_ATTEMPTS - 1:
-                    if verbose:
-                        print(f"[Retry {attempt + 1}] Query failed: {error[:160]}\n")
-                    cypher = repair_cypher(question, cypher, error, **llm_kwargs)
-                continue
-
-            # A valid query that matched nothing usually means it was too
-            # specific, not that the graph lacks the fact. Widening recovers
-            # most of these; previously this path just gave up.
-            if not results and attempt < MAX_CYPHER_ATTEMPTS - 1:
-                if verbose:
-                    print(f"[Retry {attempt + 1}] Zero rows — broadening\n")
-                cypher = broaden_cypher(question, cypher, **llm_kwargs)
-                continue
-
-            break
-
-        if verbose:
-            print(f"[Results] {json.dumps(results, indent=2, default=str)}\n")
-
-        truncated = bool(results) and "error" not in results[0] \
-            and len(results) >= MAX_ROWS
-        if truncated:
-            print(f"[WARN] Result hit the {MAX_ROWS}-row cap — the answer is "
-                  f"built from a partial, oldest-first subset.")
-
-        answer = generate_answer(question, results, truncated=truncated,
+        run = run_query(question, graph, verbose=verbose, **llm_kwargs)
+        answer = generate_answer(question, run.rows, truncated=run.truncated,
                                  **llm_kwargs)
-        return answer
+        return AskResult(question=question, answer=answer, cypher=run.cypher,
+                         rows=run.rows, attempts=run.attempts,
+                         truncated=run.truncated, backend="neo4j")
     else:
         # Flat file path: question + all data → LLM answers directly
-        return query_flat_file(question, output_dir=output_dir, **llm_kwargs)
+        return AskResult(question=question,
+                         answer=query_flat_file(question, output_dir=output_dir, **llm_kwargs),
+                         backend="flat_file")
 
 
 def interactive_mode(graph=None, output_dir: str = "./output", verbose: bool = False, **llm_kwargs):
@@ -586,9 +655,9 @@ def interactive_mode(graph=None, output_dir: str = "./output", verbose: bool = F
             break
 
         try:
-            answer = ask(question, graph=graph, output_dir=output_dir,
-                        verbose=verbose, **llm_kwargs)
-            print(f"\nAnswer: {answer}\n")
+            result = ask(question, graph=graph, output_dir=output_dir,
+                         verbose=verbose, **llm_kwargs)
+            print(f"\nAnswer: {result.answer}\n")
         except Exception as e:
             print(f"\nError: {e}\n")
 
@@ -643,9 +712,9 @@ def main():
         interactive_mode(graph=graph, output_dir=args.output_dir,
                         verbose=args.verbose, **llm_kwargs)
     else:
-        answer = ask(args.question, graph=graph, output_dir=args.output_dir,
-                    verbose=args.verbose, **llm_kwargs)
-        print(answer)
+        result = ask(args.question, graph=graph, output_dir=args.output_dir,
+                     verbose=args.verbose, **llm_kwargs)
+        print(result.answer)
 
     if graph:
         graph.close()

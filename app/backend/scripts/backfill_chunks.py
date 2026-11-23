@@ -30,7 +30,7 @@ VECTOR_INDEX = "chunk_embedding"
 
 def sha256(path) -> str:
     h = hashlib.sha256()
-    with open(path, "rb") as f:
+    with path.open("rb") as f:          # binary: no encoding applies
         for block in iter(lambda: f.read(1 << 20), b""):
             h.update(block)
     return h.hexdigest()

@@ -160,7 +160,7 @@ def main():
         print(f"         ground truth: {item['src']}  ({tag})")
         try:
             answer = query_mod.ask(item["q"], graph=graph,
-                                   verbose=args.show_cypher, **llm_kwargs)
+                                   verbose=args.show_cypher, **llm_kwargs).answer
         except Exception as e:
             answer = f"<error: {e}>"
         ok, missing = grade(answer, item["expects"])
