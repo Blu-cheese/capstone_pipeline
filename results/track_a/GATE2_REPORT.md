@@ -237,7 +237,7 @@ What `test_ask` covers:
 
 ## Problems found
 
-### 1. The frozen graph swaps speakers in meeting_003 and meeting_005 (decision needed)
+### 1. The frozen graph swaps speakers in meeting_003 and meeting_005 (known limitation; decided after Gate 2, see below)
 
 The speaker maps derived from the triples are faithful to what the pipeline did, but the pipeline got two "by elimination" assignments wrong on Aug 30. The source scripts confirm it.
 
@@ -263,6 +263,36 @@ What I didn't do: change the graph or the saved maps. The app shows the pipeline
 
 I'd suggest (b) plus (c). Either way, the Aug 30 note's claim that "the guardrail demonstrably worked" needs correcting: the roster stopped off-roster names, but elimination then assigned the wrong on-roster ones.
 
+#### Known limitation of the speaker-naming step (recorded after Gate 2)
+
+Decision: keep the frozen graph and the pipeline's names everywhere in the app. There is no display-only map. "Speaker misattribution" is added to the labelling error types before anyone labels.
+
+**Cause.** `preprocessing/speaker_naming.py` maps diarization labels to roster names with one LLM call per meeting. The roster check then rejects off-roster answers and assigns the last unresolved label "by elimination". On Aug 30 the model's answer for one label in each of these two meetings was rejected (`'null'` in meeting_003, `'Ramesh'` in meeting_005). Elimination then put the remaining on-roster name on the wrong label, which swapped two people per meeting. The roster stopped invented names; it did not stop a wrong on-roster name.
+
+**Affected triples.** Each of these 77 triples names exactly one of the swapped people.
+
+| | meeting_003 | meeting_005 | Total |
+|---|---|---|---|
+| Triples naming a swapped person | 27 of 132 | 50 of 90 | 77 of 469 |
+| ...naming the wrong person because the speaker's own label was swapped | 23 | 44 | 67 |
+| ...naming the wrong person, inferred by the extractor from another speaker's line | 1 | 1 | 2 |
+| ...naming someone actually addressed by name in that utterance (the reference is right) | 3 | 5 | 8 |
+
+So **69 of 469 triples (14.7%) name the wrong person**, all in meetings 003 and 005. In the 30-triple label sample, 11 rows come from an utterance by a swapped speaker, and 6 name the swapped person in the triple itself (`meeting_003:t076, t122`; `meeting_005:t030, t035, t047, t055`). The paper's counts don't change, because the error is in who is named, not how many.
+
+**Do the cross-meeting claims survive the swap?**
+
+- **"Jayashree appears in all five meetings": still true.**
+  - In meetings 001 to 004 her label is correct; in meeting_003 she is SPEAKER_0, which is not swapped.
+  - In meeting_005 most of her 28 edges are really the chair Keshavan's statements.
+  - But 5 are correct references: she is addressed by name in "Jaishree, present the signature at the April meeting", "Jaishree, send a holding response this week" and "Jaishree, you owe us the Infosys signature and the Bosch response" (`t036, t040, t054, t087, t088`).
+  - She also really speaks in meeting_005, under the label "Keshavan".
+  - The edge count per meeting (5 / 22 / 47 / 27 / 28) overstates her meeting_005 role.
+- **"Phase 1 appears in all five meetings": unaffected.**
+  - In meeting_003, 9 of its 11 edges link Phase 1 to non-person nodes (14 weeks, literature review, ...). The other 2 involve Jayashree, whose meeting_003 label is correct.
+  - In meeting_005, 2 of its 3 do (`Phase 1 -[deadline_for]-> 14 weeks`, `Capstone Framework -[postponed]-> Phase 1`), from "We extended phase 1 to 14 weeks in January".
+- **The 31 bridging entities: unchanged.** Each swap is between two people who both attend that meeting, and after correction each would still have edges in it, so no person's set of meetings changes.
+
 ### 2. The similarity floor is a weak filter
 
 Window-level MiniLM similarity overlaps between meetings that are relevant (best relevant chunk 0.27–0.71) and meetings that aren't (best chunk 0.17–0.51). At 0.30, 9 of 12 non-relevant meetings still return 3 chunks, so their "no match" depends on the answer step writing no cited line. In the GPU runs it did (meeting_005). Separately, a single-line fact in a 15-utterance window can rank 4th and be lost to the top-3 cut: T1 meeting_003 and T4 meeting_003.
@@ -274,6 +304,54 @@ When Cypher returns rows for some meetings, meetings without rows become no matc
 ### 4. Neo4j memory
 
 Neo4j uses 1.01 GiB despite the 512m heap (see decision 2). A container `--memory` cap is the option if that's too much.
+
+## After Gate 2 (decisions of 23 Nov, applied)
+
+1. **Speaker swap:** known limitation, written up above. `speaker_misattribution` added to the error types (now 9). The app keeps the pipeline's names.
+2. **Retrieval:** top-k raised from 3 to 5 chunks per meeting, floor kept at 0.30, no further tuning. **The 0.30 floor barely separates relevant from irrelevant meetings** (Problem 2): relevant meetings' best chunk 0.27–0.71, irrelevant 0.17–0.51. "No match" mostly comes from the answer step writing no cited line.
+3. **Per-meeting fallback (approved):** any meeting in scope with no traced Cypher rows gets retrieval for that meeting.
+   - Each meeting in `answer.meetings[]` carries its `mode`.
+   - The top-level `mode` for the badge is `cypher+chunks` (all meetings from the graph), `retrieval` (none), `mixed` (some of each) or `cypher` (graph-only debug).
+   - `fallback_meetings` lists the meetings that fell back.
+   - A retrieval failure, such as an empty graph with no vector index, is a "no match" with the reason "transcript retrieval unavailable", not an error.
+4. **Answer prompt, rule 5:** "When a graph fact and the transcript chunk it was extracted from disagree, follow the chunk."
+5. **Held-out set:** H05 dropped (conflicting TCS figures), leaving 19. IDs unchanged, and the drop is recorded in the file. H16 keeps Kumar, the true speaker.
+6. **Label sheet:**
+   - `results/track_a/label_sheet.csv` has the 30 sample triples with source utterance, cited window text, the speaker as shown in the app, the true speaker, and a note for the meeting_003 / meeting_005 rows. It's UTF-8 with BOM for Excel.
+   - `app/backend/scripts/post_labels.py` validates the filled rows against `/labels/options` and posts them (`--dry-run` posts nothing). It's standard library only.
+   - Generated by `app/backend/scripts/export_label_sheet.py`.
+
+**Tests:** 157/157 backend checks pass (new: all meetings with rows → no retrieval; mixed modes; retrieval failure; chunk payload; pipeline summary; 9 error types).
+
+### GPU prices rerun after these changes: a Gate 2 line disappeared (stop condition)
+
+Live run (`gpu_ask_after_gate2.json`):
+
+- Top-level mode `cypher+chunks`. Every meeting had traced rows, so there was no fallback.
+- 20 rows, 9 lines, 0 dropped.
+- **meeting_005 is still "no match".**
+- **3 Gate 2 lines are missing:** meeting_002 "4.5 lakhs for four machines" (u029), meeting_004 "phase 1 cost 2.2 lakhs" (u006), meeting_004 "planned 2.2 lakhs" (u025).
+
+**Diagnosis.** Material fixed to Gate 2's exact 20 rows and 13 chunks, 4 runs of the answer step per prompt:
+
+| Prompt | Lines per run | Gate 2 lines missing per run | meeting_005 |
+|---|---|---|---|
+| Gate 2 rule 5 ("graph fact and the transcript disagree") | 11, 11, 10, 13 | u038; u025; u029 + u025; u025 | no match ×4 |
+| New rule 5 ("…and the transcript chunk it was extracted from… follow the chunk") | 9, 10, 10, 10 | u049 + u006 + u025; u049 + u038; u049 + u038; u049 + u038 | no match ×4 |
+
+So:
+
+- **The Gate 2 answer was one sample.** Even with its own prompt it doesn't reproduce: every run drops at least one line, and u025 ("planned 2.2 lakhs") is missed 3 times out of 4.
+- **The new wording costs about 1.5 lines per run on top of that,** and mostly drops meeting_003's "2.2 lakhs approved for Phase 1" (u049).
+- **What's stable:** the per-unit prices (75,000; 1.12 lakhs; 95,000; 1.9 lakhs), the 2.2-lakh approval in meeting_002, and meeting_005 as no match. These appear in every run with both prompts.
+
+Options:
+
+- **(a) Answer step at temperature 0.** `call_llm` hardcodes 0.1; this needs a parameter. It reduces drift but Gemini isn't fully deterministic at 0 either.
+- **(b) Shorter rule 5, closer to the Gate 2 wording,** keeping the "follow the chunk" instruction.
+- **(c) Accept the variance** and judge the held-out set on must-include facts, not on exact Gate 2 lines.
+
+I'd suggest (a) plus (b), then rerun.
 
 ## Not done
 
