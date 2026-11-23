@@ -1,0 +1,36 @@
+{
+  "_note": "Diarization label -> attendee name, per frozen meeting. Derived from output/triples_meeting_00N.json window_text lines matched to the .srt by (start time, text). No LLM call. Every name is on data/rosters.json and no label maps to two names. Keys use the parser's normalised form.",
+  "derived_at": "2026-11-23T14:14:19+00:00",
+  "maps": {
+    "meeting_001": {
+      "SPEAKER_0": "Jayashree",
+      "SPEAKER_1": "Pavan",
+      "SPEAKER_2": "Ramesh",
+      "SPEAKER_3": "Meera"
+    },
+    "meeting_002": {
+      "SPEAKER_0": "Jayashree",
+      "SPEAKER_1": "Pavan",
+      "SPEAKER_2": "Ramesh",
+      "SPEAKER_3": "Meera"
+    },
+    "meeting_003": {
+      "SPEAKER_0": "Jayashree",
+      "SPEAKER_1": "Kumar",
+      "SPEAKER_2": "Priya",
+      "SPEAKER_3": "Keshavan"
+    },
+    "meeting_004": {
+      "SPEAKER_0": "Ramesh",
+      "SPEAKER_1": "Jayashree",
+      "SPEAKER_2": "Meera",
+      "SPEAKER_3": "Pavan"
+    },
+    "meeting_005": {
+      "SPEAKER_0": "Priya",
+      "SPEAKER_1": "Keshavan",
+      "SPEAKER_2": "Jayashree",
+      "SPEAKER_3": "Kumar"
+    }
+  }
+}

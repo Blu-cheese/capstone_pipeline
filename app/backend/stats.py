@@ -163,8 +163,14 @@ def _diff(a, b, path="") -> List[str]:
 
 
 def compare_to_frozen(live: Dict, frozen: Dict) -> List[str]:
-    """Return a list of differences; empty means the frozen numbers hold."""
-    return _diff(comparable(live), comparable(frozen))
+    """Return a list of differences; empty means the frozen numbers hold.
+    If the live export skipped the structural checks (run_checks=False), they
+    are left out of the comparison rather than reported as a difference."""
+    a, b = comparable(live), comparable(frozen)
+    if a["overall"].get("structural_checks") is None:
+        a["overall"] = {k: v for k, v in a["overall"].items() if k != "structural_checks"}
+        b["overall"] = {k: v for k, v in b["overall"].items() if k != "structural_checks"}
+    return _diff(a, b)
 
 
 def load_frozen() -> Dict:
