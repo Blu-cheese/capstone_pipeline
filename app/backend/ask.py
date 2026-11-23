@@ -35,40 +35,26 @@ from extractors.llm_extractor import RELATION_TYPES
 
 from . import config, meetings
 
-_LINE_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "text": {"type": "string"},
-        "cite": {"type": "string"},
-    },
-    "required": ["text", "cite"],
-    "additionalProperties": False,
-}
-# Per-meeting gate (Gate 3): subject, then a verbatim quote (or "not
-# mentioned"), then the lines. Key names sort in that order alphabetically as
-# well, so the order holds whether the endpoint keeps or sorts properties.
 ANSWER_SCHEMA = {
     "type": "object",
     "properties": {
-        "meetings": {
+        "lines": {
             "type": "array",
             "items": {
                 "type": "object",
                 "properties": {
                     "meeting": {"type": "string"},
-                    "subject": {"type": "string"},
-                    "subject_quote": {"type": "string"},
-                    "then_lines": {"type": "array", "items": _LINE_SCHEMA},
+                    "text": {"type": "string"},
+                    "cite": {"type": "string"},
                 },
-                "required": ["meeting", "subject", "subject_quote", "then_lines"],
+                "required": ["meeting", "text", "cite"],
                 "additionalProperties": False,
             },
         }
     },
-    "required": ["meetings"],
+    "required": ["lines"],
     "additionalProperties": False,
 }
-NOT_MENTIONED = "not mentioned"
 
 ANSWER_SYSTEM_PROMPT = """You answer questions about college staff meetings using ONLY the material provided: facts from a knowledge graph built from the meetings, and excerpts of the meeting transcripts.
 
@@ -79,19 +65,8 @@ RULES:
 4. When the question asks about amounts, prices, dates, counts or durations, report every specific figure in the material that answers it, with what it refers to. Keep numbers as stated.
 5. Graph facts are automatically extracted and can be wrong. When a graph fact and the transcript chunk disagree, follow the chunk.
 6. The transcripts come from speech recognition and contain errors in names and words. Do not invent corrections beyond the obvious.
-7. CHECK THAT THE MATERIAL IS ACTUALLY ABOUT WHAT WAS ASKED. The query is
-   deliberately broad, so rows often come back that match a general keyword
-   without matching the actual subject. If the question asks about something
-   the material does not mention, the meetings contain no record of it: write
-   no line for it, not even a line about related material.
-   Example: asked "what was decided about the cafeteria renovation budget"
-   when the rows are all about lab and GPU budgets, there is no line to write:
-   the meetings contain no discussion of a cafeteria renovation; the budget
-   discussions on record concern the GPU lab upgrade. NEVER rewrite facts
-   about one subject as though they were about another.
-8. FOR EACH MEETING IN SCOPE, before writing any line for it, give the subject the question asks about (for example "cafeteria renovation budget"), then a short quote copied word for word from THAT meeting's material that mentions this subject. If that meeting's material does not mention the subject, the quote is exactly "not mentioned" and the meeting gets no lines. A meeting whose quote is "not mentioned", or is not copied word for word from its own material, is discarded with all its lines.
 
-Return JSON: {"meetings": [{"meeting": "meeting_00N", "subject": "...", "subject_quote": "word-for-word text from this meeting's material, or not mentioned", "then_lines": [{"text": "...", "cite": "meeting_00N#uNNN"}]}]}"""
+Return JSON: {"lines": [{"meeting": "meeting_00N", "text": "...", "cite": "meeting_00N#uNNN"}]}"""
 
 _MEETING_RE = re.compile(r"^meeting_\d{3}$")
 _CITE_RE = re.compile(r"(meeting_\d{3})#u(\d+)")
@@ -241,36 +216,17 @@ def _render_rows(rows: List[Dict], matches: List[List[meetings.Triple]], with_qu
     return "\n".join(out)
 
 
-def _parse_answer(text: str) -> List[Dict]:
-    """The model's per-meeting entries: {meeting, subject, subject_quote, then_lines}."""
+def _parse_lines(text: str) -> List[Dict]:
     try:
         data = json.loads(text)
     except json.JSONDecodeError:
         a, b = text.find("{"), text.rfind("}")
         try:
-            data = json.loads(text[a:b + 1]) if a >= 0 and b > a else {}
+            data = json.loads(text[a:b + 1]) if a >= 0 and b > a else {"lines": []}
         except json.JSONDecodeError:
-            data = {}
-    entries = data.get("meetings", []) if isinstance(data, dict) else []
-    return [x for x in entries if isinstance(x, dict)]
-
-
-def _norm(s: str) -> str:
-    """For the verbatim-quote check: case, whitespace and surrounding quote
-    marks or punctuation are ignored; the words must match in order."""
-    s = re.sub(r"\s+", " ", str(s)).strip().strip("\"'“”‘’`").strip(" .,;:!?…").lower()
-    return s
-
-
-def gate(entry: Dict, corpus: str) -> Tuple[bool, str]:
-    """Per-meeting gate: the quote must be present and appear verbatim in that
-    meeting's material. Returns (passed, reason if not)."""
-    q = _norm(entry.get("subject_quote", ""))
-    if not q or q == NOT_MENTIONED:
-        return False, "subject not mentioned in this meeting's material"
-    if len(q) < 4 or q not in corpus:
-        return False, "quote not found word for word in this meeting's material"
-    return True, ""
+            data = {"lines": []}
+    lines = data.get("lines", []) if isinstance(data, dict) else []
+    return [x for x in lines if isinstance(x, dict)]
 
 
 # ---------------------------------------------------------------------- ask
@@ -288,7 +244,6 @@ def ask(question: str, meeting_ids: Optional[List[str]] = None, mode: str = "aut
             "cypher": None, "rows": [], "chunks": [], "retrieval_error": None}
 
     allowed: Dict[str, List[str]] = {}            # utterance ref -> chunk ids it sits in
-    corpus: Dict[str, List[str]] = defaultdict(list)   # meeting -> the material shown for it (gate check)
     rows_text = ""
     chunks_by_meeting: Dict[str, List[meetings.Chunk]] = {}
     retrieval_info: Dict[str, Dict] = {}
@@ -328,13 +283,6 @@ def ask(question: str, meeting_ids: Optional[List[str]] = None, mode: str = "aut
                 for t in ts:
                     allowed.setdefault(uref(t.meeting_id, t.utterance_index), list(t.chunk_ids))
             rows_text = _render_rows(c_rows, c_matches, with_quote=(mode == "cypher"))
-            for r, ts in zip(c_rows, c_matches):
-                vals = " | ".join(f"{k}={v}" for k, v in r.items())
-                for mid in {t.meeting_id for t in ts}:
-                    corpus[mid] += [vals] + [str(v) for v in r.values()]
-                    if mode == "cypher":     # graph-only mode shows each row's source utterance
-                        corpus[mid] += [meetings.utterances(mid)[t.utterance_index].text
-                                        for t in ts[:3] if t.meeting_id == mid]
             for m in rows_meetings:
                 meeting_mode[m] = "cypher" if mode == "cypher" else "cypher+chunks"
             if mode == "auto":
@@ -385,15 +333,9 @@ def ask(question: str, meeting_ids: Optional[List[str]] = None, mode: str = "aut
     excerpts_text, owners = _render_excerpts(chunks_by_meeting)
     for ref, cids in owners.items():
         allowed[ref] = sorted(set(allowed.get(ref, [])) | set(cids))
-    for ref in owners:
-        mid, idx = ref.split("#u")
-        u = meetings.utterances(mid)[int(idx)]
-        corpus[mid] += [u.text, f"{u.speaker}: {u.text}"]
-    corpus_norm = {m: "\n".join(re.sub(r"\s+", " ", p).lower() for p in parts) for m, parts in corpus.items()}
 
     lines_out: Dict[str, List[Dict]] = defaultdict(list)
-    gate_info: Dict[str, Dict] = {}
-    dropped = gated = 0
+    dropped = 0
     if allowed:
         user = [f"Question: {question}",
                 "Meetings in scope: " + ", ".join(f"{m} ({meetings.meeting_dates().get(m, '')})" for m in scope)]
@@ -405,43 +347,29 @@ def ask(question: str, meeting_ids: Optional[List[str]] = None, mode: str = "aut
         raw = deps.llm(ANSWER_SYSTEM_PROMPT, "\n".join(user))
         timing["answer_ms"] = int(1000 * (time.time() - ta))
         seen = set()
-        for entry in _parse_answer(raw):
-            em = str(entry.get("meeting", "")).strip()
-            lines = [ln for ln in entry.get("then_lines", []) if isinstance(ln, dict)]
-            if em not in scope:
-                dropped += len(lines)
+        for ln in _parse_lines(raw):
+            text = str(ln.get("text", "")).strip()
+            m = _CITE_RE.search(str(ln.get("cite", "")))
+            ref = uref(m.group(1), int(m.group(2))) if m else None
+            if not text or ref is None or ref not in allowed:
+                dropped += 1
                 continue
-            # Per-meeting gate: no verbatim mention of the subject, no lines.
-            passed, why = gate(entry, corpus_norm.get(em, ""))
-            gate_info[em] = {"subject": str(entry.get("subject", "")), "quote": str(entry.get("subject_quote", "")),
-                             "passed": passed, "reason": why or None}
-            if not passed:
-                gated += len(lines)
+            meeting_id = m.group(1)
+            if meeting_id not in scope or (text, ref) in seen:
+                dropped += 1
                 continue
-            for ln in lines:
-                text = str(ln.get("text", "")).strip()
-                m = _CITE_RE.search(str(ln.get("cite", "")))
-                ref = uref(m.group(1), int(m.group(2))) if m else None
-                # The citation must be an utterance shown to the model, from this meeting.
-                if not text or ref is None or ref not in allowed or m.group(1) != em or (text, ref) in seen:
-                    dropped += 1
-                    continue
-                seen.add((text, ref))
-                lines_out[em].append({"text": text, "citation": _citation(em, int(m.group(2)), allowed[ref])})
+            seen.add((text, ref))
+            lines_out[meeting_id].append({"text": text, "citation": _citation(meeting_id, int(m.group(2)), allowed[ref])})
 
     # ---- 4. Every meeting in scope: answered or no match, with a reason
     per_meeting, no_match = [], []
     for m in scope:
         mm = meeting_mode.get(m, "cypher" if mode == "cypher" else "retrieval")
         ls = sorted(lines_out.get(m, []), key=lambda x: x["citation"]["start"])
-        g = gate_info.get(m)
         if ls:
-            per_meeting.append({"meeting_id": m, "mode": mm, "status": "answered", "reason": None,
-                                "gate": g, "lines": ls})
+            per_meeting.append({"meeting_id": m, "mode": mm, "status": "answered", "reason": None, "lines": ls})
             continue
-        if g and not g["passed"]:
-            reason = (f"{g['reason']} (subject: {g['subject']})" if g["subject"] else g["reason"])
-        elif mm == "retrieval":
+        if mm == "retrieval":
             info = retrieval_info.get(m, {})
             if resp["retrieval_error"]:
                 reason = "transcript retrieval unavailable"
@@ -456,14 +384,12 @@ def ask(question: str, meeting_ids: Optional[List[str]] = None, mode: str = "aut
         else:
             reason = ("no graph facts for this meeting" if m not in rows_meetings
                       else "graph facts did not answer the question")
-        per_meeting.append({"meeting_id": m, "mode": mm, "status": "no_match", "reason": reason,
-                            "gate": g, "lines": []})
+        per_meeting.append({"meeting_id": m, "mode": mm, "status": "no_match", "reason": reason, "lines": []})
         no_match.append(m)
 
     resp["answer"] = {"meetings": per_meeting, "no_match": no_match,
                       "lines_returned": sum(len(p["lines"]) for p in per_meeting),
-                      "lines_dropped_uncited": dropped,
-                      "lines_dropped_by_gate": gated}
+                      "lines_dropped_uncited": dropped}
     timing["total_ms"] = int(1000 * (time.time() - t0))
     resp["timing"] = timing
     return resp
