@@ -14,9 +14,11 @@ Run each block in its own terminal, in this order.
 
 ```bash
 # Terminal 1: Neo4j
-open -a Docker                      # skip if Docker Desktop is already running; wait until it is up
+docker desktop start                # or open -a Docker; wait until `docker info` answers
 docker start capstone-neo4j         # wait about 15 s
 ```
+
+If `docker start` (or even `docker version`) fails with `500 Internal Server Error ... check if the server supports the requested API version`, Docker Desktop is half-quit: its app is running but its Linux VM is not. Run `docker desktop restart`, then `docker start capstone-neo4j` again. Containers and volumes are not affected.
 
 If Docker Desktop also restarts the unrelated OpenTelemetry demo containers (`frontend-proxy`, `opensearch`, ...), stop them with `docker stop <names>`. They take about 2.3 GB of the 8 GB.
 
@@ -101,10 +103,18 @@ app/backend/venv/bin/python -m app.backend.scripts.export_frozen_stats --check
 |---|---|
 | "The backend is not reachable", red "Backend: unreachable" | Terminal 2 isn't running; start the backend. |
 | "Neo4j is not reachable", red "Neo4j: unreachable" | `docker start capstone-neo4j`, wait 15 s, click Retry. |
+| `docker` commands fail with `500 Internal Server Error` | `docker desktop restart`, then `docker start capstone-neo4j`. |
 | "The graph is empty" | The backend is pointed at an empty database. Check that `NEO4J_URI` and `NEO4J_PASSWORD` are unset. |
 | An Ask answer "could not be answered" | Gemini or the network failed; ask again. |
 | `Port 5173 is in use` / `address already in use` | An old server is still running: `lsof -ti tcp:5173 \| xargs kill` (or port 8000). |
 
 ## 4. Shut down
 
-Ctrl-C in terminals 2 and 3, then `docker stop capstone-neo4j`.
+Ctrl-C in terminals 2 and 3, then:
+
+```bash
+docker stop -t 60 capstone-neo4j    # the -t 60 matters, see below
+docker desktop stop                 # only if you want Docker Desktop off too
+```
+
+The container was created with a stop timeout of 1 second, so a plain `docker stop capstone-neo4j` kills Neo4j mid-shutdown (exit 137). Neo4j recovers on the next start, and the frozen check still held after this happened on 24 Nov, but `-t 60` lets it shut down cleanly. Quit Docker Desktop with `docker desktop stop`, not by killing processes, or the VM can die while the app keeps running (the 500 error above).
