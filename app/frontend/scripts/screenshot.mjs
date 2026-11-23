@@ -27,6 +27,22 @@ const SHOTS = {
       await page.waitForSelector(".answer-article", { timeout: 120000 });
     },
   },
+  ask_datamining: {
+    file: "04_ask_demo_data_mining", path: "/ask",
+    run: async (page) => {
+      await page.fill("#q", "How did the decision on the Data Mining course change from meeting 3 to meeting 5?");
+      await page.click("button[type=submit]");
+      await page.waitForSelector(".answer-article", { timeout: 120000 });
+    },
+  },
+  ask_cafeteria: {
+    file: "04_ask_demo_cafeteria", path: "/ask",
+    run: async (page) => {
+      await page.fill("#q", "How much was approved for the cafeteria renovation?");
+      await page.click("button[type=submit]");
+      await page.waitForSelector(".answer-article", { timeout: 120000 });
+    },
+  },
   graph: {
     file: "03_graph", path: "/graph?entity=Applied%20Deep%20Learning",
     run: async (page) => {

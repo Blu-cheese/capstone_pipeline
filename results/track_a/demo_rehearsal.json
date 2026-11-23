@@ -1,0 +1,4917 @@
+[
+  {
+    "question": "How did the decision on the Data Mining course change from meeting 3 to meeting 5?",
+    "meetings_in_scope": [
+      "meeting_001",
+      "meeting_002",
+      "meeting_003",
+      "meeting_004",
+      "meeting_005"
+    ],
+    "mode_requested": "auto",
+    "mode": "mixed",
+    "fallback_reason": null,
+    "fallback_meetings": [
+      "meeting_001",
+      "meeting_002",
+      "meeting_004"
+    ],
+    "model": "gemini-2.5-flash-lite",
+    "similarity_floor": 0.3,
+    "top_k_per_meeting": 5,
+    "answer_temperature": 0.0,
+    "cypher": {
+      "query": "MATCH (a:Entity)-[r:RELATION]->(b:Entity) WHERE toLower(a.name) CONTAINS 'data mining' OR toLower(b.name) CONTAINS 'data mining' RETURN a.name AS entity, r.type AS relation, b.name AS related_to, r.source_meeting AS meeting, r.stated_at AS stated_at ORDER BY r.stated_at LIMIT 200",
+      "attempts": [
+        {
+          "cypher": "MATCH (a:Entity)-[r:RELATION]->(b:Entity) WHERE toLower(a.name) CONTAINS 'data mining' OR toLower(b.name) CONTAINS 'data mining' RETURN a.name AS entity, r.type AS relation, b.name AS related_to, r.source_meeting AS meeting, r.stated_at AS stated_at ORDER BY r.stated_at LIMIT 200",
+          "outcome": "rows",
+          "rows": 24
+        }
+      ],
+      "row_count": 24,
+      "truncated": false,
+      "error": null
+    },
+    "rows": [
+      {
+        "row_id": "R1",
+        "values": {
+          "entity": "DEPARTMENT",
+          "relation": "proposed",
+          "related_to": "Replacement of data mining elective with Applied Deep Learning",
+          "meeting": "meeting_003",
+          "stated_at": "2026-01-27T00:00:22.400000"
+        },
+        "triple_ids": [
+          "meeting_003:t002"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_003",
+            "utterance": "meeting_003#u007",
+            "utterance_index": 7,
+            "speaker": "Jayashree",
+            "speaker_id": "SPEAKER_0",
+            "timestamp": "00:22",
+            "start": 22.4,
+            "chunk_ids": [
+              "meeting_003:w00"
+            ],
+            "quote": "First, replacing the data mining elective with a new course called Applied Deep Learning."
+          }
+        ]
+      },
+      {
+        "row_id": "R2",
+        "values": {
+          "entity": "Keshavan",
+          "relation": "discussed",
+          "related_to": "Removal of data mining elective",
+          "meeting": "meeting_003",
+          "stated_at": "2026-01-27T00:00:43.100000"
+        },
+        "triple_ids": [
+          "meeting_003:t005"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_003",
+            "utterance": "meeting_003#u011",
+            "utterance_index": 11,
+            "speaker": "Keshavan",
+            "speaker_id": "SPEAKER_3",
+            "timestamp": "00:43",
+            "start": 43.12,
+            "chunk_ids": [
+              "meeting_003:w00"
+            ],
+            "quote": "Why are we removing data mining?"
+          }
+        ]
+      },
+      {
+        "row_id": "R3",
+        "values": {
+          "entity": "Data mining",
+          "relation": "discussed",
+          "related_to": "Keshavan",
+          "meeting": "meeting_003",
+          "stated_at": "2026-01-27T00:00:43.100000"
+        },
+        "triple_ids": [
+          "meeting_003:t007"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_003",
+            "utterance": "meeting_003#u011",
+            "utterance_index": 11,
+            "speaker": "Keshavan",
+            "speaker_id": "SPEAKER_3",
+            "timestamp": "00:43",
+            "start": 43.12,
+            "chunk_ids": [
+              "meeting_003:w01"
+            ],
+            "quote": "Why are we removing data mining?"
+          }
+        ]
+      },
+      {
+        "row_id": "R4",
+        "values": {
+          "entity": "Data mining",
+          "relation": "discussed",
+          "related_to": "Jayashree",
+          "meeting": "meeting_003",
+          "stated_at": "2026-01-27T00:00:49.100000"
+        },
+        "triple_ids": [
+          "meeting_003:t008"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_003",
+            "utterance": "meeting_003#u013",
+            "utterance_index": 13,
+            "speaker": "Jayashree",
+            "speaker_id": "SPEAKER_0",
+            "timestamp": "00:49",
+            "start": 49.08,
+            "chunk_ids": [
+              "meeting_003:w01"
+            ],
+            "quote": "Sir, the enrollment has dropped significantly."
+          }
+        ]
+      },
+      {
+        "row_id": "R5",
+        "values": {
+          "entity": "Jayashree",
+          "relation": "discussed",
+          "related_to": "Enrollment in data mining elective",
+          "meeting": "meeting_003",
+          "stated_at": "2026-01-27T00:00:49.100000"
+        },
+        "triple_ids": [
+          "meeting_003:t006"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_003",
+            "utterance": "meeting_003#u013",
+            "utterance_index": 13,
+            "speaker": "Jayashree",
+            "speaker_id": "SPEAKER_0",
+            "timestamp": "00:49",
+            "start": 49.08,
+            "chunk_ids": [
+              "meeting_003:w00"
+            ],
+            "quote": "Sir, the enrollment has dropped significantly."
+          }
+        ]
+      },
+      {
+        "row_id": "R6",
+        "values": {
+          "entity": "Data mining",
+          "relation": "discussed",
+          "related_to": "Priya",
+          "meeting": "meeting_003",
+          "stated_at": "2026-01-27T00:01:07.200000"
+        },
+        "triple_ids": [
+          "meeting_003:t009"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_003",
+            "utterance": "meeting_003#u018",
+            "utterance_index": 18,
+            "speaker": "Priya",
+            "speaker_id": "SPEAKER_2",
+            "timestamp": "01:07",
+            "start": 67.24,
+            "chunk_ids": [
+              "meeting_003:w01"
+            ],
+            "quote": "At our institution, we had the same issue with data mining."
+          }
+        ]
+      },
+      {
+        "row_id": "R7",
+        "values": {
+          "entity": "Data mining",
+          "relation": "replaced_by",
+          "related_to": "Statistical learning course",
+          "meeting": "meeting_003",
+          "stated_at": "2026-01-27T00:01:11.400000"
+        },
+        "triple_ids": [
+          "meeting_003:t010"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_003",
+            "utterance": "meeting_003#u019",
+            "utterance_index": 19,
+            "speaker": "Priya",
+            "speaker_id": "SPEAKER_2",
+            "timestamp": "01:11",
+            "start": 71.44,
+            "chunk_ids": [
+              "meeting_003:w01"
+            ],
+            "quote": "We merged it with the statistical learning course."
+          }
+        ]
+      },
+      {
+        "row_id": "R8",
+        "values": {
+          "entity": "Data mining",
+          "relation": "discussed",
+          "related_to": "Frequent pattern mining",
+          "meeting": "meeting_003",
+          "stated_at": "2026-01-27T00:01:30.200000"
+        },
+        "triple_ids": [
+          "meeting_003:t014"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_003",
+            "utterance": "meeting_003#u025",
+            "utterance_index": 25,
+            "speaker": "Keshavan",
+            "speaker_id": "SPEAKER_3",
+            "timestamp": "01:30",
+            "start": 90.18,
+            "chunk_ids": [
+              "meeting_003:w02"
+            ],
+            "quote": "Data mining covers things like association rules, frequent pattern mining."
+          }
+        ]
+      },
+      {
+        "row_id": "R9",
+        "values": {
+          "entity": "Data mining",
+          "relation": "discussed",
+          "related_to": "Association rules",
+          "meeting": "meeting_003",
+          "stated_at": "2026-01-27T00:01:30.200000"
+        },
+        "triple_ids": [
+          "meeting_003:t013"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_003",
+            "utterance": "meeting_003#u025",
+            "utterance_index": 25,
+            "speaker": "Keshavan",
+            "speaker_id": "SPEAKER_3",
+            "timestamp": "01:30",
+            "start": 90.18,
+            "chunk_ids": [
+              "meeting_003:w02"
+            ],
+            "quote": "Data mining covers things like association rules, frequent pattern mining."
+          }
+        ]
+      },
+      {
+        "row_id": "R10",
+        "values": {
+          "entity": "Keshavan",
+          "relation": "assigned_to",
+          "related_to": "Prepare justification for keeping data mining",
+          "meeting": "meeting_003",
+          "stated_at": "2026-01-27T00:01:41.600000"
+        },
+        "triple_ids": [
+          "meeting_003:t015"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_003",
+            "utterance": "meeting_003#u028",
+            "utterance_index": 28,
+            "speaker": "Kumar",
+            "speaker_id": "SPEAKER_1",
+            "timestamp": "01:42",
+            "start": 101.58,
+            "chunk_ids": [
+              "meeting_003:w02"
+            ],
+            "quote": "Kumar, can you prepare a brief justification for keeping data mining by next meeting?"
+          }
+        ]
+      },
+      {
+        "row_id": "R11",
+        "values": {
+          "entity": "Kumar",
+          "relation": "postponed",
+          "related_to": "data mining replacement",
+          "meeting": "meeting_003",
+          "stated_at": "2026-01-27T00:04:25.400000"
+        },
+        "triple_ids": [
+          "meeting_003:t059"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_003",
+            "utterance": "meeting_003#u071",
+            "utterance_index": 71,
+            "speaker": "Kumar",
+            "speaker_id": "SPEAKER_1",
+            "timestamp": "04:25",
+            "start": 265.38,
+            "chunk_ids": [
+              "meeting_003:w06"
+            ],
+            "quote": "First, data mining replacement, deferred pending Qumars review."
+          }
+        ]
+      },
+      {
+        "row_id": "R12",
+        "values": {
+          "entity": "Kumar",
+          "relation": "proposed",
+          "related_to": "data mining replacement",
+          "meeting": "meeting_003",
+          "stated_at": "2026-01-27T00:04:25.400000"
+        },
+        "triple_ids": [
+          "meeting_003:t058"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_003",
+            "utterance": "meeting_003#u071",
+            "utterance_index": 71,
+            "speaker": "Kumar",
+            "speaker_id": "SPEAKER_1",
+            "timestamp": "04:25",
+            "start": 265.38,
+            "chunk_ids": [
+              "meeting_003:w06"
+            ],
+            "quote": "First, data mining replacement, deferred pending Qumars review."
+          }
+        ]
+      },
+      {
+        "row_id": "R13",
+        "values": {
+          "entity": "Kumar",
+          "relation": "postponed",
+          "related_to": "Data mining decision",
+          "meeting": "meeting_003",
+          "stated_at": "2026-01-27T00:04:54.600000"
+        },
+        "triple_ids": [
+          "meeting_003:t075"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_003",
+            "utterance": "meeting_003#u080",
+            "utterance_index": 80,
+            "speaker": "Kumar",
+            "speaker_id": "SPEAKER_1",
+            "timestamp": "04:55",
+            "start": 294.62,
+            "chunk_ids": [
+              "meeting_003:w07"
+            ],
+            "quote": "Kumar, data mining decision goes to next meeting."
+          }
+        ]
+      },
+      {
+        "row_id": "R14",
+        "values": {
+          "entity": "Data mining",
+          "relation": "postponed",
+          "related_to": "Next meeting",
+          "meeting": "meeting_003",
+          "stated_at": "2026-01-27T00:04:54.620000"
+        },
+        "triple_ids": [
+          "meeting_003:t079"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_003",
+            "utterance": "meeting_003#u080",
+            "utterance_index": 80,
+            "speaker": "Kumar",
+            "speaker_id": "SPEAKER_1",
+            "timestamp": "04:55",
+            "start": 294.62,
+            "chunk_ids": [
+              "meeting_003:w08"
+            ],
+            "quote": "Kumar, data mining decision goes to next meeting."
+          }
+        ]
+      },
+      {
+        "row_id": "R15",
+        "values": {
+          "entity": "Kumar",
+          "relation": "assigned_to",
+          "related_to": "Justification for retaining data mining",
+          "meeting": "meeting_005",
+          "stated_at": "2026-02-28T00:00:10.400000"
+        },
+        "triple_ids": [
+          "meeting_005:t002"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_005",
+            "utterance": "meeting_005#u004",
+            "utterance_index": 4,
+            "speaker": "Jayashree",
+            "speaker_id": "SPEAKER_2",
+            "timestamp": "00:10",
+            "start": 10.44,
+            "chunk_ids": [
+              "meeting_005:w00"
+            ],
+            "quote": "Kumar, you were preparing a justification for retaining data mining."
+          }
+        ]
+      },
+      {
+        "row_id": "R16",
+        "values": {
+          "entity": "Kumar",
+          "relation": "discussed",
+          "related_to": "Data mining enrollment",
+          "meeting": "meeting_005",
+          "stated_at": "2026-02-28T00:00:24.200000"
+        },
+        "triple_ids": [
+          "meeting_005:t003"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_005",
+            "utterance": "meeting_005#u008",
+            "utterance_index": 8,
+            "speaker": "Kumar",
+            "speaker_id": "SPEAKER_3",
+            "timestamp": "00:24",
+            "start": 24.22,
+            "chunk_ids": [
+              "meeting_005:w00"
+            ],
+            "quote": "I pulled the enrollment data for the last five years, not two."
+          }
+        ]
+      },
+      {
+        "row_id": "R17",
+        "values": {
+          "entity": "Kumar",
+          "relation": "discussed",
+          "related_to": "Data mining content",
+          "meeting": "meeting_005",
+          "stated_at": "2026-02-28T00:00:48.900000"
+        },
+        "triple_ids": [
+          "meeting_005:t005"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_005",
+            "utterance": "meeting_005#u013",
+            "utterance_index": 13,
+            "speaker": "Kumar",
+            "speaker_id": "SPEAKER_3",
+            "timestamp": "00:49",
+            "start": 48.94,
+            "chunk_ids": [
+              "meeting_005:w00"
+            ],
+            "quote": "Which means removing data mining entirely loses content that nothing else covers."
+          }
+        ]
+      },
+      {
+        "row_id": "R18",
+        "values": {
+          "entity": "Data mining",
+          "relation": "discussed",
+          "related_to": "content coverage",
+          "meeting": "meeting_005",
+          "stated_at": "2026-02-28T00:00:48.900000"
+        },
+        "triple_ids": [
+          "meeting_005:t007"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_005",
+            "utterance": "meeting_005#u013",
+            "utterance_index": 13,
+            "speaker": "Kumar",
+            "speaker_id": "SPEAKER_3",
+            "timestamp": "00:49",
+            "start": 48.94,
+            "chunk_ids": [
+              "meeting_005:w01"
+            ],
+            "quote": "Which means removing data mining entirely loses content that nothing else covers."
+          }
+        ]
+      },
+      {
+        "row_id": "R19",
+        "values": {
+          "entity": "Kumar",
+          "relation": "proposed",
+          "related_to": "merge data mining with statistical learning into a single for credit course",
+          "meeting": "meeting_005",
+          "stated_at": "2026-02-28T00:01:09.700000"
+        },
+        "triple_ids": [
+          "meeting_005:t010"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_005",
+            "utterance": "meeting_005#u018",
+            "utterance_index": 18,
+            "speaker": "Kumar",
+            "speaker_id": "SPEAKER_3",
+            "timestamp": "01:10",
+            "start": 69.7,
+            "chunk_ids": [
+              "meeting_005:w01"
+            ],
+            "quote": "I propose we merge data mining with statistical learning into a single for credit course."
+          }
+        ]
+      },
+      {
+        "row_id": "R20",
+        "values": {
+          "entity": "data mining and statistical learning",
+          "relation": "proposed",
+          "related_to": "new course name",
+          "meeting": "meeting_005",
+          "stated_at": "2026-02-28T00:01:15.100000"
+        },
+        "triple_ids": [
+          "meeting_005:t011"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_005",
+            "utterance": "meeting_005#u019",
+            "utterance_index": 19,
+            "speaker": "Kumar",
+            "speaker_id": "SPEAKER_3",
+            "timestamp": "01:15",
+            "start": 75.14,
+            "chunk_ids": [
+              "meeting_005:w01"
+            ],
+            "quote": "Call it data mining and statistical learning."
+          }
+        ]
+      },
+      {
+        "row_id": "R21",
+        "values": {
+          "entity": "Kumar",
+          "relation": "teaches",
+          "related_to": "Data mining",
+          "meeting": "meeting_005",
+          "stated_at": "2026-02-28T00:01:44.500000"
+        },
+        "triple_ids": [
+          "meeting_005:t018"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_005",
+            "utterance": "meeting_005#u026",
+            "utterance_index": 26,
+            "speaker": "Kumar",
+            "speaker_id": "SPEAKER_3",
+            "timestamp": "01:44",
+            "start": 104.46000000000001,
+            "chunk_ids": [
+              "meeting_005:w02"
+            ],
+            "quote": "I've taught data mining since it was introduced."
+          }
+        ]
+      },
+      {
+        "row_id": "R22",
+        "values": {
+          "entity": "Jayashree",
+          "relation": "scheduled_for",
+          "related_to": "Meera and Kumar co-teach data mining and statistical learning",
+          "meeting": "meeting_005",
+          "stated_at": "2026-02-28T00:01:50.200000"
+        },
+        "triple_ids": [
+          "meeting_005:t020"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_005",
+            "utterance": "meeting_005#u028",
+            "utterance_index": 28,
+            "speaker": "Jayashree",
+            "speaker_id": "SPEAKER_2",
+            "timestamp": "01:50",
+            "start": 110.22,
+            "chunk_ids": [
+              "meeting_005:w02"
+            ],
+            "quote": "Meera and Kumar co-teach data mining and statistical learning, for credits, from the next academic year."
+          }
+        ]
+      },
+      {
+        "row_id": "R23",
+        "values": {
+          "entity": "Jayashree",
+          "relation": "decided_on",
+          "related_to": "Meera and Kumar co-teach data mining and statistical learning",
+          "meeting": "meeting_005",
+          "stated_at": "2026-02-28T00:01:50.200000"
+        },
+        "triple_ids": [
+          "meeting_005:t019"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_005",
+            "utterance": "meeting_005#u028",
+            "utterance_index": 28,
+            "speaker": "Jayashree",
+            "speaker_id": "SPEAKER_2",
+            "timestamp": "01:50",
+            "start": 110.22,
+            "chunk_ids": [
+              "meeting_005:w02"
+            ],
+            "quote": "Meera and Kumar co-teach data mining and statistical learning, for credits, from the next academic year."
+          }
+        ]
+      },
+      {
+        "row_id": "R24",
+        "values": {
+          "entity": "Jayashree",
+          "relation": "approved",
+          "related_to": "Meera and Kumar co-teach data mining and statistical learning",
+          "meeting": "meeting_005",
+          "stated_at": "2026-02-28T00:02:12.300000"
+        },
+        "triple_ids": [
+          "meeting_005:t022"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_005",
+            "utterance": "meeting_005#u034",
+            "utterance_index": 34,
+            "speaker": "Jayashree",
+            "speaker_id": "SPEAKER_2",
+            "timestamp": "02:12",
+            "start": 132.32,
+            "chunk_ids": [
+              "meeting_005:w02"
+            ],
+            "quote": "Approved."
+          }
+        ]
+      }
+    ],
+    "chunks": [
+      {
+        "chunk_id": "meeting_003:w01",
+        "meeting_id": "meeting_003",
+        "window_index": 1,
+        "start": 40.78,
+        "end": 89.14,
+        "start_ts": "00:41",
+        "end_ts": "01:29",
+        "speakers": [
+          "Keshavan",
+          "Jayashree",
+          "Priya"
+        ],
+        "utterance_start": 10,
+        "utterance_end": 25,
+        "similarity": null,
+        "source": "cited_by_rows",
+        "linked_entities": [
+          "Data mining",
+          "Jayashree",
+          "Keshavan",
+          "Priya"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_003#u010",
+            "index": 10,
+            "speaker": "Keshavan",
+            "timestamp": "00:41",
+            "text": "Jaishree, hold on."
+          },
+          {
+            "utterance": "meeting_003#u011",
+            "index": 11,
+            "speaker": "Keshavan",
+            "timestamp": "00:43",
+            "text": "Why are we removing data mining?"
+          },
+          {
+            "utterance": "meeting_003#u012",
+            "index": 12,
+            "speaker": "Keshavan",
+            "timestamp": "00:46",
+            "text": "It's a foundational course."
+          },
+          {
+            "utterance": "meeting_003#u013",
+            "index": 13,
+            "speaker": "Jayashree",
+            "timestamp": "00:49",
+            "text": "Sir, the enrollment has dropped significantly."
+          },
+          {
+            "utterance": "meeting_003#u014",
+            "index": 14,
+            "speaker": "Jayashree",
+            "timestamp": "00:53",
+            "text": "Last two years, only 11 and 14 students respectively opted for it."
+          },
+          {
+            "utterance": "meeting_003#u015",
+            "index": 15,
+            "speaker": "Keshavan",
+            "timestamp": "01:00",
+            "text": "That doesn't mean we remove it."
+          },
+          {
+            "utterance": "meeting_003#u016",
+            "index": 16,
+            "speaker": "Keshavan",
+            "timestamp": "01:02",
+            "text": "It means we improve it."
+          },
+          {
+            "utterance": "meeting_003#u017",
+            "index": 17,
+            "speaker": "Priya",
+            "timestamp": "01:05",
+            "text": "Actually, if I may."
+          },
+          {
+            "utterance": "meeting_003#u018",
+            "index": 18,
+            "speaker": "Priya",
+            "timestamp": "01:07",
+            "text": "At our institution, we had the same issue with data mining."
+          },
+          {
+            "utterance": "meeting_003#u019",
+            "index": 19,
+            "speaker": "Priya",
+            "timestamp": "01:11",
+            "text": "We merged it with the statistical learning course."
+          },
+          {
+            "utterance": "meeting_003#u020",
+            "index": 20,
+            "speaker": "Priya",
+            "timestamp": "01:15",
+            "text": "That approach worked well."
+          },
+          {
+            "utterance": "meeting_003#u021",
+            "index": 21,
+            "speaker": "Jayashree",
+            "timestamp": "01:18",
+            "text": "We considered that."
+          },
+          {
+            "utterance": "meeting_003#u022",
+            "index": 22,
+            "speaker": "Jayashree",
+            "timestamp": "01:20",
+            "text": "But we already have an advanced ML course covering similar ground."
+          },
+          {
+            "utterance": "meeting_003#u023",
+            "index": 23,
+            "speaker": "Jayashree",
+            "timestamp": "01:25",
+            "text": "Adding another would be redundant."
+          },
+          {
+            "utterance": "meeting_003#u024",
+            "index": 24,
+            "speaker": "Keshavan",
+            "timestamp": "01:28",
+            "text": "I'm not convinced."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_003:w00",
+        "meeting_id": "meeting_003",
+        "window_index": 0,
+        "start": 0.14,
+        "end": 57.9,
+        "start_ts": "00:00",
+        "end_ts": "00:58",
+        "speakers": [
+          "Kumar",
+          "Jayashree",
+          "Keshavan"
+        ],
+        "utterance_start": 0,
+        "utterance_end": 15,
+        "similarity": null,
+        "source": "cited_by_rows",
+        "linked_entities": [
+          "DEPARTMENT",
+          "Jayashree",
+          "Kumar",
+          "meeting_003"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_003#u000",
+            "index": 0,
+            "speaker": "Kumar",
+            "timestamp": "00:00",
+            "text": "All right, let's begin."
+          },
+          {
+            "utterance": "meeting_003#u001",
+            "index": 1,
+            "speaker": "Kumar",
+            "timestamp": "00:02",
+            "text": "We have 12 items on the agenda."
+          },
+          {
+            "utterance": "meeting_003#u002",
+            "index": 2,
+            "speaker": "Kumar",
+            "timestamp": "00:05",
+            "text": "I want to finish in 90 minutes."
+          },
+          {
+            "utterance": "meeting_003#u003",
+            "index": 3,
+            "speaker": "Kumar",
+            "timestamp": "00:08",
+            "text": "First item, the curriculum revision for the AI and ML program."
+          },
+          {
+            "utterance": "meeting_003#u004",
+            "index": 4,
+            "speaker": "Kumar",
+            "timestamp": "00:13",
+            "text": "Jaishree, please present."
+          },
+          {
+            "utterance": "meeting_003#u005",
+            "index": 5,
+            "speaker": "Jayashree",
+            "timestamp": "00:16",
+            "text": "Thank you, sir."
+          },
+          {
+            "utterance": "meeting_003#u006",
+            "index": 6,
+            "speaker": "Jayashree",
+            "timestamp": "00:18",
+            "text": "So, the department has proposed three major changes."
+          },
+          {
+            "utterance": "meeting_003#u007",
+            "index": 7,
+            "speaker": "Jayashree",
+            "timestamp": "00:22",
+            "text": "First, replacing the data mining elective with a new course called Applied Deep Learning."
+          },
+          {
+            "utterance": "meeting_003#u008",
+            "index": 8,
+            "speaker": "Jayashree",
+            "timestamp": "00:29",
+            "text": "Second, Updating the NLP course syllabus to include large language models."
+          },
+          {
+            "utterance": "meeting_003#u009",
+            "index": 9,
+            "speaker": "Jayashree",
+            "timestamp": "00:35",
+            "text": "Third, making machine learning a prerequisite for three advanced electives."
+          },
+          {
+            "utterance": "meeting_003#u010",
+            "index": 10,
+            "speaker": "Keshavan",
+            "timestamp": "00:41",
+            "text": "Jaishree, hold on."
+          },
+          {
+            "utterance": "meeting_003#u011",
+            "index": 11,
+            "speaker": "Keshavan",
+            "timestamp": "00:43",
+            "text": "Why are we removing data mining?"
+          },
+          {
+            "utterance": "meeting_003#u012",
+            "index": 12,
+            "speaker": "Keshavan",
+            "timestamp": "00:46",
+            "text": "It's a foundational course."
+          },
+          {
+            "utterance": "meeting_003#u013",
+            "index": 13,
+            "speaker": "Jayashree",
+            "timestamp": "00:49",
+            "text": "Sir, the enrollment has dropped significantly."
+          },
+          {
+            "utterance": "meeting_003#u014",
+            "index": 14,
+            "speaker": "Jayashree",
+            "timestamp": "00:53",
+            "text": "Last two years, only 11 and 14 students respectively opted for it."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_003:w02",
+        "meeting_id": "meeting_003",
+        "window_index": 2,
+        "start": 74.84,
+        "end": 132.64,
+        "start_ts": "01:15",
+        "end_ts": "02:13",
+        "speakers": [
+          "Priya",
+          "Jayashree",
+          "Keshavan",
+          "Kumar"
+        ],
+        "utterance_start": 20,
+        "utterance_end": 35,
+        "similarity": null,
+        "source": "cited_by_rows",
+        "linked_entities": [
+          "Jayashree",
+          "NLP update",
+          "Data mining",
+          "Advanced ML course"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_003#u020",
+            "index": 20,
+            "speaker": "Priya",
+            "timestamp": "01:15",
+            "text": "That approach worked well."
+          },
+          {
+            "utterance": "meeting_003#u021",
+            "index": 21,
+            "speaker": "Jayashree",
+            "timestamp": "01:18",
+            "text": "We considered that."
+          },
+          {
+            "utterance": "meeting_003#u022",
+            "index": 22,
+            "speaker": "Jayashree",
+            "timestamp": "01:20",
+            "text": "But we already have an advanced ML course covering similar ground."
+          },
+          {
+            "utterance": "meeting_003#u023",
+            "index": 23,
+            "speaker": "Jayashree",
+            "timestamp": "01:25",
+            "text": "Adding another would be redundant."
+          },
+          {
+            "utterance": "meeting_003#u024",
+            "index": 24,
+            "speaker": "Keshavan",
+            "timestamp": "01:28",
+            "text": "I'm not convinced."
+          },
+          {
+            "utterance": "meeting_003#u025",
+            "index": 25,
+            "speaker": "Keshavan",
+            "timestamp": "01:30",
+            "text": "Data mining covers things like association rules, frequent pattern mining."
+          },
+          {
+            "utterance": "meeting_003#u026",
+            "index": 26,
+            "speaker": "Keshavan",
+            "timestamp": "01:35",
+            "text": "Things not in standard ML courses."
+          },
+          {
+            "utterance": "meeting_003#u027",
+            "index": 27,
+            "speaker": "Kumar",
+            "timestamp": "01:39",
+            "text": "Let's table this specific point."
+          },
+          {
+            "utterance": "meeting_003#u028",
+            "index": 28,
+            "speaker": "Kumar",
+            "timestamp": "01:42",
+            "text": "Kumar, can you prepare a brief justification for keeping data mining by next meeting?"
+          },
+          {
+            "utterance": "meeting_003#u029",
+            "index": 29,
+            "speaker": "Keshavan",
+            "timestamp": "01:48",
+            "text": "Yes, I'll have it ready."
+          },
+          {
+            "utterance": "meeting_003#u030",
+            "index": 30,
+            "speaker": "Kumar",
+            "timestamp": "01:51",
+            "text": "Jaishree, continue with the other changes."
+          },
+          {
+            "utterance": "meeting_003#u031",
+            "index": 31,
+            "speaker": "Jayashree",
+            "timestamp": "01:55",
+            "text": "The NLP update."
+          },
+          {
+            "utterance": "meeting_003#u032",
+            "index": 32,
+            "speaker": "Jayashree",
+            "timestamp": "01:57",
+            "text": "We want to include a module on transformer architectures, fine-tuning, and practical deployment of language models."
+          },
+          {
+            "utterance": "meeting_003#u033",
+            "index": 33,
+            "speaker": "Jayashree",
+            "timestamp": "02:05",
+            "text": "The current syllabus stops at word embeddings and basic sequence models."
+          },
+          {
+            "utterance": "meeting_003#u034",
+            "index": 34,
+            "speaker": "Priya",
+            "timestamp": "02:11",
+            "text": "That's a reasonable update."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_003:w06",
+        "meeting_id": "meeting_003",
+        "window_index": 6,
+        "start": 223.44,
+        "end": 279.46,
+        "start_ts": "03:43",
+        "end_ts": "04:39",
+        "speakers": [
+          "Keshavan",
+          "Jayashree",
+          "Priya",
+          "Kumar"
+        ],
+        "utterance_start": 60,
+        "utterance_end": 75,
+        "similarity": null,
+        "source": "cited_by_rows",
+        "linked_entities": [
+          "Jayashree",
+          "Kumar",
+          "students currently enrolled without the prerequisite",
+          "data mining replacement"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_003#u060",
+            "index": 60,
+            "speaker": "Keshavan",
+            "timestamp": "03:43",
+            "text": "ML prerequisite might be overkill."
+          },
+          {
+            "utterance": "meeting_003#u061",
+            "index": 61,
+            "speaker": "Jayashree",
+            "timestamp": "03:47",
+            "text": "The modern computer vision curriculum is basically deep learning applied to images."
+          },
+          {
+            "utterance": "meeting_003#u062",
+            "index": 62,
+            "speaker": "Jayashree",
+            "timestamp": "03:53",
+            "text": "CNNs, vision transformers, generative models."
+          },
+          {
+            "utterance": "meeting_003#u063",
+            "index": 63,
+            "speaker": "Jayashree",
+            "timestamp": "03:57",
+            "text": "Without ML background, students can't follow."
+          },
+          {
+            "utterance": "meeting_003#u064",
+            "index": 64,
+            "speaker": "Keshavan",
+            "timestamp": "04:02",
+            "text": "Fine, I'll concede on that."
+          },
+          {
+            "utterance": "meeting_003#u065",
+            "index": 65,
+            "speaker": "Priya",
+            "timestamp": "04:05",
+            "text": "One question on implementation."
+          },
+          {
+            "utterance": "meeting_003#u066",
+            "index": 66,
+            "speaker": "Priya",
+            "timestamp": "04:08",
+            "text": "What happens to students currently enrolled without the prerequisite?"
+          },
+          {
+            "utterance": "meeting_003#u067",
+            "index": 67,
+            "speaker": "Jayashree",
+            "timestamp": "04:13",
+            "text": "Grandfathered in."
+          },
+          {
+            "utterance": "meeting_003#u068",
+            "index": 68,
+            "speaker": "Jayashree",
+            "timestamp": "04:15",
+            "text": "The prerequisite applies to batches starting next academic year."
+          },
+          {
+            "utterance": "meeting_003#u069",
+            "index": 69,
+            "speaker": "Kumar",
+            "timestamp": "04:21",
+            "text": "All right, voting on the package."
+          },
+          {
+            "utterance": "meeting_003#u070",
+            "index": 70,
+            "speaker": "Kumar",
+            "timestamp": "04:23",
+            "text": "Three changes."
+          },
+          {
+            "utterance": "meeting_003#u071",
+            "index": 71,
+            "speaker": "Kumar",
+            "timestamp": "04:25",
+            "text": "First, data mining replacement, deferred pending Qumars review."
+          },
+          {
+            "utterance": "meeting_003#u072",
+            "index": 72,
+            "speaker": "Kumar",
+            "timestamp": "04:30",
+            "text": "Second, NLP syllabus update."
+          },
+          {
+            "utterance": "meeting_003#u073",
+            "index": 73,
+            "speaker": "Kumar",
+            "timestamp": "04:34",
+            "text": "Third, prerequisite changes for advanced electives."
+          },
+          {
+            "utterance": "meeting_003#u074",
+            "index": 74,
+            "speaker": "Kumar",
+            "timestamp": "04:38",
+            "text": "All in favor of items 2 and 3."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_003:w07",
+        "meeting_id": "meeting_003",
+        "window_index": 7,
+        "start": 263.38,
+        "end": 313.64,
+        "start_ts": "04:23",
+        "end_ts": "05:14",
+        "speakers": [
+          "Kumar",
+          "Keshavan",
+          "Priya",
+          "Jayashree"
+        ],
+        "utterance_start": 70,
+        "utterance_end": 85,
+        "similarity": null,
+        "source": "cited_by_rows",
+        "linked_entities": [
+          "Kumar",
+          "NLP syllabus update",
+          "prerequisite changes for advanced electives",
+          "Jayashree"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_003#u070",
+            "index": 70,
+            "speaker": "Kumar",
+            "timestamp": "04:23",
+            "text": "Three changes."
+          },
+          {
+            "utterance": "meeting_003#u071",
+            "index": 71,
+            "speaker": "Kumar",
+            "timestamp": "04:25",
+            "text": "First, data mining replacement, deferred pending Qumars review."
+          },
+          {
+            "utterance": "meeting_003#u072",
+            "index": 72,
+            "speaker": "Kumar",
+            "timestamp": "04:30",
+            "text": "Second, NLP syllabus update."
+          },
+          {
+            "utterance": "meeting_003#u073",
+            "index": 73,
+            "speaker": "Kumar",
+            "timestamp": "04:34",
+            "text": "Third, prerequisite changes for advanced electives."
+          },
+          {
+            "utterance": "meeting_003#u074",
+            "index": 74,
+            "speaker": "Kumar",
+            "timestamp": "04:38",
+            "text": "All in favor of items 2 and 3."
+          },
+          {
+            "utterance": "meeting_003#u075",
+            "index": 75,
+            "speaker": "Keshavan",
+            "timestamp": "04:41",
+            "text": "In favor."
+          },
+          {
+            "utterance": "meeting_003#u076",
+            "index": 76,
+            "speaker": "Priya",
+            "timestamp": "04:44",
+            "text": "In favor."
+          },
+          {
+            "utterance": "meeting_003#u077",
+            "index": 77,
+            "speaker": "Jayashree",
+            "timestamp": "04:46",
+            "text": "In favor."
+          },
+          {
+            "utterance": "meeting_003#u078",
+            "index": 78,
+            "speaker": "Kumar",
+            "timestamp": "04:48",
+            "text": "Approved."
+          },
+          {
+            "utterance": "meeting_003#u079",
+            "index": 79,
+            "speaker": "Kumar",
+            "timestamp": "04:50",
+            "text": "Jaishree, please update the curriculum document and circulate by Friday."
+          },
+          {
+            "utterance": "meeting_003#u080",
+            "index": 80,
+            "speaker": "Kumar",
+            "timestamp": "04:55",
+            "text": "Kumar, data mining decision goes to next meeting."
+          },
+          {
+            "utterance": "meeting_003#u081",
+            "index": 81,
+            "speaker": "Kumar",
+            "timestamp": "04:58",
+            "text": "Moving to item 2, the capstone project framework."
+          },
+          {
+            "utterance": "meeting_003#u082",
+            "index": 82,
+            "speaker": "Jayashree",
+            "timestamp": "05:04",
+            "text": "We've revised the capstone timeline."
+          },
+          {
+            "utterance": "meeting_003#u083",
+            "index": 83,
+            "speaker": "Jayashree",
+            "timestamp": "05:07",
+            "text": "Phase 1 is now 14 weeks instead of 12."
+          },
+          {
+            "utterance": "meeting_003#u084",
+            "index": 84,
+            "speaker": "Jayashree",
+            "timestamp": "05:11",
+            "text": "Based on student feedback about workload."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_005:w02",
+        "meeting_id": "meeting_005",
+        "window_index": 2,
+        "start": 79.1,
+        "end": 132.9,
+        "start_ts": "01:19",
+        "end_ts": "02:13",
+        "speakers": [
+          "Keshavan",
+          "Jayashree",
+          "Kumar",
+          "Priya"
+        ],
+        "utterance_start": 20,
+        "utterance_end": 35,
+        "similarity": null,
+        "source": "cited_by_rows",
+        "linked_entities": [
+          "Jayashree",
+          "Meera and Kumar co-teach data mining and statistical learning",
+          "Keshavan",
+          "Kumar's coverage concern"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_005#u020",
+            "index": 20,
+            "speaker": "Keshavan",
+            "timestamp": "01:19",
+            "text": "I can work with that."
+          },
+          {
+            "utterance": "meeting_005#u021",
+            "index": 21,
+            "speaker": "Keshavan",
+            "timestamp": "01:21",
+            "text": "It solves my redundancy concern and Kumar's coverage concern."
+          },
+          {
+            "utterance": "meeting_005#u022",
+            "index": 22,
+            "speaker": "Jayashree",
+            "timestamp": "01:27",
+            "text": "Who would teach it?"
+          },
+          {
+            "utterance": "meeting_005#u023",
+            "index": 23,
+            "speaker": "Keshavan",
+            "timestamp": "01:29",
+            "text": "Mira has taught statistical learning for three years."
+          },
+          {
+            "utterance": "meeting_005#u024",
+            "index": 24,
+            "speaker": "Keshavan",
+            "timestamp": "01:33",
+            "text": "She would be the natural choice, but she's already taking the revised NLP course and two bridge sessions for the deep learning elective."
+          },
+          {
+            "utterance": "meeting_005#u025",
+            "index": 25,
+            "speaker": "Kumar",
+            "timestamp": "01:43",
+            "text": "I can co-teach."
+          },
+          {
+            "utterance": "meeting_005#u026",
+            "index": 26,
+            "speaker": "Kumar",
+            "timestamp": "01:44",
+            "text": "I've taught data mining since it was introduced."
+          },
+          {
+            "utterance": "meeting_005#u027",
+            "index": 27,
+            "speaker": "Jayashree",
+            "timestamp": "01:48",
+            "text": "Then let's do that."
+          },
+          {
+            "utterance": "meeting_005#u028",
+            "index": 28,
+            "speaker": "Jayashree",
+            "timestamp": "01:50",
+            "text": "Meera and Kumar co-teach data mining and statistical learning, for credits, from the next academic year."
+          },
+          {
+            "utterance": "meeting_005#u029",
+            "index": 29,
+            "speaker": "Jayashree",
+            "timestamp": "01:57",
+            "text": "Kumar, that reverses our January decision to replace the course."
+          },
+          {
+            "utterance": "meeting_005#u030",
+            "index": 30,
+            "speaker": "Jayashree",
+            "timestamp": "02:02",
+            "text": "I want the minutes to show that explicitly."
+          },
+          {
+            "utterance": "meeting_005#u031",
+            "index": 31,
+            "speaker": "Kumar",
+            "timestamp": "02:05",
+            "text": "Agreed."
+          },
+          {
+            "utterance": "meeting_005#u032",
+            "index": 32,
+            "speaker": "Priya",
+            "timestamp": "02:08",
+            "text": "I support it."
+          },
+          {
+            "utterance": "meeting_005#u033",
+            "index": 33,
+            "speaker": "Keshavan",
+            "timestamp": "02:10",
+            "text": "In favor."
+          },
+          {
+            "utterance": "meeting_005#u034",
+            "index": 34,
+            "speaker": "Jayashree",
+            "timestamp": "02:12",
+            "text": "Approved."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_005:w00",
+        "meeting_id": "meeting_005",
+        "window_index": 0,
+        "start": 0.22,
+        "end": 59.06,
+        "start_ts": "00:00",
+        "end_ts": "00:59",
+        "speakers": [
+          "Jayashree",
+          "Kumar",
+          "Priya",
+          "Keshavan"
+        ],
+        "utterance_start": 0,
+        "utterance_end": 15,
+        "similarity": null,
+        "source": "cited_by_rows",
+        "linked_entities": [
+          "Kumar",
+          "Jayashree",
+          "Deferred item",
+          "Three items"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_005#u000",
+            "index": 0,
+            "speaker": "Jayashree",
+            "timestamp": "00:00",
+            "text": "Good morning."
+          },
+          {
+            "utterance": "meeting_005#u001",
+            "index": 1,
+            "speaker": "Jayashree",
+            "timestamp": "00:02",
+            "text": "This is the follow-up to our January meeting."
+          },
+          {
+            "utterance": "meeting_005#u002",
+            "index": 2,
+            "speaker": "Jayashree",
+            "timestamp": "00:05",
+            "text": "We deferred one item and approved three."
+          },
+          {
+            "utterance": "meeting_005#u003",
+            "index": 3,
+            "speaker": "Jayashree",
+            "timestamp": "00:08",
+            "text": "Let's start with the deferred item."
+          },
+          {
+            "utterance": "meeting_005#u004",
+            "index": 4,
+            "speaker": "Jayashree",
+            "timestamp": "00:10",
+            "text": "Kumar, you were preparing a justification for retaining data mining."
+          },
+          {
+            "utterance": "meeting_005#u005",
+            "index": 5,
+            "speaker": "Kumar",
+            "timestamp": "00:16",
+            "text": "I was, and I've circulated it."
+          },
+          {
+            "utterance": "meeting_005#u006",
+            "index": 6,
+            "speaker": "Kumar",
+            "timestamp": "00:19",
+            "text": "My position has changed somewhat."
+          },
+          {
+            "utterance": "meeting_005#u007",
+            "index": 7,
+            "speaker": "Priya",
+            "timestamp": "00:22",
+            "text": "Changed how?"
+          },
+          {
+            "utterance": "meeting_005#u008",
+            "index": 8,
+            "speaker": "Kumar",
+            "timestamp": "00:24",
+            "text": "I pulled the enrollment data for the last five years, not two."
+          },
+          {
+            "utterance": "meeting_005#u009",
+            "index": 9,
+            "speaker": "Kumar",
+            "timestamp": "00:27",
+            "text": "11 and 14 were the last two years, but before that it was 31, 28 and 26."
+          },
+          {
+            "utterance": "meeting_005#u010",
+            "index": 10,
+            "speaker": "Kumar",
+            "timestamp": "00:36",
+            "text": "The decline is recent and it correlates exactly with when we introduced the Advanced Machine Learning elective."
+          },
+          {
+            "utterance": "meeting_005#u011",
+            "index": 11,
+            "speaker": "Keshavan",
+            "timestamp": "00:42",
+            "text": "So students are substituting, not losing interest."
+          },
+          {
+            "utterance": "meeting_005#u012",
+            "index": 12,
+            "speaker": "Kumar",
+            "timestamp": "00:47",
+            "text": "That's my reading."
+          },
+          {
+            "utterance": "meeting_005#u013",
+            "index": 13,
+            "speaker": "Kumar",
+            "timestamp": "00:49",
+            "text": "Which means removing data mining entirely loses content that nothing else covers."
+          },
+          {
+            "utterance": "meeting_005#u014",
+            "index": 14,
+            "speaker": "Kumar",
+            "timestamp": "00:54",
+            "text": "Association rules, frequent pattern mining, anomaly detection on transactional data."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_005:w01",
+        "meeting_id": "meeting_005",
+        "window_index": 1,
+        "start": 35.5,
+        "end": 100.82,
+        "start_ts": "00:36",
+        "end_ts": "01:41",
+        "speakers": [
+          "Kumar",
+          "Keshavan",
+          "Priya",
+          "Jayashree"
+        ],
+        "utterance_start": 10,
+        "utterance_end": 25,
+        "similarity": null,
+        "source": "cited_by_rows",
+        "linked_entities": [
+          "Meera",
+          "Kumar",
+          "Keshavan",
+          "Advanced Machine Learning elective"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_005#u010",
+            "index": 10,
+            "speaker": "Kumar",
+            "timestamp": "00:36",
+            "text": "The decline is recent and it correlates exactly with when we introduced the Advanced Machine Learning elective."
+          },
+          {
+            "utterance": "meeting_005#u011",
+            "index": 11,
+            "speaker": "Keshavan",
+            "timestamp": "00:42",
+            "text": "So students are substituting, not losing interest."
+          },
+          {
+            "utterance": "meeting_005#u012",
+            "index": 12,
+            "speaker": "Kumar",
+            "timestamp": "00:47",
+            "text": "That's my reading."
+          },
+          {
+            "utterance": "meeting_005#u013",
+            "index": 13,
+            "speaker": "Kumar",
+            "timestamp": "00:49",
+            "text": "Which means removing data mining entirely loses content that nothing else covers."
+          },
+          {
+            "utterance": "meeting_005#u014",
+            "index": 14,
+            "speaker": "Kumar",
+            "timestamp": "00:54",
+            "text": "Association rules, frequent pattern mining, anomaly detection on transactional data."
+          },
+          {
+            "utterance": "meeting_005#u015",
+            "index": 15,
+            "speaker": "Priya",
+            "timestamp": "01:01",
+            "text": "This is what I suggested in January."
+          },
+          {
+            "utterance": "meeting_005#u016",
+            "index": 16,
+            "speaker": "Priya",
+            "timestamp": "01:04",
+            "text": "Merge rather than remove."
+          },
+          {
+            "utterance": "meeting_005#u017",
+            "index": 17,
+            "speaker": "Kumar",
+            "timestamp": "01:07",
+            "text": "Yes, and I now agree with Priya."
+          },
+          {
+            "utterance": "meeting_005#u018",
+            "index": 18,
+            "speaker": "Kumar",
+            "timestamp": "01:10",
+            "text": "I propose we merge data mining with statistical learning into a single for credit course."
+          },
+          {
+            "utterance": "meeting_005#u019",
+            "index": 19,
+            "speaker": "Kumar",
+            "timestamp": "01:15",
+            "text": "Call it data mining and statistical learning."
+          },
+          {
+            "utterance": "meeting_005#u020",
+            "index": 20,
+            "speaker": "Keshavan",
+            "timestamp": "01:19",
+            "text": "I can work with that."
+          },
+          {
+            "utterance": "meeting_005#u021",
+            "index": 21,
+            "speaker": "Keshavan",
+            "timestamp": "01:21",
+            "text": "It solves my redundancy concern and Kumar's coverage concern."
+          },
+          {
+            "utterance": "meeting_005#u022",
+            "index": 22,
+            "speaker": "Jayashree",
+            "timestamp": "01:27",
+            "text": "Who would teach it?"
+          },
+          {
+            "utterance": "meeting_005#u023",
+            "index": 23,
+            "speaker": "Keshavan",
+            "timestamp": "01:29",
+            "text": "Mira has taught statistical learning for three years."
+          },
+          {
+            "utterance": "meeting_005#u024",
+            "index": 24,
+            "speaker": "Keshavan",
+            "timestamp": "01:33",
+            "text": "She would be the natural choice, but she's already taking the revised NLP course and two bridge sessions for the deep learning elective."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_001:w06",
+        "meeting_id": "meeting_001",
+        "window_index": 6,
+        "start": 196.74,
+        "end": 244.8,
+        "start_ts": "03:17",
+        "end_ts": "04:05",
+        "speakers": [
+          "Jayashree",
+          "Meera",
+          "Pavan",
+          "Ramesh"
+        ],
+        "utterance_start": 60,
+        "utterance_end": 75,
+        "similarity": 0.4016,
+        "source": "retrieval",
+        "linked_entities": [
+          "Pavan",
+          "current teams",
+          "Mock interviews",
+          "Extension"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_001#u060",
+            "index": 60,
+            "speaker": "Jayashree",
+            "timestamp": "03:17",
+            "text": "Yes, current teams get the extension."
+          },
+          {
+            "utterance": "meeting_001#u061",
+            "index": 61,
+            "speaker": "Jayashree",
+            "timestamp": "03:20",
+            "text": "Their new deadline is December 22nd instead of December 8th."
+          },
+          {
+            "utterance": "meeting_001#u062",
+            "index": 62,
+            "speaker": "Meera",
+            "timestamp": "03:24",
+            "text": "I'll announce this in my Phase 1 class tomorrow."
+          },
+          {
+            "utterance": "meeting_001#u063",
+            "index": 63,
+            "speaker": "Jayashree",
+            "timestamp": "03:30",
+            "text": "Thank you."
+          },
+          {
+            "utterance": "meeting_001#u064",
+            "index": 64,
+            "speaker": "Jayashree",
+            "timestamp": "03:32",
+            "text": "Last item."
+          },
+          {
+            "utterance": "meeting_001#u065",
+            "index": 65,
+            "speaker": "Jayashree",
+            "timestamp": "03:33",
+            "text": "The TCS Campus recruitment is confirmed for January 8th."
+          },
+          {
+            "utterance": "meeting_001#u066",
+            "index": 66,
+            "speaker": "Jayashree",
+            "timestamp": "03:38",
+            "text": "Pavan, you're handling logistics?"
+          },
+          {
+            "utterance": "meeting_001#u067",
+            "index": 67,
+            "speaker": "Pavan",
+            "timestamp": "03:42",
+            "text": "Yes."
+          },
+          {
+            "utterance": "meeting_001#u068",
+            "index": 68,
+            "speaker": "Pavan",
+            "timestamp": "03:43",
+            "text": "Booking the seminar hall is done."
+          },
+          {
+            "utterance": "meeting_001#u069",
+            "index": 69,
+            "speaker": "Pavan",
+            "timestamp": "03:46",
+            "text": "Online assessment will use the new computer lab."
+          },
+          {
+            "utterance": "meeting_001#u070",
+            "index": 70,
+            "speaker": "Pavan",
+            "timestamp": "03:50",
+            "text": "We need about 200 seats."
+          },
+          {
+            "utterance": "meeting_001#u071",
+            "index": 71,
+            "speaker": "Pavan",
+            "timestamp": "03:52",
+            "text": "I'm coordinating with the placement cell."
+          },
+          {
+            "utterance": "meeting_001#u072",
+            "index": 72,
+            "speaker": "Ramesh",
+            "timestamp": "03:56",
+            "text": "Are we running mock interviews beforehand?"
+          },
+          {
+            "utterance": "meeting_001#u073",
+            "index": 73,
+            "speaker": "Pavan",
+            "timestamp": "04:00",
+            "text": "Planning two sessions."
+          },
+          {
+            "utterance": "meeting_001#u074",
+            "index": 74,
+            "speaker": "Pavan",
+            "timestamp": "04:02",
+            "text": "One on December 20 for aptitude and technical."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_001:w04",
+        "meeting_id": "meeting_001",
+        "window_index": 4,
+        "start": 135.76,
+        "end": 179.98,
+        "start_ts": "02:16",
+        "end_ts": "03:00",
+        "speakers": [
+          "Ramesh",
+          "Jayashree",
+          "Meera"
+        ],
+        "utterance_start": 40,
+        "utterance_end": 55,
+        "similarity": 0.3669,
+        "source": "retrieval",
+        "linked_entities": [
+          "Jayashree",
+          "Meera",
+          "phase one deadline",
+          "capstone workload"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_001#u040",
+            "index": 40,
+            "speaker": "Ramesh",
+            "timestamp": "02:16",
+            "text": "Will do."
+          },
+          {
+            "utterance": "meeting_001#u041",
+            "index": 41,
+            "speaker": "Jayashree",
+            "timestamp": "02:18",
+            "text": "Third item."
+          },
+          {
+            "utterance": "meeting_001#u042",
+            "index": 42,
+            "speaker": "Jayashree",
+            "timestamp": "02:20",
+            "text": "Student complains about the capstone workload."
+          },
+          {
+            "utterance": "meeting_001#u043",
+            "index": 43,
+            "speaker": "Jayashree",
+            "timestamp": "02:24",
+            "text": "I've received emails from four teams saying the phase one deadline is too tight."
+          },
+          {
+            "utterance": "meeting_001#u044",
+            "index": 44,
+            "speaker": "Jayashree",
+            "timestamp": "02:29",
+            "text": "Thoughts?"
+          },
+          {
+            "utterance": "meeting_001#u045",
+            "index": 45,
+            "speaker": "Meera",
+            "timestamp": "02:32",
+            "text": "I've heard similar concerns."
+          },
+          {
+            "utterance": "meeting_001#u046",
+            "index": 46,
+            "speaker": "Meera",
+            "timestamp": "02:34",
+            "text": "The 12-week timeline assumes teams already have their topics finalized."
+          },
+          {
+            "utterance": "meeting_001#u047",
+            "index": 47,
+            "speaker": "Meera",
+            "timestamp": "02:39",
+            "text": "which isn't always the case."
+          },
+          {
+            "utterance": "meeting_001#u048",
+            "index": 48,
+            "speaker": "Ramesh",
+            "timestamp": "02:42",
+            "text": "What if we extended it to 14 weeks?"
+          },
+          {
+            "utterance": "meeting_001#u049",
+            "index": 49,
+            "speaker": "Ramesh",
+            "timestamp": "02:45",
+            "text": "That gives them to more weeks for the literature survey phase."
+          },
+          {
+            "utterance": "meeting_001#u050",
+            "index": 50,
+            "speaker": "Jayashree",
+            "timestamp": "02:50",
+            "text": "That's reasonable."
+          },
+          {
+            "utterance": "meeting_001#u051",
+            "index": 51,
+            "speaker": "Jayashree",
+            "timestamp": "02:53",
+            "text": "Any objections?"
+          },
+          {
+            "utterance": "meeting_001#u052",
+            "index": 52,
+            "speaker": "Jayashree",
+            "timestamp": "02:55",
+            "text": "No?"
+          },
+          {
+            "utterance": "meeting_001#u053",
+            "index": 53,
+            "speaker": "Jayashree",
+            "timestamp": "02:56",
+            "text": "Then it's decided."
+          },
+          {
+            "utterance": "meeting_001#u054",
+            "index": 54,
+            "speaker": "Jayashree",
+            "timestamp": "02:58",
+            "text": "Phase 1 is now 14 weeks."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_001:w00",
+        "meeting_id": "meeting_001",
+        "window_index": 0,
+        "start": 0.3,
+        "end": 51.48,
+        "start_ts": "00:00",
+        "end_ts": "00:51",
+        "speakers": [
+          "Jayashree",
+          "Ramesh",
+          "Meera"
+        ],
+        "utterance_start": 0,
+        "utterance_end": 15,
+        "similarity": 0.3656,
+        "source": "retrieval",
+        "linked_entities": [
+          "Applied Deep Learning",
+          "Ramesh",
+          "Sixth semester",
+          "Machine Learning"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_001#u000",
+            "index": 0,
+            "speaker": "Jayashree",
+            "timestamp": "00:00",
+            "text": "Good morning, everyone."
+          },
+          {
+            "utterance": "meeting_001#u001",
+            "index": 1,
+            "speaker": "Jayashree",
+            "timestamp": "00:03",
+            "text": "Thanks for making it on short notice."
+          },
+          {
+            "utterance": "meeting_001#u002",
+            "index": 2,
+            "speaker": "Jayashree",
+            "timestamp": "00:06",
+            "text": "We have four items on the agenda today."
+          },
+          {
+            "utterance": "meeting_001#u003",
+            "index": 3,
+            "speaker": "Jayashree",
+            "timestamp": "00:09",
+            "text": "Let's get started with the new elective proposal from Ramesh."
+          },
+          {
+            "utterance": "meeting_001#u004",
+            "index": 4,
+            "speaker": "Ramesh",
+            "timestamp": "00:14",
+            "text": "Thank you, ma'am."
+          },
+          {
+            "utterance": "meeting_001#u005",
+            "index": 5,
+            "speaker": "Ramesh",
+            "timestamp": "00:16",
+            "text": "So, I've drafted the syllabus for Applied Deep Learning."
+          },
+          {
+            "utterance": "meeting_001#u006",
+            "index": 6,
+            "speaker": "Ramesh",
+            "timestamp": "00:21",
+            "text": "The course code will be UE24AM350A."
+          },
+          {
+            "utterance": "meeting_001#u007",
+            "index": 7,
+            "speaker": "Ramesh",
+            "timestamp": "00:26",
+            "text": "I'm proposing it as a sixth semester elective."
+          },
+          {
+            "utterance": "meeting_001#u008",
+            "index": 8,
+            "speaker": "Ramesh",
+            "timestamp": "00:29",
+            "text": "with machine learning as the prerequisite."
+          },
+          {
+            "utterance": "meeting_001#u009",
+            "index": 9,
+            "speaker": "Meera",
+            "timestamp": "00:33",
+            "text": "Ramesh, quick question."
+          },
+          {
+            "utterance": "meeting_001#u010",
+            "index": 10,
+            "speaker": "Meera",
+            "timestamp": "00:36",
+            "text": "How does this overlap with my NLP course?"
+          },
+          {
+            "utterance": "meeting_001#u011",
+            "index": 11,
+            "speaker": "Meera",
+            "timestamp": "00:39",
+            "text": "We both cover transformers."
+          },
+          {
+            "utterance": "meeting_001#u012",
+            "index": 12,
+            "speaker": "Ramesh",
+            "timestamp": "00:43",
+            "text": "That's a fair concern."
+          },
+          {
+            "utterance": "meeting_001#u013",
+            "index": 13,
+            "speaker": "Ramesh",
+            "timestamp": "00:45",
+            "text": "I was thinking we could split it."
+          },
+          {
+            "utterance": "meeting_001#u014",
+            "index": 14,
+            "speaker": "Ramesh",
+            "timestamp": "00:48",
+            "text": "I'll focus on vision transformers and image generation."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_001:w07",
+        "meeting_id": "meeting_001",
+        "window_index": 7,
+        "start": 229.66,
+        "end": 273.28,
+        "start_ts": "03:50",
+        "end_ts": "04:33",
+        "speakers": [
+          "Pavan",
+          "Ramesh",
+          "Jayashree"
+        ],
+        "utterance_start": 70,
+        "utterance_end": 85,
+        "similarity": 0.3388,
+        "source": "retrieval",
+        "linked_entities": [
+          "Pavan",
+          "coordinating with the placement cell",
+          "Mock interviews",
+          "Jayashree"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_001#u070",
+            "index": 70,
+            "speaker": "Pavan",
+            "timestamp": "03:50",
+            "text": "We need about 200 seats."
+          },
+          {
+            "utterance": "meeting_001#u071",
+            "index": 71,
+            "speaker": "Pavan",
+            "timestamp": "03:52",
+            "text": "I'm coordinating with the placement cell."
+          },
+          {
+            "utterance": "meeting_001#u072",
+            "index": 72,
+            "speaker": "Ramesh",
+            "timestamp": "03:56",
+            "text": "Are we running mock interviews beforehand?"
+          },
+          {
+            "utterance": "meeting_001#u073",
+            "index": 73,
+            "speaker": "Pavan",
+            "timestamp": "04:00",
+            "text": "Planning two sessions."
+          },
+          {
+            "utterance": "meeting_001#u074",
+            "index": 74,
+            "speaker": "Pavan",
+            "timestamp": "04:02",
+            "text": "One on December 20 for aptitude and technical."
+          },
+          {
+            "utterance": "meeting_001#u075",
+            "index": 75,
+            "speaker": "Pavan",
+            "timestamp": "04:06",
+            "text": "Another on December 27 for HR rounds."
+          },
+          {
+            "utterance": "meeting_001#u076",
+            "index": 76,
+            "speaker": "Pavan",
+            "timestamp": "04:10",
+            "text": "Both sessions are mandatory for students who registered."
+          },
+          {
+            "utterance": "meeting_001#u077",
+            "index": 77,
+            "speaker": "Jayashree",
+            "timestamp": "04:14",
+            "text": "Good."
+          },
+          {
+            "utterance": "meeting_001#u078",
+            "index": 78,
+            "speaker": "Jayashree",
+            "timestamp": "04:15",
+            "text": "Make sure the mentor assignments are finalized by next week."
+          },
+          {
+            "utterance": "meeting_001#u079",
+            "index": 79,
+            "speaker": "Jayashree",
+            "timestamp": "04:20",
+            "text": "Ramesh, your mentoring batch, eh?"
+          },
+          {
+            "utterance": "meeting_001#u080",
+            "index": 80,
+            "speaker": "Ramesh",
+            "timestamp": "04:24",
+            "text": "Yes."
+          },
+          {
+            "utterance": "meeting_001#u081",
+            "index": 81,
+            "speaker": "Ramesh",
+            "timestamp": "04:24",
+            "text": "12 students."
+          },
+          {
+            "utterance": "meeting_001#u082",
+            "index": 82,
+            "speaker": "Ramesh",
+            "timestamp": "04:27",
+            "text": "I've already met them once."
+          },
+          {
+            "utterance": "meeting_001#u083",
+            "index": 83,
+            "speaker": "Jayashree",
+            "timestamp": "04:31",
+            "text": "Excellent."
+          },
+          {
+            "utterance": "meeting_001#u084",
+            "index": 84,
+            "speaker": "Jayashree",
+            "timestamp": "04:32",
+            "text": "Any other business?"
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_001:w05",
+        "meeting_id": "meeting_001",
+        "window_index": 5,
+        "start": 170.5,
+        "end": 212.32,
+        "start_ts": "02:50",
+        "end_ts": "03:32",
+        "speakers": [
+          "Jayashree",
+          "Pavan",
+          "Meera"
+        ],
+        "utterance_start": 50,
+        "utterance_end": 65,
+        "similarity": 0.3282,
+        "source": "retrieval",
+        "linked_entities": [
+          "Phase 1",
+          "Dr. Tetna",
+          "current teams",
+          "14 weeks"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_001#u050",
+            "index": 50,
+            "speaker": "Jayashree",
+            "timestamp": "02:50",
+            "text": "That's reasonable."
+          },
+          {
+            "utterance": "meeting_001#u051",
+            "index": 51,
+            "speaker": "Jayashree",
+            "timestamp": "02:53",
+            "text": "Any objections?"
+          },
+          {
+            "utterance": "meeting_001#u052",
+            "index": 52,
+            "speaker": "Jayashree",
+            "timestamp": "02:55",
+            "text": "No?"
+          },
+          {
+            "utterance": "meeting_001#u053",
+            "index": 53,
+            "speaker": "Jayashree",
+            "timestamp": "02:56",
+            "text": "Then it's decided."
+          },
+          {
+            "utterance": "meeting_001#u054",
+            "index": 54,
+            "speaker": "Jayashree",
+            "timestamp": "02:58",
+            "text": "Phase 1 is now 14 weeks."
+          },
+          {
+            "utterance": "meeting_001#u055",
+            "index": 55,
+            "speaker": "Jayashree",
+            "timestamp": "03:01",
+            "text": "I'll notify Dr."
+          },
+          {
+            "utterance": "meeting_001#u056",
+            "index": 56,
+            "speaker": "Jayashree",
+            "timestamp": "03:02",
+            "text": "Tetna who handles the capstone coordination and she can update the handbook."
+          },
+          {
+            "utterance": "meeting_001#u057",
+            "index": 57,
+            "speaker": "Pavan",
+            "timestamp": "03:09",
+            "text": "What about teens already in progress?"
+          },
+          {
+            "utterance": "meeting_001#u058",
+            "index": 58,
+            "speaker": "Pavan",
+            "timestamp": "03:11",
+            "text": "Does this apply to them retroactively?"
+          },
+          {
+            "utterance": "meeting_001#u059",
+            "index": 59,
+            "speaker": "Jayashree",
+            "timestamp": "03:15",
+            "text": "Good point."
+          },
+          {
+            "utterance": "meeting_001#u060",
+            "index": 60,
+            "speaker": "Jayashree",
+            "timestamp": "03:17",
+            "text": "Yes, current teams get the extension."
+          },
+          {
+            "utterance": "meeting_001#u061",
+            "index": 61,
+            "speaker": "Jayashree",
+            "timestamp": "03:20",
+            "text": "Their new deadline is December 22nd instead of December 8th."
+          },
+          {
+            "utterance": "meeting_001#u062",
+            "index": 62,
+            "speaker": "Meera",
+            "timestamp": "03:24",
+            "text": "I'll announce this in my Phase 1 class tomorrow."
+          },
+          {
+            "utterance": "meeting_001#u063",
+            "index": 63,
+            "speaker": "Jayashree",
+            "timestamp": "03:30",
+            "text": "Thank you."
+          },
+          {
+            "utterance": "meeting_001#u064",
+            "index": 64,
+            "speaker": "Jayashree",
+            "timestamp": "03:32",
+            "text": "Last item."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_002:w10",
+        "meeting_id": "meeting_002",
+        "window_index": 10,
+        "start": 338.62,
+        "end": 367.28,
+        "start_ts": "05:39",
+        "end_ts": "06:07",
+        "speakers": [
+          "Jayashree",
+          "Meera"
+        ],
+        "utterance_start": 100,
+        "utterance_end": 110,
+        "similarity": 0.38,
+        "source": "retrieval",
+        "linked_entities": [
+          "Jayashree",
+          "NLP and AI course pages",
+          "Meera",
+          "updated content"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_002#u100",
+            "index": 100,
+            "speaker": "Jayashree",
+            "timestamp": "05:39",
+            "text": "We need it ready before February when admission queries pick up."
+          },
+          {
+            "utterance": "meeting_002#u101",
+            "index": 101,
+            "speaker": "Jayashree",
+            "timestamp": "05:43",
+            "text": "Meera, can you coordinate with them on the NLP and AI course pages?"
+          },
+          {
+            "utterance": "meeting_002#u102",
+            "index": 102,
+            "speaker": "Meera",
+            "timestamp": "05:49",
+            "text": "Yes."
+          },
+          {
+            "utterance": "meeting_002#u103",
+            "index": 103,
+            "speaker": "Meera",
+            "timestamp": "05:51",
+            "text": "I'll give them the updated content by end of this week."
+          },
+          {
+            "utterance": "meeting_002#u104",
+            "index": 104,
+            "speaker": "Jayashree",
+            "timestamp": "05:55",
+            "text": "Great!"
+          },
+          {
+            "utterance": "meeting_002#u105",
+            "index": 105,
+            "speaker": "Jayashree",
+            "timestamp": "05:57",
+            "text": "Anything else?"
+          },
+          {
+            "utterance": "meeting_002#u106",
+            "index": 106,
+            "speaker": "Jayashree",
+            "timestamp": "05:59",
+            "text": "No?"
+          },
+          {
+            "utterance": "meeting_002#u107",
+            "index": 107,
+            "speaker": "Jayashree",
+            "timestamp": "06:00",
+            "text": "Let's wrap up."
+          },
+          {
+            "utterance": "meeting_002#u108",
+            "index": 108,
+            "speaker": "Jayashree",
+            "timestamp": "06:02",
+            "text": "Next meeting, February 2nd."
+          },
+          {
+            "utterance": "meeting_002#u109",
+            "index": 109,
+            "speaker": "Jayashree",
+            "timestamp": "06:05",
+            "text": "Thank you, everyone."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_002:w09",
+        "meeting_id": "meeting_002",
+        "window_index": 9,
+        "start": 307.32,
+        "end": 355.76,
+        "start_ts": "05:07",
+        "end_ts": "05:56",
+        "speakers": [
+          "Pavan",
+          "Jayashree",
+          "Ramesh",
+          "Meera"
+        ],
+        "utterance_start": 90,
+        "utterance_end": 105,
+        "similarity": 0.3703,
+        "source": "retrieval",
+        "linked_entities": [
+          "Update department website content",
+          "Jayashree",
+          "Meera",
+          "Provide updated content to student assistants"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_002#u090",
+            "index": 90,
+            "speaker": "Pavan",
+            "timestamp": "05:07",
+            "text": "I'll call them tomorrow."
+          },
+          {
+            "utterance": "meeting_002#u091",
+            "index": 91,
+            "speaker": "Jayashree",
+            "timestamp": "05:10",
+            "text": "One more item."
+          },
+          {
+            "utterance": "meeting_002#u092",
+            "index": 92,
+            "speaker": "Jayashree",
+            "timestamp": "05:12",
+            "text": "The department website hasn't been updated since last year."
+          },
+          {
+            "utterance": "meeting_002#u093",
+            "index": 93,
+            "speaker": "Jayashree",
+            "timestamp": "05:17",
+            "text": "Faculty profiles are outdated."
+          },
+          {
+            "utterance": "meeting_002#u094",
+            "index": 94,
+            "speaker": "Jayashree",
+            "timestamp": "05:20",
+            "text": "Course pages show old syllabi."
+          },
+          {
+            "utterance": "meeting_002#u095",
+            "index": 95,
+            "speaker": "Jayashree",
+            "timestamp": "05:23",
+            "text": "This looks bad during admission season."
+          },
+          {
+            "utterance": "meeting_002#u096",
+            "index": 96,
+            "speaker": "Ramesh",
+            "timestamp": "05:27",
+            "text": "I can assign two of my student assistants to update the content."
+          },
+          {
+            "utterance": "meeting_002#u097",
+            "index": 97,
+            "speaker": "Ramesh",
+            "timestamp": "05:31",
+            "text": "They're good at web stuff."
+          },
+          {
+            "utterance": "meeting_002#u098",
+            "index": 98,
+            "speaker": "Ramesh",
+            "timestamp": "05:34",
+            "text": "Should take three weeks."
+          },
+          {
+            "utterance": "meeting_002#u099",
+            "index": 99,
+            "speaker": "Jayashree",
+            "timestamp": "05:37",
+            "text": "Please do."
+          },
+          {
+            "utterance": "meeting_002#u100",
+            "index": 100,
+            "speaker": "Jayashree",
+            "timestamp": "05:39",
+            "text": "We need it ready before February when admission queries pick up."
+          },
+          {
+            "utterance": "meeting_002#u101",
+            "index": 101,
+            "speaker": "Jayashree",
+            "timestamp": "05:43",
+            "text": "Meera, can you coordinate with them on the NLP and AI course pages?"
+          },
+          {
+            "utterance": "meeting_002#u102",
+            "index": 102,
+            "speaker": "Meera",
+            "timestamp": "05:49",
+            "text": "Yes."
+          },
+          {
+            "utterance": "meeting_002#u103",
+            "index": 103,
+            "speaker": "Meera",
+            "timestamp": "05:51",
+            "text": "I'll give them the updated content by end of this week."
+          },
+          {
+            "utterance": "meeting_002#u104",
+            "index": 104,
+            "speaker": "Jayashree",
+            "timestamp": "05:55",
+            "text": "Great!"
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_002:w01",
+        "meeting_id": "meeting_002",
+        "window_index": 1,
+        "start": 33.96,
+        "end": 81.88,
+        "start_ts": "00:34",
+        "end_ts": "01:22",
+        "speakers": [
+          "Ramesh",
+          "Meera",
+          "Jayashree",
+          "Pavan"
+        ],
+        "utterance_start": 10,
+        "utterance_end": 25,
+        "similarity": 0.3696,
+        "source": "retrieval",
+        "linked_entities": [
+          "Ramesh",
+          "Mini project on deep learning model deployment",
+          "Jayashree",
+          "Lab upgrade"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_002#u010",
+            "index": 10,
+            "speaker": "Ramesh",
+            "timestamp": "00:34",
+            "text": "A mini project worth 30%."
+          },
+          {
+            "utterance": "meeting_002#u011",
+            "index": 11,
+            "speaker": "Ramesh",
+            "timestamp": "00:37",
+            "text": "Students deploy a deep learning model to production."
+          },
+          {
+            "utterance": "meeting_002#u012",
+            "index": 12,
+            "speaker": "Ramesh",
+            "timestamp": "00:41",
+            "text": "Maybe on AWS free tier or Google Cloud."
+          },
+          {
+            "utterance": "meeting_002#u013",
+            "index": 13,
+            "speaker": "Ramesh",
+            "timestamp": "00:46",
+            "text": "It tests practical skills better than an exam."
+          },
+          {
+            "utterance": "meeting_002#u014",
+            "index": 14,
+            "speaker": "Meera",
+            "timestamp": "00:50",
+            "text": "That's a good idea."
+          },
+          {
+            "utterance": "meeting_002#u015",
+            "index": 15,
+            "speaker": "Meera",
+            "timestamp": "00:53",
+            "text": "My students keep complaining that exams don't reflect real work."
+          },
+          {
+            "utterance": "meeting_002#u016",
+            "index": 16,
+            "speaker": "Jayashree",
+            "timestamp": "00:58",
+            "text": "Approved."
+          },
+          {
+            "utterance": "meeting_002#u017",
+            "index": 17,
+            "speaker": "Jayashree",
+            "timestamp": "01:00",
+            "text": "Revise the assessment breakdown and resubmit."
+          },
+          {
+            "utterance": "meeting_002#u018",
+            "index": 18,
+            "speaker": "Jayashree",
+            "timestamp": "01:03",
+            "text": "When's the next BOS meeting?"
+          },
+          {
+            "utterance": "meeting_002#u019",
+            "index": 19,
+            "speaker": "Ramesh",
+            "timestamp": "01:07",
+            "text": "Two weeks from now."
+          },
+          {
+            "utterance": "meeting_002#u020",
+            "index": 20,
+            "speaker": "Ramesh",
+            "timestamp": "01:09",
+            "text": "I'll have the revision ready."
+          },
+          {
+            "utterance": "meeting_002#u021",
+            "index": 21,
+            "speaker": "Jayashree",
+            "timestamp": "01:12",
+            "text": "Good."
+          },
+          {
+            "utterance": "meeting_002#u022",
+            "index": 22,
+            "speaker": "Jayashree",
+            "timestamp": "01:13",
+            "text": "Avan, the lab upgrade."
+          },
+          {
+            "utterance": "meeting_002#u023",
+            "index": 23,
+            "speaker": "Pavan",
+            "timestamp": "01:16",
+            "text": "Ma'am, there's a problem."
+          },
+          {
+            "utterance": "meeting_002#u024",
+            "index": 24,
+            "speaker": "Pavan",
+            "timestamp": "01:18",
+            "text": "The GPU prices have gone up significantly in the last two weeks."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_002:w06",
+        "meeting_id": "meeting_002",
+        "window_index": 6,
+        "start": 206.76,
+        "end": 250.18,
+        "start_ts": "03:27",
+        "end_ts": "04:10",
+        "speakers": [
+          "Meera",
+          "Ramesh",
+          "Jayashree",
+          "Pavan"
+        ],
+        "utterance_start": 60,
+        "utterance_end": 75,
+        "similarity": 0.3544,
+        "source": "retrieval",
+        "linked_entities": [
+          "Pavan",
+          "Meera",
+          "send the notice",
+          "Feedback"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_002#u060",
+            "index": 60,
+            "speaker": "Meera",
+            "timestamp": "03:27",
+            "text": "I'll send the notice this afternoon."
+          },
+          {
+            "utterance": "meeting_002#u061",
+            "index": 61,
+            "speaker": "Ramesh",
+            "timestamp": "03:30",
+            "text": "What about teams that have submitted already?"
+          },
+          {
+            "utterance": "meeting_002#u062",
+            "index": 62,
+            "speaker": "Ramesh",
+            "timestamp": "03:34",
+            "text": "Are they getting feedback?"
+          },
+          {
+            "utterance": "meeting_002#u063",
+            "index": 63,
+            "speaker": "Meera",
+            "timestamp": "03:37",
+            "text": "Yes."
+          },
+          {
+            "utterance": "meeting_002#u064",
+            "index": 64,
+            "speaker": "Meera",
+            "timestamp": "03:38",
+            "text": "I'm reviewing 8 submissions this week."
+          },
+          {
+            "utterance": "meeting_002#u065",
+            "index": 65,
+            "speaker": "Meera",
+            "timestamp": "03:41",
+            "text": "Feedback goes out by Friday."
+          },
+          {
+            "utterance": "meeting_002#u066",
+            "index": 66,
+            "speaker": "Jayashree",
+            "timestamp": "03:45",
+            "text": "Bhavan, the TCS Drive update."
+          },
+          {
+            "utterance": "meeting_002#u067",
+            "index": 67,
+            "speaker": "Pavan",
+            "timestamp": "03:48",
+            "text": "The TCS drive is done."
+          },
+          {
+            "utterance": "meeting_002#u068",
+            "index": 68,
+            "speaker": "Pavan",
+            "timestamp": "03:51",
+            "text": "Happened on the 8th as planned."
+          },
+          {
+            "utterance": "meeting_002#u069",
+            "index": 69,
+            "speaker": "Pavan",
+            "timestamp": "03:52",
+            "text": "42 students appeared."
+          },
+          {
+            "utterance": "meeting_002#u070",
+            "index": 70,
+            "speaker": "Pavan",
+            "timestamp": "03:55",
+            "text": "18 cleared the technical round."
+          },
+          {
+            "utterance": "meeting_002#u071",
+            "index": 71,
+            "speaker": "Pavan",
+            "timestamp": "03:59",
+            "text": "Final results announced last Monday."
+          },
+          {
+            "utterance": "meeting_002#u072",
+            "index": 72,
+            "speaker": "Pavan",
+            "timestamp": "04:01",
+            "text": "12 offers extended."
+          },
+          {
+            "utterance": "meeting_002#u073",
+            "index": 73,
+            "speaker": "Ramesh",
+            "timestamp": "04:03",
+            "text": "12 offers out of 42."
+          },
+          {
+            "utterance": "meeting_002#u074",
+            "index": 74,
+            "speaker": "Ramesh",
+            "timestamp": "04:08",
+            "text": "That's a 28% conversion."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_002:w07",
+        "meeting_id": "meeting_002",
+        "window_index": 7,
+        "start": 235.04,
+        "end": 289.7,
+        "start_ts": "03:55",
+        "end_ts": "04:50",
+        "speakers": [
+          "Pavan",
+          "Ramesh",
+          "Meera",
+          "Jayashree"
+        ],
+        "utterance_start": 70,
+        "utterance_end": 85,
+        "similarity": 0.3482,
+        "source": "retrieval",
+        "linked_entities": [
+          "Pavan",
+          "Ramesh",
+          "Jayashree",
+          "offers"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_002#u070",
+            "index": 70,
+            "speaker": "Pavan",
+            "timestamp": "03:55",
+            "text": "18 cleared the technical round."
+          },
+          {
+            "utterance": "meeting_002#u071",
+            "index": 71,
+            "speaker": "Pavan",
+            "timestamp": "03:59",
+            "text": "Final results announced last Monday."
+          },
+          {
+            "utterance": "meeting_002#u072",
+            "index": 72,
+            "speaker": "Pavan",
+            "timestamp": "04:01",
+            "text": "12 offers extended."
+          },
+          {
+            "utterance": "meeting_002#u073",
+            "index": 73,
+            "speaker": "Ramesh",
+            "timestamp": "04:03",
+            "text": "12 offers out of 42."
+          },
+          {
+            "utterance": "meeting_002#u074",
+            "index": 74,
+            "speaker": "Ramesh",
+            "timestamp": "04:08",
+            "text": "That's a 28% conversion."
+          },
+          {
+            "utterance": "meeting_002#u075",
+            "index": 75,
+            "speaker": "Ramesh",
+            "timestamp": "04:11",
+            "text": "Better than last year's 20%."
+          },
+          {
+            "utterance": "meeting_002#u076",
+            "index": 76,
+            "speaker": "Pavan",
+            "timestamp": "04:15",
+            "text": "Correct."
+          },
+          {
+            "utterance": "meeting_002#u077",
+            "index": 77,
+            "speaker": "Pavan",
+            "timestamp": "04:17",
+            "text": "The mock interview sessions helped."
+          },
+          {
+            "utterance": "meeting_002#u078",
+            "index": 78,
+            "speaker": "Pavan",
+            "timestamp": "04:19",
+            "text": "Students who attended both sessions had a 60% pass rate in the technical round, compared to 35% for those who didn't attend."
+          },
+          {
+            "utterance": "meeting_002#u079",
+            "index": 79,
+            "speaker": "Meera",
+            "timestamp": "04:28",
+            "text": "We should make the mock sessions mandatory for all students then, not just TCS candidates."
+          },
+          {
+            "utterance": "meeting_002#u080",
+            "index": 80,
+            "speaker": "Jayashree",
+            "timestamp": "04:35",
+            "text": "Good proposal."
+          },
+          {
+            "utterance": "meeting_002#u081",
+            "index": 81,
+            "speaker": "Jayashree",
+            "timestamp": "04:37",
+            "text": "Let me discuss with the placement committee."
+          },
+          {
+            "utterance": "meeting_002#u082",
+            "index": 82,
+            "speaker": "Jayashree",
+            "timestamp": "04:41",
+            "text": "What's next on the recruitment calendar?"
+          },
+          {
+            "utterance": "meeting_002#u083",
+            "index": 83,
+            "speaker": "Pavan",
+            "timestamp": "04:44",
+            "text": "Enthosis is confirmed for January 15th."
+          },
+          {
+            "utterance": "meeting_002#u084",
+            "index": 84,
+            "speaker": "Pavan",
+            "timestamp": "04:48",
+            "text": "Wipro for January 20th."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_004:w06",
+        "meeting_id": "meeting_004",
+        "window_index": 6,
+        "start": 212.38,
+        "end": 264.18,
+        "start_ts": "03:32",
+        "end_ts": "04:24",
+        "speakers": [
+          "Jayashree",
+          "Ramesh",
+          "Meera"
+        ],
+        "utterance_start": 60,
+        "utterance_end": 75,
+        "similarity": 0.4949,
+        "source": "retrieval",
+        "linked_entities": [
+          "Linear algebra refresher",
+          "Ramesh",
+          "Meera",
+          "Jayashree"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_004#u060",
+            "index": 60,
+            "speaker": "Jayashree",
+            "timestamp": "03:32",
+            "text": "What would that involve?"
+          },
+          {
+            "utterance": "meeting_004#u061",
+            "index": 61,
+            "speaker": "Ramesh",
+            "timestamp": "03:35",
+            "text": "Four extra sessions before the semester starts."
+          },
+          {
+            "utterance": "meeting_004#u062",
+            "index": 62,
+            "speaker": "Ramesh",
+            "timestamp": "03:39",
+            "text": "Linear algebra refresher Gradient descent, basic classification."
+          },
+          {
+            "utterance": "meeting_004#u063",
+            "index": 63,
+            "speaker": "Ramesh",
+            "timestamp": "03:45",
+            "text": "Voluntary but strongly recommended."
+          },
+          {
+            "utterance": "meeting_004#u064",
+            "index": 64,
+            "speaker": "Meera",
+            "timestamp": "03:48",
+            "text": "Who teaches it?"
+          },
+          {
+            "utterance": "meeting_004#u065",
+            "index": 65,
+            "speaker": "Ramesh",
+            "timestamp": "03:51",
+            "text": "I'll take two sessions."
+          },
+          {
+            "utterance": "meeting_004#u066",
+            "index": 66,
+            "speaker": "Ramesh",
+            "timestamp": "03:53",
+            "text": "I was hoping Meera takes the other two."
+          },
+          {
+            "utterance": "meeting_004#u067",
+            "index": 67,
+            "speaker": "Meera",
+            "timestamp": "03:57",
+            "text": "I can do that."
+          },
+          {
+            "utterance": "meeting_004#u068",
+            "index": 68,
+            "speaker": "Meera",
+            "timestamp": "03:59",
+            "text": "Schedule them in the last week of March."
+          },
+          {
+            "utterance": "meeting_004#u069",
+            "index": 69,
+            "speaker": "Jayashree",
+            "timestamp": "04:02",
+            "text": "Approved."
+          },
+          {
+            "utterance": "meeting_004#u070",
+            "index": 70,
+            "speaker": "Jayashree",
+            "timestamp": "04:04",
+            "text": "Ramesh, you own the bridge module."
+          },
+          {
+            "utterance": "meeting_004#u071",
+            "index": 71,
+            "speaker": "Jayashree",
+            "timestamp": "04:07",
+            "text": "Now the Infosys collaboration."
+          },
+          {
+            "utterance": "meeting_004#u072",
+            "index": 72,
+            "speaker": "Jayashree",
+            "timestamp": "04:10",
+            "text": "The board prioritized it first among the three proposals."
+          },
+          {
+            "utterance": "meeting_004#u073",
+            "index": 73,
+            "speaker": "Ramesh",
+            "timestamp": "04:15",
+            "text": "I spoke to their university relations head last Thursday."
+          },
+          {
+            "utterance": "meeting_004#u074",
+            "index": 74,
+            "speaker": "Ramesh",
+            "timestamp": "04:20",
+            "text": "They want a joint research lab focused on applied machine learning."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_004:w04",
+        "meeting_id": "meeting_004",
+        "window_index": 4,
+        "start": 131.78,
+        "end": 189.18,
+        "start_ts": "02:12",
+        "end_ts": "03:09",
+        "speakers": [
+          "Pavan",
+          "Jayashree",
+          "Ramesh",
+          "Meera"
+        ],
+        "utterance_start": 40,
+        "utterance_end": 55,
+        "similarity": 0.4149,
+        "source": "retrieval",
+        "linked_entities": [
+          "Applied Deep Learning",
+          "Machines arrival",
+          "Applied deep learning syllabus",
+          "Purchase order"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_004#u040",
+            "index": 40,
+            "speaker": "Pavan",
+            "timestamp": "02:12",
+            "text": "Vendor says 3 weeks from purchase order."
+          },
+          {
+            "utterance": "meeting_004#u041",
+            "index": 41,
+            "speaker": "Pavan",
+            "timestamp": "02:15",
+            "text": "If I raise it this week, machines arrive by March 15."
+          },
+          {
+            "utterance": "meeting_004#u042",
+            "index": 42,
+            "speaker": "Jayashree",
+            "timestamp": "02:20",
+            "text": "March 15 is the deadline then."
+          },
+          {
+            "utterance": "meeting_004#u043",
+            "index": 43,
+            "speaker": "Jayashree",
+            "timestamp": "02:23",
+            "text": "The elective starts in April, so that gives us buffer."
+          },
+          {
+            "utterance": "meeting_004#u044",
+            "index": 44,
+            "speaker": "Jayashree",
+            "timestamp": "02:27",
+            "text": "Ramesh, the syllabus."
+          },
+          {
+            "utterance": "meeting_004#u045",
+            "index": 45,
+            "speaker": "Ramesh",
+            "timestamp": "02:31",
+            "text": "The board approved the applied deep learning syllabus with the revised assessment."
+          },
+          {
+            "utterance": "meeting_004#u046",
+            "index": 46,
+            "speaker": "Ramesh",
+            "timestamp": "02:36",
+            "text": "30% mini project, 30% continuous evaluation, 40% end semester."
+          },
+          {
+            "utterance": "meeting_004#u047",
+            "index": 47,
+            "speaker": "Ramesh",
+            "timestamp": "02:44",
+            "text": "The mini project is the production deployment task we discussed."
+          },
+          {
+            "utterance": "meeting_004#u048",
+            "index": 48,
+            "speaker": "Jayashree",
+            "timestamp": "02:49",
+            "text": "Good."
+          },
+          {
+            "utterance": "meeting_004#u049",
+            "index": 49,
+            "speaker": "Jayashree",
+            "timestamp": "02:51",
+            "text": "Enrollment?"
+          },
+          {
+            "utterance": "meeting_004#u050",
+            "index": 50,
+            "speaker": "Ramesh",
+            "timestamp": "02:51",
+            "text": "47 students registered."
+          },
+          {
+            "utterance": "meeting_004#u051",
+            "index": 51,
+            "speaker": "Ramesh",
+            "timestamp": "02:56",
+            "text": "We capped it at 50."
+          },
+          {
+            "utterance": "meeting_004#u052",
+            "index": 52,
+            "speaker": "Meera",
+            "timestamp": "02:59",
+            "text": "That's strong for a first offering."
+          },
+          {
+            "utterance": "meeting_004#u053",
+            "index": 53,
+            "speaker": "Ramesh",
+            "timestamp": "03:02",
+            "text": "There's one complication."
+          },
+          {
+            "utterance": "meeting_004#u054",
+            "index": 54,
+            "speaker": "Ramesh",
+            "timestamp": "03:05",
+            "text": "Of those 47, 19 have not taken machine learning."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_004:w11",
+        "meeting_id": "meeting_004",
+        "window_index": 11,
+        "start": 403.38,
+        "end": 447.26,
+        "start_ts": "06:43",
+        "end_ts": "07:27",
+        "speakers": [
+          "Meera",
+          "Jayashree",
+          "Ramesh"
+        ],
+        "utterance_start": 110,
+        "utterance_end": 123,
+        "similarity": 0.3968,
+        "source": "retrieval",
+        "linked_entities": [
+          "Jayashree",
+          "TCS placement drive results",
+          "Meera",
+          "student placement conversion"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_004#u110",
+            "index": 110,
+            "speaker": "Meera",
+            "timestamp": "06:43",
+            "text": "I'll send it by Friday."
+          },
+          {
+            "utterance": "meeting_004#u111",
+            "index": 111,
+            "speaker": "Jayashree",
+            "timestamp": "06:46",
+            "text": "Last item."
+          },
+          {
+            "utterance": "meeting_004#u112",
+            "index": 112,
+            "speaker": "Jayashree",
+            "timestamp": "06:48",
+            "text": "The TCS placement drive results came in."
+          },
+          {
+            "utterance": "meeting_004#u113",
+            "index": 113,
+            "speaker": "Jayashree",
+            "timestamp": "06:51",
+            "text": "31 students placed out of 80 who sat."
+          },
+          {
+            "utterance": "meeting_004#u114",
+            "index": 114,
+            "speaker": "Jayashree",
+            "timestamp": "06:56",
+            "text": "That's a better conversion than last year's 22."
+          },
+          {
+            "utterance": "meeting_004#u115",
+            "index": 115,
+            "speaker": "Ramesh",
+            "timestamp": "07:00",
+            "text": "Any feedback from their panel?"
+          },
+          {
+            "utterance": "meeting_004#u116",
+            "index": 116,
+            "speaker": "Jayashree",
+            "timestamp": "07:04",
+            "text": "Yes, and it's useful."
+          },
+          {
+            "utterance": "meeting_004#u117",
+            "index": 117,
+            "speaker": "Jayashree",
+            "timestamp": "07:06",
+            "text": "They said our students are strong on theory and weak on system design."
+          },
+          {
+            "utterance": "meeting_004#u118",
+            "index": 118,
+            "speaker": "Jayashree",
+            "timestamp": "07:12",
+            "text": "Ramesh, that's worth feeding into the curriculum discussion at the next board meeting."
+          },
+          {
+            "utterance": "meeting_004#u119",
+            "index": 119,
+            "speaker": "Ramesh",
+            "timestamp": "07:18",
+            "text": "I'll prepare a note."
+          },
+          {
+            "utterance": "meeting_004#u120",
+            "index": 120,
+            "speaker": "Jayashree",
+            "timestamp": "07:21",
+            "text": "Good."
+          },
+          {
+            "utterance": "meeting_004#u121",
+            "index": 121,
+            "speaker": "Jayashree",
+            "timestamp": "07:22",
+            "text": "Next meeting same time next week."
+          },
+          {
+            "utterance": "meeting_004#u122",
+            "index": 122,
+            "speaker": "Jayashree",
+            "timestamp": "07:25",
+            "text": "Thank you."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_004:w10",
+        "meeting_id": "meeting_004",
+        "window_index": 10,
+        "start": 365.04,
+        "end": 419.36,
+        "start_ts": "06:05",
+        "end_ts": "06:59",
+        "speakers": [
+          "Meera",
+          "Jayashree",
+          "Ramesh"
+        ],
+        "utterance_start": 100,
+        "utterance_end": 115,
+        "similarity": 0.3558,
+        "source": "retrieval",
+        "linked_entities": [
+          "Meera",
+          "comparison matrix",
+          "rubric",
+          "Priya"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_004#u100",
+            "index": 100,
+            "speaker": "Meera",
+            "timestamp": "06:05",
+            "text": "Students have more time and the same requirement."
+          },
+          {
+            "utterance": "meeting_004#u101",
+            "index": 101,
+            "speaker": "Jayashree",
+            "timestamp": "06:09",
+            "text": "What do you propose?"
+          },
+          {
+            "utterance": "meeting_004#u102",
+            "index": 102,
+            "speaker": "Meera",
+            "timestamp": "06:12",
+            "text": "Raise it to 6 papers, or add a comparison matrix."
+          },
+          {
+            "utterance": "meeting_004#u103",
+            "index": 103,
+            "speaker": "Meera",
+            "timestamp": "06:16",
+            "text": "Something that uses the extra 2 weeks."
+          },
+          {
+            "utterance": "meeting_004#u104",
+            "index": 104,
+            "speaker": "Ramesh",
+            "timestamp": "06:19",
+            "text": "6 papers is a lot for undergraduates."
+          },
+          {
+            "utterance": "meeting_004#u105",
+            "index": 105,
+            "speaker": "Meera",
+            "timestamp": "06:25",
+            "text": "Then the comparison matrix."
+          },
+          {
+            "utterance": "meeting_004#u106",
+            "index": 106,
+            "speaker": "Meera",
+            "timestamp": "06:27",
+            "text": "Same four papers, but they must compare methods across them on common criteria."
+          },
+          {
+            "utterance": "meeting_004#u107",
+            "index": 107,
+            "speaker": "Jayashree",
+            "timestamp": "06:34",
+            "text": "I prefer that."
+          },
+          {
+            "utterance": "meeting_004#u108",
+            "index": 108,
+            "speaker": "Jayashree",
+            "timestamp": "06:36",
+            "text": "Meera, write it into the rubric and send it to Priya."
+          },
+          {
+            "utterance": "meeting_004#u109",
+            "index": 109,
+            "speaker": "Jayashree",
+            "timestamp": "06:40",
+            "text": "She is reviewing the rubric for fairness."
+          },
+          {
+            "utterance": "meeting_004#u110",
+            "index": 110,
+            "speaker": "Meera",
+            "timestamp": "06:43",
+            "text": "I'll send it by Friday."
+          },
+          {
+            "utterance": "meeting_004#u111",
+            "index": 111,
+            "speaker": "Jayashree",
+            "timestamp": "06:46",
+            "text": "Last item."
+          },
+          {
+            "utterance": "meeting_004#u112",
+            "index": 112,
+            "speaker": "Jayashree",
+            "timestamp": "06:48",
+            "text": "The TCS placement drive results came in."
+          },
+          {
+            "utterance": "meeting_004#u113",
+            "index": 113,
+            "speaker": "Jayashree",
+            "timestamp": "06:51",
+            "text": "31 students placed out of 80 who sat."
+          },
+          {
+            "utterance": "meeting_004#u114",
+            "index": 114,
+            "speaker": "Jayashree",
+            "timestamp": "06:56",
+            "text": "That's a better conversion than last year's 22."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_004:w05",
+        "meeting_id": "meeting_004",
+        "window_index": 5,
+        "start": 171.3,
+        "end": 228.86,
+        "start_ts": "02:51",
+        "end_ts": "03:49",
+        "speakers": [
+          "Ramesh",
+          "Meera",
+          "Jayashree"
+        ],
+        "utterance_start": 50,
+        "utterance_end": 65,
+        "similarity": 0.3532,
+        "source": "retrieval",
+        "linked_entities": [
+          "Ramesh",
+          "Deep Learning course",
+          "Bridge module",
+          "Machine learning as prerequisite"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_004#u050",
+            "index": 50,
+            "speaker": "Ramesh",
+            "timestamp": "02:51",
+            "text": "47 students registered."
+          },
+          {
+            "utterance": "meeting_004#u051",
+            "index": 51,
+            "speaker": "Ramesh",
+            "timestamp": "02:56",
+            "text": "We capped it at 50."
+          },
+          {
+            "utterance": "meeting_004#u052",
+            "index": 52,
+            "speaker": "Meera",
+            "timestamp": "02:59",
+            "text": "That's strong for a first offering."
+          },
+          {
+            "utterance": "meeting_004#u053",
+            "index": 53,
+            "speaker": "Ramesh",
+            "timestamp": "03:02",
+            "text": "There's one complication."
+          },
+          {
+            "utterance": "meeting_004#u054",
+            "index": 54,
+            "speaker": "Ramesh",
+            "timestamp": "03:05",
+            "text": "Of those 47, 19 have not taken machine learning."
+          },
+          {
+            "utterance": "meeting_004#u055",
+            "index": 55,
+            "speaker": "Ramesh",
+            "timestamp": "03:10",
+            "text": "The board made ML a prerequisite, but that applies to next year's batch only."
+          },
+          {
+            "utterance": "meeting_004#u056",
+            "index": 56,
+            "speaker": "Jayashree",
+            "timestamp": "03:17",
+            "text": "So this batch is grandfathered in."
+          },
+          {
+            "utterance": "meeting_004#u057",
+            "index": 57,
+            "speaker": "Ramesh",
+            "timestamp": "03:21",
+            "text": "Correct."
+          },
+          {
+            "utterance": "meeting_004#u058",
+            "index": 58,
+            "speaker": "Ramesh",
+            "timestamp": "03:22",
+            "text": "But 19 students without ML background in a deep learning course is a real problem."
+          },
+          {
+            "utterance": "meeting_004#u059",
+            "index": 59,
+            "speaker": "Ramesh",
+            "timestamp": "03:29",
+            "text": "I'd like to run a bridge module."
+          },
+          {
+            "utterance": "meeting_004#u060",
+            "index": 60,
+            "speaker": "Jayashree",
+            "timestamp": "03:32",
+            "text": "What would that involve?"
+          },
+          {
+            "utterance": "meeting_004#u061",
+            "index": 61,
+            "speaker": "Ramesh",
+            "timestamp": "03:35",
+            "text": "Four extra sessions before the semester starts."
+          },
+          {
+            "utterance": "meeting_004#u062",
+            "index": 62,
+            "speaker": "Ramesh",
+            "timestamp": "03:39",
+            "text": "Linear algebra refresher Gradient descent, basic classification."
+          },
+          {
+            "utterance": "meeting_004#u063",
+            "index": 63,
+            "speaker": "Ramesh",
+            "timestamp": "03:45",
+            "text": "Voluntary but strongly recommended."
+          },
+          {
+            "utterance": "meeting_004#u064",
+            "index": 64,
+            "speaker": "Meera",
+            "timestamp": "03:48",
+            "text": "Who teaches it?"
+          }
+        ]
+      }
+    ],
+    "retrieval_error": null,
+    "chunks_capped": true,
+    "answer": {
+      "meetings": [
+        {
+          "meeting_id": "meeting_001",
+          "mode": "retrieval",
+          "status": "no_match",
+          "reason": "retrieved excerpts did not answer the question",
+          "lines": []
+        },
+        {
+          "meeting_id": "meeting_002",
+          "mode": "retrieval",
+          "status": "no_match",
+          "reason": "retrieved excerpts did not answer the question",
+          "lines": []
+        },
+        {
+          "meeting_id": "meeting_003",
+          "mode": "cypher+chunks",
+          "status": "answered",
+          "reason": null,
+          "lines": [
+            {
+              "text": "The department proposed replacing the data mining elective with Applied Deep Learning.",
+              "citation": {
+                "meeting_id": "meeting_003",
+                "utterance": "meeting_003#u007",
+                "utterance_index": 7,
+                "speaker": "Jayashree",
+                "speaker_id": "SPEAKER_0",
+                "timestamp": "00:22",
+                "start": 22.4,
+                "chunk_ids": [
+                  "meeting_003:w00"
+                ],
+                "quote": "First, replacing the data mining elective with a new course called Applied Deep Learning."
+              }
+            },
+            {
+              "text": "Keshavan discussed the removal of the data mining elective.",
+              "citation": {
+                "meeting_id": "meeting_003",
+                "utterance": "meeting_003#u011",
+                "utterance_index": 11,
+                "speaker": "Keshavan",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "00:43",
+                "start": 43.12,
+                "chunk_ids": [
+                  "meeting_003:w00",
+                  "meeting_003:w01"
+                ],
+                "quote": "Why are we removing data mining?"
+              }
+            },
+            {
+              "text": "Data mining was discussed in relation to Keshavan.",
+              "citation": {
+                "meeting_id": "meeting_003",
+                "utterance": "meeting_003#u011",
+                "utterance_index": 11,
+                "speaker": "Keshavan",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "00:43",
+                "start": 43.12,
+                "chunk_ids": [
+                  "meeting_003:w00",
+                  "meeting_003:w01"
+                ],
+                "quote": "Why are we removing data mining?"
+              }
+            },
+            {
+              "text": "Data mining was discussed in relation to Jayashree.",
+              "citation": {
+                "meeting_id": "meeting_003",
+                "utterance": "meeting_003#u013",
+                "utterance_index": 13,
+                "speaker": "Jayashree",
+                "speaker_id": "SPEAKER_0",
+                "timestamp": "00:49",
+                "start": 49.08,
+                "chunk_ids": [
+                  "meeting_003:w00",
+                  "meeting_003:w01"
+                ],
+                "quote": "Sir, the enrollment has dropped significantly."
+              }
+            },
+            {
+              "text": "Jayashree discussed enrollment in the data mining elective.",
+              "citation": {
+                "meeting_id": "meeting_003",
+                "utterance": "meeting_003#u013",
+                "utterance_index": 13,
+                "speaker": "Jayashree",
+                "speaker_id": "SPEAKER_0",
+                "timestamp": "00:49",
+                "start": 49.08,
+                "chunk_ids": [
+                  "meeting_003:w00",
+                  "meeting_003:w01"
+                ],
+                "quote": "Sir, the enrollment has dropped significantly."
+              }
+            },
+            {
+              "text": "Data mining was discussed in relation to Priya.",
+              "citation": {
+                "meeting_id": "meeting_003",
+                "utterance": "meeting_003#u018",
+                "utterance_index": 18,
+                "speaker": "Priya",
+                "speaker_id": "SPEAKER_2",
+                "timestamp": "01:07",
+                "start": 67.24,
+                "chunk_ids": [
+                  "meeting_003:w01"
+                ],
+                "quote": "At our institution, we had the same issue with data mining."
+              }
+            },
+            {
+              "text": "Data mining was replaced by the statistical learning course.",
+              "citation": {
+                "meeting_id": "meeting_003",
+                "utterance": "meeting_003#u019",
+                "utterance_index": 19,
+                "speaker": "Priya",
+                "speaker_id": "SPEAKER_2",
+                "timestamp": "01:11",
+                "start": 71.44,
+                "chunk_ids": [
+                  "meeting_003:w01"
+                ],
+                "quote": "We merged it with the statistical learning course."
+              }
+            },
+            {
+              "text": "Data mining was discussed in relation to frequent pattern mining.",
+              "citation": {
+                "meeting_id": "meeting_003",
+                "utterance": "meeting_003#u025",
+                "utterance_index": 25,
+                "speaker": "Keshavan",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "01:30",
+                "start": 90.18,
+                "chunk_ids": [
+                  "meeting_003:w02"
+                ],
+                "quote": "Data mining covers things like association rules, frequent pattern mining."
+              }
+            },
+            {
+              "text": "Data mining was discussed in relation to association rules.",
+              "citation": {
+                "meeting_id": "meeting_003",
+                "utterance": "meeting_003#u025",
+                "utterance_index": 25,
+                "speaker": "Keshavan",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "01:30",
+                "start": 90.18,
+                "chunk_ids": [
+                  "meeting_003:w02"
+                ],
+                "quote": "Data mining covers things like association rules, frequent pattern mining."
+              }
+            },
+            {
+              "text": "Kumar was assigned to prepare a justification for keeping data mining.",
+              "citation": {
+                "meeting_id": "meeting_003",
+                "utterance": "meeting_003#u028",
+                "utterance_index": 28,
+                "speaker": "Kumar",
+                "speaker_id": "SPEAKER_1",
+                "timestamp": "01:42",
+                "start": 101.58,
+                "chunk_ids": [
+                  "meeting_003:w02"
+                ],
+                "quote": "Kumar, can you prepare a brief justification for keeping data mining by next meeting?"
+              }
+            },
+            {
+              "text": "The data mining replacement was postponed.",
+              "citation": {
+                "meeting_id": "meeting_003",
+                "utterance": "meeting_003#u071",
+                "utterance_index": 71,
+                "speaker": "Kumar",
+                "speaker_id": "SPEAKER_1",
+                "timestamp": "04:25",
+                "start": 265.38,
+                "chunk_ids": [
+                  "meeting_003:w06",
+                  "meeting_003:w07"
+                ],
+                "quote": "First, data mining replacement, deferred pending Qumars review."
+              }
+            },
+            {
+              "text": "The data mining decision was postponed to the next meeting.",
+              "citation": {
+                "meeting_id": "meeting_003",
+                "utterance": "meeting_003#u080",
+                "utterance_index": 80,
+                "speaker": "Kumar",
+                "speaker_id": "SPEAKER_1",
+                "timestamp": "04:55",
+                "start": 294.62,
+                "chunk_ids": [
+                  "meeting_003:w07"
+                ],
+                "quote": "Kumar, data mining decision goes to next meeting."
+              }
+            }
+          ]
+        },
+        {
+          "meeting_id": "meeting_004",
+          "mode": "retrieval",
+          "status": "no_match",
+          "reason": "retrieved excerpts did not answer the question",
+          "lines": []
+        },
+        {
+          "meeting_id": "meeting_005",
+          "mode": "cypher+chunks",
+          "status": "answered",
+          "reason": null,
+          "lines": [
+            {
+              "text": "Kumar was assigned to prepare a justification for retaining data mining.",
+              "citation": {
+                "meeting_id": "meeting_005",
+                "utterance": "meeting_005#u004",
+                "utterance_index": 4,
+                "speaker": "Jayashree",
+                "speaker_id": "SPEAKER_2",
+                "timestamp": "00:10",
+                "start": 10.44,
+                "chunk_ids": [
+                  "meeting_005:w00"
+                ],
+                "quote": "Kumar, you were preparing a justification for retaining data mining."
+              }
+            },
+            {
+              "text": "Kumar discussed data mining enrollment.",
+              "citation": {
+                "meeting_id": "meeting_005",
+                "utterance": "meeting_005#u008",
+                "utterance_index": 8,
+                "speaker": "Kumar",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "00:24",
+                "start": 24.22,
+                "chunk_ids": [
+                  "meeting_005:w00"
+                ],
+                "quote": "I pulled the enrollment data for the last five years, not two."
+              }
+            },
+            {
+              "text": "Kumar discussed data mining content.",
+              "citation": {
+                "meeting_id": "meeting_005",
+                "utterance": "meeting_005#u013",
+                "utterance_index": 13,
+                "speaker": "Kumar",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "00:49",
+                "start": 48.94,
+                "chunk_ids": [
+                  "meeting_005:w00",
+                  "meeting_005:w01"
+                ],
+                "quote": "Which means removing data mining entirely loses content that nothing else covers."
+              }
+            },
+            {
+              "text": "Data mining content coverage was discussed.",
+              "citation": {
+                "meeting_id": "meeting_005",
+                "utterance": "meeting_005#u013",
+                "utterance_index": 13,
+                "speaker": "Kumar",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "00:49",
+                "start": 48.94,
+                "chunk_ids": [
+                  "meeting_005:w00",
+                  "meeting_005:w01"
+                ],
+                "quote": "Which means removing data mining entirely loses content that nothing else covers."
+              }
+            },
+            {
+              "text": "Kumar proposed to merge data mining with statistical learning into a single for credit course.",
+              "citation": {
+                "meeting_id": "meeting_005",
+                "utterance": "meeting_005#u018",
+                "utterance_index": 18,
+                "speaker": "Kumar",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "01:10",
+                "start": 69.7,
+                "chunk_ids": [
+                  "meeting_005:w01"
+                ],
+                "quote": "I propose we merge data mining with statistical learning into a single for credit course."
+              }
+            },
+            {
+              "text": "Data mining and statistical learning were proposed to have a new course name.",
+              "citation": {
+                "meeting_id": "meeting_005",
+                "utterance": "meeting_005#u019",
+                "utterance_index": 19,
+                "speaker": "Kumar",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "01:15",
+                "start": 75.14,
+                "chunk_ids": [
+                  "meeting_005:w01"
+                ],
+                "quote": "Call it data mining and statistical learning."
+              }
+            },
+            {
+              "text": "Kumar teaches Data mining.",
+              "citation": {
+                "meeting_id": "meeting_005",
+                "utterance": "meeting_005#u026",
+                "utterance_index": 26,
+                "speaker": "Kumar",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "01:44",
+                "start": 104.46000000000001,
+                "chunk_ids": [
+                  "meeting_005:w02"
+                ],
+                "quote": "I've taught data mining since it was introduced."
+              }
+            },
+            {
+              "text": "Meera and Kumar were scheduled to co-teach data mining and statistical learning.",
+              "citation": {
+                "meeting_id": "meeting_005",
+                "utterance": "meeting_005#u028",
+                "utterance_index": 28,
+                "speaker": "Jayashree",
+                "speaker_id": "SPEAKER_2",
+                "timestamp": "01:50",
+                "start": 110.22,
+                "chunk_ids": [
+                  "meeting_005:w02"
+                ],
+                "quote": "Meera and Kumar co-teach data mining and statistical learning, for credits, from the next academic year."
+              }
+            },
+            {
+              "text": "Meera and Kumar were decided to co-teach data mining and statistical learning.",
+              "citation": {
+                "meeting_id": "meeting_005",
+                "utterance": "meeting_005#u028",
+                "utterance_index": 28,
+                "speaker": "Jayashree",
+                "speaker_id": "SPEAKER_2",
+                "timestamp": "01:50",
+                "start": 110.22,
+                "chunk_ids": [
+                  "meeting_005:w02"
+                ],
+                "quote": "Meera and Kumar co-teach data mining and statistical learning, for credits, from the next academic year."
+              }
+            },
+            {
+              "text": "Meera and Kumar were approved to co-teach data mining and statistical learning.",
+              "citation": {
+                "meeting_id": "meeting_005",
+                "utterance": "meeting_005#u034",
+                "utterance_index": 34,
+                "speaker": "Jayashree",
+                "speaker_id": "SPEAKER_2",
+                "timestamp": "02:12",
+                "start": 132.32,
+                "chunk_ids": [
+                  "meeting_005:w02"
+                ],
+                "quote": "Approved."
+              }
+            }
+          ]
+        }
+      ],
+      "no_match": [
+        "meeting_001",
+        "meeting_002",
+        "meeting_004"
+      ],
+      "lines_returned": 22,
+      "lines_dropped_uncited": 0
+    },
+    "timing": {
+      "cypher_ms": 1527,
+      "retrieval_ms": 5949,
+      "answer_ms": 3597,
+      "total_ms": 11107
+    }
+  },
+  {
+    "question": "How much was approved for the cafeteria renovation?",
+    "meetings_in_scope": [
+      "meeting_001",
+      "meeting_002",
+      "meeting_003",
+      "meeting_004",
+      "meeting_005"
+    ],
+    "mode_requested": "auto",
+    "mode": "mixed",
+    "fallback_reason": null,
+    "fallback_meetings": [
+      "meeting_001",
+      "meeting_003",
+      "meeting_005"
+    ],
+    "model": "gemini-2.5-flash-lite",
+    "similarity_floor": 0.3,
+    "top_k_per_meeting": 5,
+    "answer_temperature": 0.0,
+    "cypher": {
+      "query": "MATCH (a:Entity)-[r:RELATION]->(b:Entity) WHERE toLower(a.name) CONTAINS 'cafeteria' OR toLower(b.name) CONTAINS 'cafeteria' OR toLower(a.name) CONTAINS 'renovation' OR toLower(b.name) CONTAINS 'renovation' OR toLower(a.name) CONTAINS 'lakh' OR toLower(b.name) CONTAINS 'lakh' OR toLower(a.name) CONTAINS 'rupee' OR toLower(b.name) CONTAINS 'rupee' RETURN a.name AS entity, r.type AS relation, b.name AS related_to, r.source_meeting AS meeting ORDER BY r.stated_at LIMIT 200",
+      "attempts": [
+        {
+          "cypher": "MATCH (a:Entity)-[r:RELATION]->(b:Entity) WHERE toLower(a.name) CONTAINS 'cafeteria' OR toLower(b.name) CONTAINS 'cafeteria' OR toLower(a.name) CONTAINS 'renovation' OR toLower(b.name) CONTAINS 'renovation' OR toLower(a.name) CONTAINS 'lakh' OR toLower(b.name) CONTAINS 'lakh' OR toLower(a.name) CONTAINS 'rupee' OR toLower(b.name) CONTAINS 'rupee' RETURN a.name AS entity, r.type AS relation, b.name AS related_to, r.source_meeting AS meeting ORDER BY r.stated_at LIMIT 200",
+          "outcome": "rows",
+          "rows": 6
+        }
+      ],
+      "row_count": 6,
+      "truncated": false,
+      "error": null
+    },
+    "rows": [
+      {
+        "row_id": "R1",
+        "values": {
+          "entity": "Pavan",
+          "relation": "proposed",
+          "related_to": "Buy two now at 2.2 lakhs, two more next quarter",
+          "meeting": "meeting_002"
+        },
+        "triple_ids": [
+          "meeting_002:t030"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_002",
+            "utterance": "meeting_002#u036",
+            "utterance_index": 36,
+            "speaker": "Pavan",
+            "speaker_id": "SPEAKER_1",
+            "timestamp": "02:01",
+            "start": 121.3,
+            "chunk_ids": [
+              "meeting_002:w03"
+            ],
+            "quote": "Buy two now at 2.2 lakhs, two more next quarter."
+          }
+        ]
+      },
+      {
+        "row_id": "R2",
+        "values": {
+          "entity": "Jayashree",
+          "relation": "approved",
+          "related_to": "2.2 lakhs for phase 1 procurement",
+          "meeting": "meeting_002"
+        },
+        "triple_ids": [
+          "meeting_002:t036"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_002",
+            "utterance": "meeting_002#u043",
+            "utterance_index": 43,
+            "speaker": "Jayashree",
+            "speaker_id": "SPEAKER_0",
+            "timestamp": "02:26",
+            "start": 145.84,
+            "chunk_ids": [
+              "meeting_002:w04"
+            ],
+            "quote": "Approved for 2.2 lakhs for phase 1 procurement."
+          }
+        ]
+      },
+      {
+        "row_id": "R3",
+        "values": {
+          "entity": "Lab phase two",
+          "relation": "budget_for",
+          "related_to": "2.2 lakhs",
+          "meeting": "meeting_004"
+        },
+        "triple_ids": [
+          "meeting_004:t007"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_004",
+            "utterance": "meeting_004#u006",
+            "utterance_index": 6,
+            "speaker": "Pavan",
+            "speaker_id": "SPEAKER_3",
+            "timestamp": "00:20",
+            "start": 19.62,
+            "chunk_ids": [
+              "meeting_004:w00"
+            ],
+            "quote": "Total spend was 2.2 lakhs, exactly the approved figure."
+          }
+        ]
+      },
+      {
+        "row_id": "R4",
+        "values": {
+          "entity": "2.2 lakhs",
+          "relation": "approved",
+          "related_to": "Lab phase two",
+          "meeting": "meeting_004"
+        },
+        "triple_ids": [
+          "meeting_004:t008"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_004",
+            "utterance": "meeting_004#u006",
+            "utterance_index": 6,
+            "speaker": "Pavan",
+            "speaker_id": "SPEAKER_3",
+            "timestamp": "00:20",
+            "start": 19.62,
+            "chunk_ids": [
+              "meeting_004:w00"
+            ],
+            "quote": "Total spend was 2.2 lakhs, exactly the approved figure."
+          }
+        ]
+      },
+      {
+        "row_id": "R5",
+        "values": {
+          "entity": "18,000 rupees",
+          "relation": "budget_for",
+          "related_to": "Dedicated line",
+          "meeting": "meeting_004"
+        },
+        "triple_ids": [
+          "meeting_004:t010"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_004",
+            "utterance": "meeting_004#u011",
+            "utterance_index": 11,
+            "speaker": "Pavan",
+            "speaker_id": "SPEAKER_3",
+            "timestamp": "00:37",
+            "start": 37.2,
+            "chunk_ids": [
+              "meeting_004:w00"
+            ],
+            "quote": "That cost 18,000 rupees, which I paid from the maintenance head."
+          }
+        ]
+      },
+      {
+        "row_id": "R6",
+        "values": {
+          "entity": "Jayashree",
+          "relation": "assigned_to",
+          "related_to": "Purchase order for 1.9 lakhs",
+          "meeting": "meeting_004"
+        },
+        "triple_ids": [
+          "meeting_004:t032"
+        ],
+        "sources": [
+          {
+            "meeting_id": "meeting_004",
+            "utterance": "meeting_004#u038",
+            "utterance_index": 38,
+            "speaker": "Jayashree",
+            "speaker_id": "SPEAKER_1",
+            "timestamp": "02:04",
+            "start": 124.06,
+            "chunk_ids": [
+              "meeting_004:w03"
+            ],
+            "quote": "Raise the phase to purchase order for 1.9 lakhs."
+          }
+        ]
+      }
+    ],
+    "chunks": [
+      {
+        "chunk_id": "meeting_002:w03",
+        "meeting_id": "meeting_002",
+        "window_index": 3,
+        "start": 101.12,
+        "end": 151.26,
+        "start_ts": "01:41",
+        "end_ts": "02:31",
+        "speakers": [
+          "Pavan",
+          "Ramesh",
+          "Jayashree"
+        ],
+        "utterance_start": 30,
+        "utterance_end": 45,
+        "similarity": null,
+        "source": "cited_by_rows",
+        "linked_entities": [
+          "Jayashree",
+          "Pavan",
+          "Delay elective launch by a semester",
+          "New AI elective"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_002#u030",
+            "index": 30,
+            "speaker": "Pavan",
+            "timestamp": "01:41",
+            "text": "About one and a half lakh over our approved budget."
+          },
+          {
+            "utterance": "meeting_002#u031",
+            "index": 31,
+            "speaker": "Ramesh",
+            "timestamp": "01:45",
+            "text": "Can we delay the elective launch by a semester?"
+          },
+          {
+            "utterance": "meeting_002#u032",
+            "index": 32,
+            "speaker": "Jayashree",
+            "timestamp": "01:50",
+            "text": "No, we've already advertised it to students."
+          },
+          {
+            "utterance": "meeting_002#u033",
+            "index": 33,
+            "speaker": "Jayashree",
+            "timestamp": "01:53",
+            "text": "Bhavan, what are our options?"
+          },
+          {
+            "utterance": "meeting_002#u034",
+            "index": 34,
+            "speaker": "Pavan",
+            "timestamp": "01:57",
+            "text": "I see two."
+          },
+          {
+            "utterance": "meeting_002#u035",
+            "index": 35,
+            "speaker": "Pavan",
+            "timestamp": "01:59",
+            "text": "One, reduce the quantity."
+          },
+          {
+            "utterance": "meeting_002#u036",
+            "index": 36,
+            "speaker": "Pavan",
+            "timestamp": "02:01",
+            "text": "Buy two now at 2.2 lakhs, two more next quarter."
+          },
+          {
+            "utterance": "meeting_002#u037",
+            "index": 37,
+            "speaker": "Pavan",
+            "timestamp": "02:05",
+            "text": "Two, look at refurbished or academic edition workstations."
+          },
+          {
+            "utterance": "meeting_002#u038",
+            "index": 38,
+            "speaker": "Pavan",
+            "timestamp": "02:10",
+            "text": "Some vendors offer academic pricing at 20% off."
+          },
+          {
+            "utterance": "meeting_002#u039",
+            "index": 39,
+            "speaker": "Jayashree",
+            "timestamp": "02:14",
+            "text": "I prefer option 1."
+          },
+          {
+            "utterance": "meeting_002#u040",
+            "index": 40,
+            "speaker": "Jayashree",
+            "timestamp": "02:17",
+            "text": "Splitting the purchase."
+          },
+          {
+            "utterance": "meeting_002#u041",
+            "index": 41,
+            "speaker": "Jayashree",
+            "timestamp": "02:19",
+            "text": "Students can share machines in the first run."
+          },
+          {
+            "utterance": "meeting_002#u042",
+            "index": 42,
+            "speaker": "Jayashree",
+            "timestamp": "02:23",
+            "text": "Submit the revised proposal today."
+          },
+          {
+            "utterance": "meeting_002#u043",
+            "index": 43,
+            "speaker": "Jayashree",
+            "timestamp": "02:26",
+            "text": "Approved for 2.2 lakhs for phase 1 procurement."
+          },
+          {
+            "utterance": "meeting_002#u044",
+            "index": 44,
+            "speaker": "Pavan",
+            "timestamp": "02:31",
+            "text": "Will do."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_002:w04",
+        "meeting_id": "meeting_002",
+        "window_index": 4,
+        "start": 136.76,
+        "end": 185.62,
+        "start_ts": "02:17",
+        "end_ts": "03:06",
+        "speakers": [
+          "Jayashree",
+          "Pavan",
+          "Meera"
+        ],
+        "utterance_start": 40,
+        "utterance_end": 55,
+        "similarity": null,
+        "source": "cited_by_rows",
+        "linked_entities": [
+          "Jayashree",
+          "capstone extension",
+          "five teams",
+          "2.2 lakhs for phase 1 procurement"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_002#u040",
+            "index": 40,
+            "speaker": "Jayashree",
+            "timestamp": "02:17",
+            "text": "Splitting the purchase."
+          },
+          {
+            "utterance": "meeting_002#u041",
+            "index": 41,
+            "speaker": "Jayashree",
+            "timestamp": "02:19",
+            "text": "Students can share machines in the first run."
+          },
+          {
+            "utterance": "meeting_002#u042",
+            "index": 42,
+            "speaker": "Jayashree",
+            "timestamp": "02:23",
+            "text": "Submit the revised proposal today."
+          },
+          {
+            "utterance": "meeting_002#u043",
+            "index": 43,
+            "speaker": "Jayashree",
+            "timestamp": "02:26",
+            "text": "Approved for 2.2 lakhs for phase 1 procurement."
+          },
+          {
+            "utterance": "meeting_002#u044",
+            "index": 44,
+            "speaker": "Pavan",
+            "timestamp": "02:31",
+            "text": "Will do."
+          },
+          {
+            "utterance": "meeting_002#u045",
+            "index": 45,
+            "speaker": "Pavan",
+            "timestamp": "02:33",
+            "text": "I'll also ask about academic pricing for phase 2."
+          },
+          {
+            "utterance": "meeting_002#u046",
+            "index": 46,
+            "speaker": "Jayashree",
+            "timestamp": "02:37",
+            "text": "Good thinking."
+          },
+          {
+            "utterance": "meeting_002#u047",
+            "index": 47,
+            "speaker": "Jayashree",
+            "timestamp": "02:39",
+            "text": "Now, Meera, the capstone extension."
+          },
+          {
+            "utterance": "meeting_002#u048",
+            "index": 48,
+            "speaker": "Meera",
+            "timestamp": "02:43",
+            "text": "The extension has helped most teams."
+          },
+          {
+            "utterance": "meeting_002#u049",
+            "index": 49,
+            "speaker": "Meera",
+            "timestamp": "02:46",
+            "text": "But five teams still haven't submitted phase one."
+          },
+          {
+            "utterance": "meeting_002#u050",
+            "index": 50,
+            "speaker": "Meera",
+            "timestamp": "02:50",
+            "text": "The new deadline is December 22nd."
+          },
+          {
+            "utterance": "meeting_002#u051",
+            "index": 51,
+            "speaker": "Meera",
+            "timestamp": "02:53",
+            "text": "Three of them told me they are still finalizing the problem statement."
+          },
+          {
+            "utterance": "meeting_002#u052",
+            "index": 52,
+            "speaker": "Jayashree",
+            "timestamp": "02:59",
+            "text": "That's not acceptable."
+          },
+          {
+            "utterance": "meeting_002#u053",
+            "index": 53,
+            "speaker": "Jayashree",
+            "timestamp": "03:01",
+            "text": "The extension was two weeks, not unlimited."
+          },
+          {
+            "utterance": "meeting_002#u054",
+            "index": 54,
+            "speaker": "Jayashree",
+            "timestamp": "03:05",
+            "text": "Who are these teams?"
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_004:w00",
+        "meeting_id": "meeting_004",
+        "window_index": 0,
+        "start": 0.22,
+        "end": 49.32,
+        "start_ts": "00:00",
+        "end_ts": "00:49",
+        "speakers": [
+          "Jayashree",
+          "Pavan",
+          "Ramesh"
+        ],
+        "utterance_start": 0,
+        "utterance_end": 15,
+        "similarity": null,
+        "source": "cited_by_rows",
+        "linked_entities": [
+          "Lab phase two",
+          "Jayashree",
+          "Pavan",
+          "Dedicated line"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_004#u000",
+            "index": 0,
+            "speaker": "Jayashree",
+            "timestamp": "00:00",
+            "text": "Good morning."
+          },
+          {
+            "utterance": "meeting_004#u001",
+            "index": 1,
+            "speaker": "Jayashree",
+            "timestamp": "00:02",
+            "text": "Three things today."
+          },
+          {
+            "utterance": "meeting_004#u002",
+            "index": 2,
+            "speaker": "Jayashree",
+            "timestamp": "00:04",
+            "text": "The lab phase two, the enforces agreement and the elective rollout."
+          },
+          {
+            "utterance": "meeting_004#u003",
+            "index": 3,
+            "speaker": "Jayashree",
+            "timestamp": "00:09",
+            "text": "Pavan, start with the lab."
+          },
+          {
+            "utterance": "meeting_004#u004",
+            "index": 4,
+            "speaker": "Pavan",
+            "timestamp": "00:13",
+            "text": "Ma'am, phase one is complete."
+          },
+          {
+            "utterance": "meeting_004#u005",
+            "index": 5,
+            "speaker": "Pavan",
+            "timestamp": "00:15",
+            "text": "Two workstations delivered on the 14th, installed and running."
+          },
+          {
+            "utterance": "meeting_004#u006",
+            "index": 6,
+            "speaker": "Pavan",
+            "timestamp": "00:20",
+            "text": "Total spend was 2.2 lakhs, exactly the approved figure."
+          },
+          {
+            "utterance": "meeting_004#u007",
+            "index": 7,
+            "speaker": "Jayashree",
+            "timestamp": "00:25",
+            "text": "Any issues with installation?"
+          },
+          {
+            "utterance": "meeting_004#u008",
+            "index": 8,
+            "speaker": "Pavan",
+            "timestamp": "00:28",
+            "text": "One."
+          },
+          {
+            "utterance": "meeting_004#u009",
+            "index": 9,
+            "speaker": "Pavan",
+            "timestamp": "00:30",
+            "text": "The lab's existing power circuit could not handle both machines at full load."
+          },
+          {
+            "utterance": "meeting_004#u010",
+            "index": 10,
+            "speaker": "Pavan",
+            "timestamp": "00:34",
+            "text": "We had to add a dedicated line."
+          },
+          {
+            "utterance": "meeting_004#u011",
+            "index": 11,
+            "speaker": "Pavan",
+            "timestamp": "00:37",
+            "text": "That cost 18,000 rupees, which I paid from the maintenance head."
+          },
+          {
+            "utterance": "meeting_004#u012",
+            "index": 12,
+            "speaker": "Ramesh",
+            "timestamp": "00:42",
+            "text": "Was that approved?"
+          },
+          {
+            "utterance": "meeting_004#u013",
+            "index": 13,
+            "speaker": "Pavan",
+            "timestamp": "00:45",
+            "text": "I informed the chairperson before spending."
+          },
+          {
+            "utterance": "meeting_004#u014",
+            "index": 14,
+            "speaker": "Pavan",
+            "timestamp": "00:48",
+            "text": "It was an emergency."
+          }
+        ]
+      },
+      {
+        "chunk_id": "meeting_004:w03",
+        "meeting_id": "meeting_004",
+        "window_index": 3,
+        "start": 96.42,
+        "end": 148.9,
+        "start_ts": "01:36",
+        "end_ts": "02:29",
+        "speakers": [
+          "Meera",
+          "Jayashree",
+          "Pavan"
+        ],
+        "utterance_start": 30,
+        "utterance_end": 45,
+        "similarity": null,
+        "source": "cited_by_rows",
+        "linked_entities": [
+          "Jayashree",
+          "Meera",
+          "New NLP syllabus",
+          "Restructure assignment to be team-based"
+        ],
+        "utterances": [
+          {
+            "utterance": "meeting_004#u030",
+            "index": 30,
+            "speaker": "Meera",
+            "timestamp": "01:36",
+            "text": "The new NLP syllabus has students fine-tuning and calling hosted models."
+          },
+          {
+            "utterance": "meeting_004#u031",
+            "index": 31,
+            "speaker": "Meera",
+            "timestamp": "01:41",
+            "text": "40,000 rupees would cover a full semester for 60 students."
+          },
+          {
+            "utterance": "meeting_004#u032",
+            "index": 32,
+            "speaker": "Jayashree",
+            "timestamp": "01:48",
+            "text": "We have 30,000 spare."
+          },
+          {
+            "utterance": "meeting_004#u033",
+            "index": 33,
+            "speaker": "Jayashree",
+            "timestamp": "01:50",
+            "text": "Can you manage with that?"
+          },
+          {
+            "utterance": "meeting_004#u034",
+            "index": 34,
+            "speaker": "Meera",
+            "timestamp": "01:53",
+            "text": "If students share team accounts, yes."
+          },
+          {
+            "utterance": "meeting_004#u035",
+            "index": 35,
+            "speaker": "Meera",
+            "timestamp": "01:57",
+            "text": "I'll restructure the assignment to be team-based rather than individual."
+          },
+          {
+            "utterance": "meeting_004#u036",
+            "index": 36,
+            "speaker": "Jayashree",
+            "timestamp": "02:02",
+            "text": "Do that!"
+          },
+          {
+            "utterance": "meeting_004#u037",
+            "index": 37,
+            "speaker": "Jayashree",
+            "timestamp": "02:03",
+            "text": "Bhavan?"
+          },
+          {
+            "utterance": "meeting_004#u038",
+            "index": 38,
+            "speaker": "Jayashree",
+            "timestamp": "02:04",
+            "text": "Raise the phase to purchase order for 1.9 lakhs."
+          },
+          {
+            "utterance": "meeting_004#u039",
+            "index": 39,
+            "speaker": "Jayashree",
+            "timestamp": "02:09",
+            "text": "What's the delivery timeline?"
+          },
+          {
+            "utterance": "meeting_004#u040",
+            "index": 40,
+            "speaker": "Pavan",
+            "timestamp": "02:12",
+            "text": "Vendor says 3 weeks from purchase order."
+          },
+          {
+            "utterance": "meeting_004#u041",
+            "index": 41,
+            "speaker": "Pavan",
+            "timestamp": "02:15",
+            "text": "If I raise it this week, machines arrive by March 15."
+          },
+          {
+            "utterance": "meeting_004#u042",
+            "index": 42,
+            "speaker": "Jayashree",
+            "timestamp": "02:20",
+            "text": "March 15 is the deadline then."
+          },
+          {
+            "utterance": "meeting_004#u043",
+            "index": 43,
+            "speaker": "Jayashree",
+            "timestamp": "02:23",
+            "text": "The elective starts in April, so that gives us buffer."
+          },
+          {
+            "utterance": "meeting_004#u044",
+            "index": 44,
+            "speaker": "Jayashree",
+            "timestamp": "02:27",
+            "text": "Ramesh, the syllabus."
+          }
+        ]
+      }
+    ],
+    "retrieval_error": null,
+    "chunks_capped": false,
+    "answer": {
+      "meetings": [
+        {
+          "meeting_id": "meeting_001",
+          "mode": "retrieval",
+          "status": "no_match",
+          "reason": "nothing above the similarity floor (best 0.26 < 0.3)",
+          "lines": []
+        },
+        {
+          "meeting_id": "meeting_002",
+          "mode": "cypher+chunks",
+          "status": "answered",
+          "reason": null,
+          "lines": [
+            {
+              "text": "Jayashree approved 2.2 lakhs for phase 1 procurement.",
+              "citation": {
+                "meeting_id": "meeting_002",
+                "utterance": "meeting_002#u043",
+                "utterance_index": 43,
+                "speaker": "Jayashree",
+                "speaker_id": "SPEAKER_0",
+                "timestamp": "02:26",
+                "start": 145.84,
+                "chunk_ids": [
+                  "meeting_002:w03",
+                  "meeting_002:w04"
+                ],
+                "quote": "Approved for 2.2 lakhs for phase 1 procurement."
+              }
+            }
+          ]
+        },
+        {
+          "meeting_id": "meeting_003",
+          "mode": "retrieval",
+          "status": "no_match",
+          "reason": "nothing above the similarity floor (best 0.20 < 0.3)",
+          "lines": []
+        },
+        {
+          "meeting_id": "meeting_004",
+          "mode": "cypher+chunks",
+          "status": "answered",
+          "reason": null,
+          "lines": [
+            {
+              "text": "The total spend for lab phase two was 2.2 lakhs.",
+              "citation": {
+                "meeting_id": "meeting_004",
+                "utterance": "meeting_004#u006",
+                "utterance_index": 6,
+                "speaker": "Pavan",
+                "speaker_id": "SPEAKER_3",
+                "timestamp": "00:20",
+                "start": 19.62,
+                "chunk_ids": [
+                  "meeting_004:w00"
+                ],
+                "quote": "Total spend was 2.2 lakhs, exactly the approved figure."
+              }
+            }
+          ]
+        },
+        {
+          "meeting_id": "meeting_005",
+          "mode": "retrieval",
+          "status": "no_match",
+          "reason": "nothing above the similarity floor (best 0.27 < 0.3)",
+          "lines": []
+        }
+      ],
+      "no_match": [
+        "meeting_001",
+        "meeting_003",
+        "meeting_005"
+      ],
+      "lines_returned": 2,
+      "lines_dropped_uncited": 0
+    },
+    "timing": {
+      "cypher_ms": 1257,
+      "retrieval_ms": 65,
+      "answer_ms": 1061,
+      "total_ms": 2386
+    }
+  }
+]

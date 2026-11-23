@@ -56,4 +56,6 @@ MAX_GRAPH_NODES = 500
 
 # --- Labelling (spec §2.6)
 LABEL_SAMPLE = RESULTS / "label_sample.json"
-TRIPLE_LABELS = RESULTS / "triple_labels.jsonl"
+# TRACK_A_LABELS_FILE redirects label writes (e.g. for the panel demo), so demo
+# clicks never land in the real, append-only labels file.
+TRIPLE_LABELS = Path(os.getenv("TRACK_A_LABELS_FILE", str(RESULTS / "triple_labels.jsonl")))
