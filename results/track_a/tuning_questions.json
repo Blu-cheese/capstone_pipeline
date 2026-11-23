@@ -1,0 +1,9 @@
+{
+  "_note": "Tuning questions for the retrieval similarity floor (TRACK_A_UI_SPEC.md §2.4). The floor is chosen once from these, then frozen in app/backend/config.py. They cover facts disjoint from heldout_questions.json (committed first). Results of the tuning go in retrieval_tuning.json.",
+  "questions": [
+    {"id": "T1", "question": "What GPU prices were mentioned across all meetings?", "origin": "Gate 1 GPU query"},
+    {"id": "T2", "question": "How did Ramesh and Meera resolve the overlap between Applied Deep Learning and the NLP course?"},
+    {"id": "T3", "question": "What is the assessment scheme of the NLP course?"},
+    {"id": "T4", "question": "Who handles capstone coordination?"}
+  ]
+}

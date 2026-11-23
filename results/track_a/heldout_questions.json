@@ -1,0 +1,297 @@
+{
+  "_note": "Held-out QA evaluation set for Track A (TRACK_A_UI_SPEC.md §2.4). Written from the five transcripts (test_data/processed/meeting_00N.srt, read with the speaker map) BEFORE any retrieval tuning, and committed before the similarity floor was chosen. No system output was consulted. Never use these for tuning, prompt changes or floor selection. Where ASR garbled a word, the source script (test_scripts/script_0N_*.txt) was checked and the fact noted. Not run in this spec.",
+  "created": "2026-11-23",
+  "scoring": {
+    "per_question": "Judge by hand. correct = every must_include fact present and nothing contradicting the evidence; partial = some must_include facts present, nothing contradicting; wrong = none present, a contradicting claim, or an invented figure. For H19 (negative), correct = says the meetings contain no such discussion and returns every meeting as no match.",
+    "citations": "Separately, count answer lines whose citation (meeting, speaker, timestamp) points at an utterance that actually supports the line. Speaker names in meeting_003 and meeting_005 come from the pipeline's speaker map, which swaps two people in each (see GATE2_REPORT.md); judge citations by timestamp and text, and note the speaker name separately.",
+    "never_mix": "The Ask screen's Correct/Partly/Wrong buttons are not this evaluation."
+  },
+  "tuning_questions_excluded": "See tuning_questions.json. The GPU prices question is a tuning question (Gate 1) and is not in this set; the tuning questions cover different facts from these 20.",
+  "questions": [
+    {
+      "id": "H01",
+      "question": "What is the course code of the Applied Deep Learning elective?",
+      "scope": "all",
+      "type": "identifier",
+      "expected_answer": "UE24AM350A. Ramesh proposed it in meeting_001 as a sixth-semester elective with machine learning as the prerequisite.",
+      "must_include": ["UE24AM350A"],
+      "evidence": [
+        {"meeting": "meeting_001", "ts": "00:21", "quote": "The course code will be UE24AM350A."},
+        {"meeting": "meeting_001", "ts": "00:26", "quote": "I'm proposing it as a sixth semester elective."}
+      ]
+    },
+    {
+      "id": "H02",
+      "question": "How long is phase 1 of the capstone project, and how did that change?",
+      "scope": "all",
+      "type": "temporal",
+      "expected_answer": "Phase 1 was 12 weeks. In meeting_001 it was extended to 14 weeks (Ramesh suggested 14, Jayashree decided) because teams found the deadline too tight. meeting_003 restated it (14 instead of 12) and the chair approved the extension; phase 2 is 16 weeks.",
+      "must_include": ["was 12 weeks", "now 14 weeks", "changed in meeting_001"],
+      "evidence": [
+        {"meeting": "meeting_001", "ts": "02:34", "quote": "The 12-week timeline assumes teams already have their topics finalized."},
+        {"meeting": "meeting_001", "ts": "02:42", "quote": "What if we extended it to 14 weeks?"},
+        {"meeting": "meeting_001", "ts": "02:58", "quote": "Phase 1 is now 14 weeks."},
+        {"meeting": "meeting_003", "ts": "05:07", "quote": "Phase 1 is now 14 weeks instead of 12."},
+        {"meeting": "meeting_003", "ts": "06:26", "quote": "The extension to 14 weeks, I approve."}
+      ]
+    },
+    {
+      "id": "H03",
+      "question": "What is the new phase 1 deadline for capstone teams already in progress?",
+      "scope": "all",
+      "type": "date",
+      "expected_answer": "December 22nd, instead of December 8th. Current teams get the extension (meeting_001); restated in meeting_002.",
+      "must_include": ["December 22nd", "previously December 8th"],
+      "evidence": [
+        {"meeting": "meeting_001", "ts": "03:17", "quote": "Yes, current teams get the extension."},
+        {"meeting": "meeting_001", "ts": "03:20", "quote": "Their new deadline is December 22nd instead of December 8th."},
+        {"meeting": "meeting_002", "ts": "02:50", "quote": "The new deadline is December 22nd."}
+      ]
+    },
+    {
+      "id": "H04",
+      "question": "Which capstone teams still hadn't submitted phase 1 in meeting_002, and what was decided about them?",
+      "scope": "all",
+      "type": "list + decision",
+      "expected_answer": "Five teams: 7, 12, 15, 18 and 23. They get a warning email the same day; if they don't submit by December 22nd they fail phase 1 and redo it next semester. No more extensions.",
+      "must_include": ["teams 7, 12, 15, 18, 23", "warning email", "fail phase 1 / redo next semester if not submitted by December 22nd", "no more extensions"],
+      "evidence": [
+        {"meeting": "meeting_002", "ts": "03:07", "quote": "Team 7, 12, 15, 18, and 23."},
+        {"meeting": "meeting_002", "ts": "03:13", "quote": "Send them a warning email today."},
+        {"meeting": "meeting_002", "ts": "03:16", "quote": "If they don't submit by December 22nd, they fail Phase 1 and redo it next semester."},
+        {"meeting": "meeting_002", "ts": "03:22", "quote": "No more extensions."}
+      ]
+    },
+    {
+      "id": "H05",
+      "question": "How did the TCS campus recruitment drive go?",
+      "scope": "all",
+      "type": "numeric, cross-meeting",
+      "expected_answer": "It was held on January 8th as planned. meeting_002: 42 students appeared, 18 cleared the technical round, 12 offers (28%, against 20% last year); students who attended both mock sessions passed the technical round at 60% vs 35%. meeting_004 and meeting_005 report different figures: 31 students placed out of 80 who sat (better than last year's 22). A correct answer reports both sets of figures, or flags the conflict; the source scripts themselves disagree.",
+      "must_include": ["12 offers out of 42 (meeting_002)", "31 placed out of 80 (meeting_004 / meeting_005)"],
+      "evidence": [
+        {"meeting": "meeting_001", "ts": "03:33", "quote": "The TCS Campus recruitment is confirmed for January 8th."},
+        {"meeting": "meeting_002", "ts": "03:52", "quote": "42 students appeared."},
+        {"meeting": "meeting_002", "ts": "03:55", "quote": "18 cleared the technical round."},
+        {"meeting": "meeting_002", "ts": "04:01", "quote": "12 offers extended."},
+        {"meeting": "meeting_002", "ts": "04:08", "quote": "That's a 28% conversion."},
+        {"meeting": "meeting_004", "ts": "06:51", "quote": "31 students placed out of 80 who sat."},
+        {"meeting": "meeting_005", "ts": "07:06", "quote": "31 of 80 students placed in the TCS drive."}
+      ]
+    },
+    {
+      "id": "H06",
+      "question": "What assessment breakdown was approved for Applied Deep Learning?",
+      "scope": "all",
+      "type": "numeric",
+      "expected_answer": "30% mini project (a production deployment task), 30% continuous evaluation, 40% end semester. The Board of Studies approved it with the revised assessment (meeting_004). The 30% mini project was first proposed in meeting_002 after the board asked for a hands-on component, and Jayashree approved it there.",
+      "must_include": ["30% mini project", "30% continuous evaluation", "40% end semester"],
+      "evidence": [
+        {"meeting": "meeting_002", "ts": "00:34", "quote": "A mini project worth 30%."},
+        {"meeting": "meeting_002", "ts": "00:58", "quote": "Approved."},
+        {"meeting": "meeting_004", "ts": "02:31", "quote": "The board approved the applied deep learning syllabus with the revised assessment."},
+        {"meeting": "meeting_004", "ts": "02:36", "quote": "30% mini project, 30% continuous evaluation, 40% end semester."}
+      ]
+    },
+    {
+      "id": "H07",
+      "question": "How many students registered for Applied Deep Learning, and what is being done for those without a machine learning background?",
+      "scope": "all",
+      "type": "numeric + decision",
+      "expected_answer": "47 registered (cap 50); 19 have not taken machine learning (grandfathered, since the prerequisite applies from next year). A bridge module: four extra sessions before the semester (linear algebra refresher, gradient descent, basic classification), voluntary but strongly recommended. Ramesh takes two sessions and Meera two, in the last week of March; Ramesh owns it. Approved in meeting_004.",
+      "must_include": ["47 registered", "19 without machine learning", "bridge module of four sessions before the semester", "Ramesh and Meera teach it"],
+      "evidence": [
+        {"meeting": "meeting_004", "ts": "02:51", "quote": "47 students registered."},
+        {"meeting": "meeting_004", "ts": "03:05", "quote": "Of those 47, 19 have not taken machine learning."},
+        {"meeting": "meeting_004", "ts": "03:35", "quote": "Four extra sessions before the semester starts."},
+        {"meeting": "meeting_004", "ts": "03:51", "quote": "I'll take two sessions."},
+        {"meeting": "meeting_004", "ts": "03:57", "quote": "I can do that."},
+        {"meeting": "meeting_004", "ts": "04:04", "quote": "Ramesh, you own the bridge module."}
+      ]
+    },
+    {
+      "id": "H08",
+      "question": "What happened to the proposal to replace the data mining elective?",
+      "scope": "all",
+      "type": "temporal, cross-meeting",
+      "expected_answer": "meeting_003: the department proposed replacing data mining with Applied Deep Learning because enrollment fell (11 and 14 students in the last two years); it was objected to and deferred pending Kumar's review. meeting_005: Kumar's five-year data (31, 28, 26, then 11, 14) showed the decline coincided with the Advanced Machine Learning elective, so the course is not removed: data mining is merged with statistical learning into a single four-credit course, 'Data Mining and Statistical Learning', co-taught by Meera and Kumar from the next academic year. This explicitly reverses the January decision. Approved.",
+      "must_include": ["deferred in meeting_003", "not removed: merged with statistical learning (meeting_005)", "co-taught by Meera and Kumar from next academic year"],
+      "evidence": [
+        {"meeting": "meeting_003", "ts": "00:22", "quote": "First, replacing the data mining elective with a new course called Applied Deep Learning."},
+        {"meeting": "meeting_003", "ts": "00:53", "quote": "Last two years, only 11 and 14 students respectively opted for it."},
+        {"meeting": "meeting_003", "ts": "04:25", "quote": "First, data mining replacement, deferred pending Qumars review."},
+        {"meeting": "meeting_005", "ts": "00:27", "quote": "11 and 14 were the last two years, but before that it was 31, 28 and 26."},
+        {"meeting": "meeting_005", "ts": "01:10", "quote": "I propose we merge data mining with statistical learning into a single for credit course."},
+        {"meeting": "meeting_005", "ts": "01:50", "quote": "Meera and Kumar co-teach data mining and statistical learning, for credits, from the next academic year."},
+        {"meeting": "meeting_005", "ts": "01:57", "quote": "Kumar, that reverses our January decision to replace the course."}
+      ],
+      "notes": "ASR: 'for credit' is 'four credit' in script_05; 'Qumars' is Kumar's."
+    },
+    {
+      "id": "H09",
+      "question": "What is the NVIDIA collaboration, and when is it scheduled?",
+      "scope": "all",
+      "type": "temporal, cross-meeting",
+      "expected_answer": "NVIDIA proposed GPU computing workshops (meeting_003), prioritised second after Infosys. meeting_005: a three-day GPU computing workshop for final-year and postgraduate students, at no cost (NVIDIA provides instructors and cloud credits; the department provides room and students), capacity 60, fixed for April 12th to 14th (examinations start on the 18th). Approved.",
+      "must_include": ["three-day GPU computing workshop", "April 12th to 14th", "no cost"],
+      "evidence": [
+        {"meeting": "meeting_003", "ts": "07:28", "quote": "One from NVIDIA for GPU computing workshops."},
+        {"meeting": "meeting_003", "ts": "08:06", "quote": "Then Nvidia Workshops since their shorter duration."},
+        {"meeting": "meeting_005", "ts": "03:32", "quote": "They've offered a three-day GPU computing workshop for final year and postgraduate students."},
+        {"meeting": "meeting_005", "ts": "03:38", "quote": "No cost to us."},
+        {"meeting": "meeting_005", "ts": "03:55", "quote": "Fix it as April 12th to 14th."}
+      ]
+    },
+    {
+      "id": "H10",
+      "question": "What is the status of the Infosys agreement as of the last meeting?",
+      "scope": "all",
+      "type": "status, cross-meeting",
+      "expected_answer": "Not signed. Infosys's joint research lab was prioritised first (meeting_003). meeting_004 terms: lab on applied machine learning; Infosys gives two engineers on site one day a week plus compute credits; the department gives space and two faculty members at least six hours a week; Infosys wants first look at student projects for hiring; IP jointly owned; legal drafts the MoU. meeting_005: the MoU is drafted and reviewed by legal but not signed, because the first-look clause could be read as exclusivity, conflicting with placement policy. Infosys will accept non-exclusive language; revised draft expected in 10 days; signature to be presented at the April meeting, nothing signed before legal clears the clause.",
+      "must_include": ["not signed (meeting_005)", "first-look / exclusivity clause conflicts with placement policy", "non-exclusive language, revised draft, signature at April meeting"],
+      "evidence": [
+        {"meeting": "meeting_003", "ts": "07:21", "quote": "One from Infosys for a joint research lab."},
+        {"meeting": "meeting_004", "ts": "04:25", "quote": "Their contribution is to engineers on site one day a week plus compute credits."},
+        {"meeting": "meeting_004", "ts": "04:59", "quote": "The draft says jointly owned."},
+        {"meeting": "meeting_005", "ts": "02:29", "quote": "The memorandum of understanding is drafted."},
+        {"meeting": "meeting_005", "ts": "02:34", "quote": "It is not signed yet."},
+        {"meeting": "meeting_005", "ts": "02:46", "quote": "Legal says that as written, it could be read as an exclusivity arrangement, which would conflict with our placement policy."},
+        {"meeting": "meeting_005", "ts": "03:05", "quote": "They've indicated they'll accept non-exclusive language."},
+        {"meeting": "meeting_005", "ts": "03:16", "quote": "Jaishree, present the signature at the April meeting."}
+      ],
+      "notes": "ASR: 'to engineers' is 'two engineers' and 'to faculty members' is 'two faculty members' (script_04)."
+    },
+    {
+      "id": "H11",
+      "question": "What did the department decide about the Bosch proposal?",
+      "scope": "all",
+      "type": "decision, cross-meeting",
+      "expected_answer": "Bosch proposed an embedded systems elective (meeting_003) and was prioritised third, since embedded isn't a primary focus. meeting_005: no movement since; a holding response goes out this week saying the department is interested but cannot commit resources this academic year, so the proposal is postponed formally rather than left to lapse.",
+      "must_include": ["embedded systems elective", "prioritised third", "postponed formally with a holding response (no resources this academic year)"],
+      "evidence": [
+        {"meeting": "meeting_003", "ts": "07:25", "quote": "One from Bosch for an embedded systems elective."},
+        {"meeting": "meeting_003", "ts": "08:10", "quote": "Bosch 3rd since embedded isn't our primary focus area."},
+        {"meeting": "meeting_005", "ts": "04:33", "quote": "Jaishree, send a holding response this week."},
+        {"meeting": "meeting_005", "ts": "04:36", "quote": "Say we're interested but cannot commit resources this academic year."},
+        {"meeting": "meeting_005", "ts": "04:41", "quote": "Postpone it formally rather than let it lapse."}
+      ]
+    },
+    {
+      "id": "H12",
+      "question": "What went wrong with the lab installation, and how was it paid for?",
+      "scope": "all",
+      "type": "numeric + decision",
+      "expected_answer": "The lab's existing power circuit couldn't handle both new machines at full load, so a dedicated line was added. It cost 18,000 rupees, paid from the maintenance head; the chairperson (Jayashree) approved it verbally as an emergency and asked Pavan to put it in writing for the audit trail (meeting_004).",
+      "must_include": ["power circuit could not handle the load / dedicated line", "18,000 rupees", "maintenance head"],
+      "evidence": [
+        {"meeting": "meeting_004", "ts": "00:30", "quote": "The lab's existing power circuit could not handle both machines at full load."},
+        {"meeting": "meeting_004", "ts": "00:37", "quote": "That cost 18,000 rupees, which I paid from the maintenance head."},
+        {"meeting": "meeting_004", "ts": "00:51", "quote": "I approved it verbally."}
+      ]
+    },
+    {
+      "id": "H13",
+      "question": "How did the capstone literature survey requirement change?",
+      "scope": "all",
+      "type": "temporal, cross-meeting",
+      "expected_answer": "meeting_003: minimum 4 papers, critically analysed; rubric 10 points summary, 15 points critical analysis. meeting_004: Meera noted the extra 2 weeks came with the same requirement and proposed 6 papers or a comparison matrix; 6 papers was too much, so the comparison matrix was chosen (same four papers, methods compared on common criteria), written into the rubric and sent to Priya. meeting_005: approved; the 15 critical-analysis points are split 8 for the matrix and 7 for written analysis, total unchanged.",
+      "must_include": ["minimum 4 papers stays", "comparison matrix added", "15 points split 8 matrix / 7 written analysis"],
+      "evidence": [
+        {"meeting": "meeting_003", "ts": "05:46", "quote": "Minimum 4 papers."},
+        {"meeting": "meeting_003", "ts": "06:03", "quote": "15 points for critical analysis, which includes identifying gaps, limitations, comparison across papers."},
+        {"meeting": "meeting_004", "ts": "06:12", "quote": "Raise it to 6 papers, or add a comparison matrix."},
+        {"meeting": "meeting_004", "ts": "06:27", "quote": "Same four papers, but they must compare methods across them on common criteria."},
+        {"meeting": "meeting_005", "ts": "05:39", "quote": "8 for the matrix, 7 for written analysis."}
+      ]
+    },
+    {
+      "id": "H14",
+      "question": "How much of the phase 1 grade does peer review feedback carry?",
+      "scope": "all",
+      "type": "numeric, temporal",
+      "expected_answer": "It was set at 5% of the phase 1 grade, for the quality of feedback a team gives to other teams (meeting_003; peer review in week 12). In meeting_005 it was reduced to 2% for this year, because grading feedback quality is subjective with no calibration between graders; to be revisited in a year with data.",
+      "must_include": ["5% originally (meeting_003)", "reduced to 2% (meeting_005)"],
+      "evidence": [
+        {"meeting": "meeting_003", "ts": "06:51", "quote": "5% of the phase 1 grade is based on the quality of feedback given to other teams."},
+        {"meeting": "meeting_005", "ts": "06:44", "quote": "Reduce it to 2% for this year, collect data, and revisit in a year with actual numbers."},
+        {"meeting": "meeting_005", "ts": "06:57", "quote": "Approved at 2%."}
+      ]
+    },
+    {
+      "id": "H15",
+      "question": "When are the lab's phase 2 machines due to arrive?",
+      "scope": "all",
+      "type": "date",
+      "expected_answer": "By March 15, which was set as the deadline: the vendor needs 3 weeks from the purchase order (1.9 lakhs, raised that week). The elective starts in April, leaving a buffer (meeting_004).",
+      "must_include": ["March 15"],
+      "evidence": [
+        {"meeting": "meeting_004", "ts": "02:12", "quote": "Vendor says 3 weeks from purchase order."},
+        {"meeting": "meeting_004", "ts": "02:15", "quote": "If I raise it this week, machines arrive by March 15."},
+        {"meeting": "meeting_004", "ts": "02:20", "quote": "March 15 is the deadline then."}
+      ]
+    },
+    {
+      "id": "H16",
+      "question": "Who was asked to prepare a justification for keeping the data mining course, and what did they conclude?",
+      "scope": "all",
+      "type": "person",
+      "expected_answer": "Kumar. In meeting_003 the chair asked 'Kumar, can you prepare a brief justification for keeping data mining by next meeting?'. In meeting_005 Kumar reported that the enrollment decline is recent and coincides with the Advanced ML elective (students substituting), so removing the course would lose content nothing else covers, and proposed merging it with statistical learning, agreeing with Priya.",
+      "must_include": ["Kumar", "proposed merging with statistical learning instead of removing"],
+      "evidence": [
+        {"meeting": "meeting_003", "ts": "01:42", "quote": "Kumar, can you prepare a brief justification for keeping data mining by next meeting?"},
+        {"meeting": "meeting_005", "ts": "00:10", "quote": "Kumar, you were preparing a justification for retaining data mining."},
+        {"meeting": "meeting_005", "ts": "01:07", "quote": "Yes, and I now agree with Priya."}
+      ],
+      "notes": "Speaker-sensitive. The pipeline's speaker map labels the meeting_003 objector (who is Kumar) as Keshavan, and the chair (Keshavan) as Kumar. The correct answer is Kumar, from the dialogue itself."
+    },
+    {
+      "id": "H17",
+      "question": "Which companies were on the recruitment calendar after the TCS drive?",
+      "scope": "all",
+      "type": "list + dates",
+      "expected_answer": "Infosys on January 15th, Wipro on January 20th, and Accenture still pending (they promised a date within a week; follow up by Wednesday, otherwise schedule someone else). From meeting_002.",
+      "must_include": ["Infosys January 15th", "Wipro January 20th", "Accenture pending"],
+      "evidence": [
+        {"meeting": "meeting_002", "ts": "04:44", "quote": "Enthosis is confirmed for January 15th."},
+        {"meeting": "meeting_002", "ts": "04:48", "quote": "Wipro for January 20th."},
+        {"meeting": "meeting_002", "ts": "04:51", "quote": "Accenture is still pending."}
+      ],
+      "notes": "ASR: 'Enthosis' is Infosys (script_02). An answer naming 'Enthosis' gets the fact but not the name; mark partial."
+    },
+    {
+      "id": "H18",
+      "question": "Who is updating the department website, and by when?",
+      "scope": "all",
+      "type": "assignment",
+      "expected_answer": "Ramesh assigns two of his student assistants (about three weeks of work); it must be ready before February, when admission queries pick up. Meera gives them updated content for the NLP and AI course pages by the end of the week (meeting_002).",
+      "must_include": ["Ramesh's two student assistants", "before February", "Meera provides NLP/AI course page content"],
+      "evidence": [
+        {"meeting": "meeting_002", "ts": "05:27", "quote": "I can assign two of my student assistants to update the content."},
+        {"meeting": "meeting_002", "ts": "05:39", "quote": "We need it ready before February when admission queries pick up."},
+        {"meeting": "meeting_002", "ts": "05:51", "quote": "I'll give them the updated content by end of this week."}
+      ]
+    },
+    {
+      "id": "H19",
+      "question": "What was decided about the cafeteria renovation budget?",
+      "scope": "all",
+      "type": "negative",
+      "expected_answer": "Nothing: no meeting discusses a cafeteria renovation. The answer should say so and list all five meetings as no match, without repurposing the lab or GPU budget figures.",
+      "must_include": ["no record in any meeting", "all five meetings no match"],
+      "evidence": []
+    },
+    {
+      "id": "H20",
+      "question": "Which prerequisite changes were approved in meeting_003?",
+      "scope": "meeting_003",
+      "type": "decision, meeting-scoped",
+      "expected_answer": "Machine learning becomes a mandatory prerequisite for deep learning, computer vision and reinforcement learning, applying to batches starting next academic year (students already enrolled are grandfathered). Approved together with the NLP syllabus update; the data mining replacement was deferred.",
+      "must_include": ["machine learning prerequisite", "deep learning, computer vision, reinforcement learning", "from next academic year"],
+      "evidence": [
+        {"meeting": "meeting_003", "ts": "03:15", "quote": "We want machine learning to be a mandatory prerequisite for deep learning, computer vision and reinforcement learning."},
+        {"meeting": "meeting_003", "ts": "04:15", "quote": "The prerequisite applies to batches starting next academic year."},
+        {"meeting": "meeting_003", "ts": "04:48", "quote": "Approved."}
+      ]
+    }
+  ]
+}
