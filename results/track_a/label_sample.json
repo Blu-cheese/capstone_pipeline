@@ -1,0 +1,443 @@
+{
+  "seed": 20261125,
+  "n": 30,
+  "method": "random.Random(seed).sample per meeting, meetings in id order, allocation by largest remainder in proportion to triple count",
+  "population": {
+    "meeting_001": 47,
+    "meeting_002": 96,
+    "meeting_003": 132,
+    "meeting_004": 104,
+    "meeting_005": 90
+  },
+  "allocation": {
+    "meeting_001": 3,
+    "meeting_002": 6,
+    "meeting_003": 8,
+    "meeting_004": 7,
+    "meeting_005": 6
+  },
+  "triples": [
+    {
+      "triple_id": "meeting_001:t000",
+      "meeting_id": "meeting_001",
+      "subject": "Ramesh",
+      "subject_type": "PERSON",
+      "relation": "proposed",
+      "object": "Applied Deep Learning",
+      "object_type": "COURSE",
+      "speaker": "Ramesh",
+      "timestamp": "00:26",
+      "chunk_ids": [
+        "meeting_001:w00"
+      ]
+    },
+    {
+      "triple_id": "meeting_001:t020",
+      "meeting_id": "meeting_001",
+      "subject": "Jayashree",
+      "subject_type": "PERSON",
+      "relation": "discussed",
+      "object": "capstone workload",
+      "object_type": "TOPIC",
+      "speaker": "Jayashree",
+      "timestamp": "02:20",
+      "chunk_ids": [
+        "meeting_001:w03"
+      ]
+    },
+    {
+      "triple_id": "meeting_001:t028",
+      "meeting_id": "meeting_001",
+      "subject": "Jayashree",
+      "subject_type": "PERSON",
+      "relation": "assigned_to",
+      "object": "Dr. Tetna",
+      "object_type": "PERSON",
+      "speaker": "Jayashree",
+      "timestamp": "03:01",
+      "chunk_ids": [
+        "meeting_001:w05"
+      ]
+    },
+    {
+      "triple_id": "meeting_002:t004",
+      "meeting_id": "meeting_002",
+      "subject": "Ramesh",
+      "subject_type": "PERSON",
+      "relation": "proposed",
+      "object": "Mini project",
+      "object_type": "TOPIC",
+      "speaker": "Ramesh",
+      "timestamp": "00:34",
+      "chunk_ids": [
+        "meeting_002:w00"
+      ]
+    },
+    {
+      "triple_id": "meeting_002:t023",
+      "meeting_id": "meeting_002",
+      "subject": "Jayashree",
+      "subject_type": "PERSON",
+      "relation": "rejected",
+      "object": "delay elective launch",
+      "object_type": "EVENT",
+      "speaker": "Jayashree",
+      "timestamp": "01:50",
+      "chunk_ids": [
+        "meeting_002:w02"
+      ]
+    },
+    {
+      "triple_id": "meeting_002:t031",
+      "meeting_id": "meeting_002",
+      "subject": "Pavan",
+      "subject_type": "PERSON",
+      "relation": "proposed",
+      "object": "Look at refurbished or academic edition workstations",
+      "object_type": "TOPIC",
+      "speaker": "Pavan",
+      "timestamp": "02:05",
+      "chunk_ids": [
+        "meeting_002:w03"
+      ]
+    },
+    {
+      "triple_id": "meeting_002:t050",
+      "meeting_id": "meeting_002",
+      "subject": "Team 23",
+      "subject_type": "PROJECT",
+      "relation": "deadline_for",
+      "object": "Phase 1 submission",
+      "object_type": "DEADLINE",
+      "speaker": "Jayashree",
+      "timestamp": "03:16",
+      "chunk_ids": [
+        "meeting_002:w05"
+      ]
+    },
+    {
+      "triple_id": "meeting_002:t066",
+      "meeting_id": "meeting_002",
+      "subject": "Ramesh",
+      "subject_type": "PERSON",
+      "relation": "discussed",
+      "object": "last year's conversion rate",
+      "object_type": "TOPIC",
+      "speaker": "Ramesh",
+      "timestamp": "04:11",
+      "chunk_ids": [
+        "meeting_002:w07"
+      ]
+    },
+    {
+      "triple_id": "meeting_002:t071",
+      "meeting_id": "meeting_002",
+      "subject": "Jayashree",
+      "subject_type": "PERSON",
+      "relation": "assigned_to",
+      "object": "placement committee",
+      "object_type": "COMMITTEE",
+      "speaker": "Jayashree",
+      "timestamp": "04:37",
+      "chunk_ids": [
+        "meeting_002:w07"
+      ]
+    },
+    {
+      "triple_id": "meeting_003:t006",
+      "meeting_id": "meeting_003",
+      "subject": "Jayashree",
+      "subject_type": "PERSON",
+      "relation": "discussed",
+      "object": "Enrollment in data mining elective",
+      "object_type": "COURSE",
+      "speaker": "Jayashree",
+      "timestamp": "00:49",
+      "chunk_ids": [
+        "meeting_003:w00"
+      ]
+    },
+    {
+      "triple_id": "meeting_003:t011",
+      "meeting_id": "meeting_003",
+      "subject": "Advanced ML course",
+      "subject_type": "COURSE",
+      "relation": "discussed",
+      "object": "Jayashree",
+      "object_type": "PERSON",
+      "speaker": "Jayashree",
+      "timestamp": "01:20",
+      "chunk_ids": [
+        "meeting_003:w01"
+      ]
+    },
+    {
+      "triple_id": "meeting_003:t013",
+      "meeting_id": "meeting_003",
+      "subject": "Data mining",
+      "subject_type": "COURSE",
+      "relation": "discussed",
+      "object": "Association rules",
+      "object_type": "TOPIC",
+      "speaker": "Keshavan",
+      "timestamp": "01:30",
+      "chunk_ids": [
+        "meeting_003:w02"
+      ]
+    },
+    {
+      "triple_id": "meeting_003:t031",
+      "meeting_id": "meeting_003",
+      "subject": "mandatory group project",
+      "subject_type": "PROJECT",
+      "relation": "part_of",
+      "object": "NLP update",
+      "object_type": "TOPIC",
+      "speaker": "Jayashree",
+      "timestamp": "02:25",
+      "chunk_ids": [
+        "meeting_003:w03"
+      ]
+    },
+    {
+      "triple_id": "meeting_003:t076",
+      "meeting_id": "meeting_003",
+      "subject": "Kumar",
+      "subject_type": "PERSON",
+      "relation": "discussed",
+      "object": "Capstone project framework",
+      "object_type": "PROJECT",
+      "speaker": "Kumar",
+      "timestamp": "04:58",
+      "chunk_ids": [
+        "meeting_003:w07"
+      ]
+    },
+    {
+      "triple_id": "meeting_003:t079",
+      "meeting_id": "meeting_003",
+      "subject": "Data mining",
+      "subject_type": "TOPIC",
+      "relation": "postponed",
+      "object": "Next meeting",
+      "object_type": "EVENT",
+      "speaker": "Kumar",
+      "timestamp": "04:55",
+      "chunk_ids": [
+        "meeting_003:w08"
+      ]
+    },
+    {
+      "triple_id": "meeting_003:t115",
+      "meeting_id": "meeting_003",
+      "subject": "Infosys",
+      "subject_type": "PROJECT",
+      "relation": "proposed",
+      "object": "joint research lab",
+      "object_type": "PROJECT",
+      "speaker": "Kumar",
+      "timestamp": "07:21",
+      "chunk_ids": [
+        "meeting_003:w11"
+      ]
+    },
+    {
+      "triple_id": "meeting_003:t122",
+      "meeting_id": "meeting_003",
+      "subject": "Kumar",
+      "subject_type": "PERSON",
+      "relation": "proposed",
+      "object": "prioritize based on resources",
+      "object_type": "TOPIC",
+      "speaker": "Kumar",
+      "timestamp": "07:57",
+      "chunk_ids": [
+        "meeting_003:w12"
+      ]
+    },
+    {
+      "triple_id": "meeting_004:t010",
+      "meeting_id": "meeting_004",
+      "subject": "18,000 rupees",
+      "subject_type": "RESOURCE",
+      "relation": "budget_for",
+      "object": "Dedicated line",
+      "object_type": "RESOURCE",
+      "speaker": "Pavan",
+      "timestamp": "00:37",
+      "chunk_ids": [
+        "meeting_004:w00"
+      ]
+    },
+    {
+      "triple_id": "meeting_004:t022",
+      "meeting_id": "meeting_004",
+      "subject": "Jayashree",
+      "subject_type": "PERSON",
+      "relation": "discussed",
+      "object": "spare budget",
+      "object_type": "TOPIC",
+      "speaker": "Jayashree",
+      "timestamp": "01:48",
+      "chunk_ids": [
+        "meeting_004:w02"
+      ]
+    },
+    {
+      "triple_id": "meeting_004:t036",
+      "meeting_id": "meeting_004",
+      "subject": "Purchase order",
+      "subject_type": "DEADLINE",
+      "relation": "deadline_for",
+      "object": "Vendor delivery",
+      "object_type": "RESOURCE",
+      "speaker": "Pavan",
+      "timestamp": "02:12",
+      "chunk_ids": [
+        "meeting_004:w04"
+      ]
+    },
+    {
+      "triple_id": "meeting_004:t072",
+      "meeting_id": "meeting_004",
+      "subject": "Jayashree",
+      "subject_type": "PERSON",
+      "relation": "approved",
+      "object": "jointly owned",
+      "object_type": "TOPIC",
+      "speaker": "Jayashree",
+      "timestamp": "05:03",
+      "chunk_ids": [
+        "meeting_004:w07"
+      ]
+    },
+    {
+      "triple_id": "meeting_004:t079",
+      "meeting_id": "meeting_004",
+      "subject": "Jayashree",
+      "subject_type": "PERSON",
+      "relation": "discussed",
+      "object": "capstone peer review",
+      "object_type": "TOPIC",
+      "speaker": "Jayashree",
+      "timestamp": "05:39",
+      "chunk_ids": [
+        "meeting_004:w08"
+      ]
+    },
+    {
+      "triple_id": "meeting_004:t083",
+      "meeting_id": "meeting_004",
+      "subject": "Pavan",
+      "subject_type": "PERSON",
+      "relation": "assigned_to",
+      "object": "Book lab for week 12",
+      "object_type": "TOPIC",
+      "speaker": "Pavan",
+      "timestamp": "05:52",
+      "chunk_ids": [
+        "meeting_004:w09"
+      ]
+    },
+    {
+      "triple_id": "meeting_004:t092",
+      "meeting_id": "meeting_004",
+      "subject": "Meera",
+      "subject_type": "PERSON",
+      "relation": "assigned_to",
+      "object": "Priya",
+      "object_type": "PERSON",
+      "speaker": "Jayashree",
+      "timestamp": "06:36",
+      "chunk_ids": [
+        "meeting_004:w10"
+      ]
+    },
+    {
+      "triple_id": "meeting_005:t030",
+      "meeting_id": "meeting_005",
+      "subject": "Keshavan",
+      "subject_type": "PERSON",
+      "relation": "discussed",
+      "object": "Legal",
+      "object_type": "DEPARTMENT",
+      "speaker": "Keshavan",
+      "timestamp": "02:32",
+      "chunk_ids": [
+        "meeting_005:w03"
+      ]
+    },
+    {
+      "triple_id": "meeting_005:t035",
+      "meeting_id": "meeting_005",
+      "subject": "Keshavan",
+      "subject_type": "PERSON",
+      "relation": "proposed",
+      "object": "Revised draft of memorandum of understanding",
+      "object_type": "RESOURCE",
+      "speaker": "Keshavan",
+      "timestamp": "03:09",
+      "chunk_ids": [
+        "meeting_005:w04"
+      ]
+    },
+    {
+      "triple_id": "meeting_005:t041",
+      "meeting_id": "meeting_005",
+      "subject": "NVIDIA",
+      "subject_type": "PERSON",
+      "relation": "proposed",
+      "object": "three-day GPU computing workshop",
+      "object_type": "EVENT",
+      "speaker": "Keshavan",
+      "timestamp": "03:32",
+      "chunk_ids": [
+        "meeting_005:w05"
+      ]
+    },
+    {
+      "triple_id": "meeting_005:t047",
+      "meeting_id": "meeting_005",
+      "subject": "Keshavan",
+      "subject_type": "PERSON",
+      "relation": "assigned_to",
+      "object": "Room",
+      "object_type": "RESOURCE",
+      "speaker": "Keshavan",
+      "timestamp": "03:44",
+      "chunk_ids": [
+        "meeting_005:w06"
+      ]
+    },
+    {
+      "triple_id": "meeting_005:t055",
+      "meeting_id": "meeting_005",
+      "subject": "Jayashree",
+      "subject_type": "PERSON",
+      "relation": "postponed",
+      "object": "Bosh",
+      "object_type": "TOPIC",
+      "speaker": "Jayashree",
+      "timestamp": "04:41",
+      "chunk_ids": [
+        "meeting_005:w07"
+      ]
+    },
+    {
+      "triple_id": "meeting_005:t085",
+      "meeting_id": "meeting_005",
+      "subject": "Ramesh's note",
+      "subject_type": "RESOURCE",
+      "relation": "scheduled_for",
+      "object": "April meeting",
+      "object_type": "EVENT",
+      "speaker": "Jayashree",
+      "timestamp": "07:34",
+      "chunk_ids": [
+        "meeting_005:w12"
+      ]
+    }
+  ],
+  "drawn_at": "2026-11-23T14:28:42+00:00",
+  "_note": "Fixed 30-triple labelling sample (TRACK_A_UI_SPEC.md \u00a72.6). Committed before any labelling. Reproduce: app.backend.labels.draw_sample(seed)."
+}

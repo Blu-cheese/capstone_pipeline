@@ -19,7 +19,7 @@ from utils.env import load_env
 load_env()   # Gemini key etc. from capstone_pipeline/.env, same as the CLI
 
 from . import ask as ask_mod  # noqa: E402
-from . import config, read_api  # noqa: E402
+from . import config, labels, read_api  # noqa: E402
 
 app = FastAPI(title="Meeting KG backend", version="0.1")
 app.add_middleware(
@@ -63,7 +63,9 @@ def meetings_list():
 
 @app.get("/meetings/{meeting_id}")
 def meeting(meeting_id: str):
-    d = read_api.meeting_detail(meeting_id)
+    sample = labels.load_sample()
+    sample_ids = {t["triple_id"] for t in sample["triples"]} if sample else set()
+    d = read_api.meeting_detail(meeting_id, sample_ids, labels.labelled_sample_ids())
     if d is None:
         raise HTTPException(404, f"unknown meeting {meeting_id}")
     return d
@@ -106,3 +108,54 @@ def ask(req: AskRequest):
     if config.SIMILARITY_FLOOR is None and req.mode != "cypher":
         raise HTTPException(503, "similarity floor not tuned yet")
     return ask_mod.ask(req.question, _check_meetings(req.meetings), req.mode)
+
+
+# ----------------------------------------------------------------- labels
+
+class SampleRequest(BaseModel):
+    seed: int = labels.SAMPLE_SEED
+
+
+class LabelRequest(BaseModel):
+    triple_id: str
+    judgement: Literal["correct", "wrong", "unsure"]
+    annotator: str
+    error_type: Optional[str] = None
+    note: Optional[str] = None
+
+
+def _label_call(fn, *a, **kw):
+    try:
+        return fn(*a, **kw)
+    except labels.LabelError as e:
+        raise HTTPException(e.status, str(e))
+
+
+@app.get("/labels/options")
+def label_options():
+    return {"judgements": labels.JUDGEMENTS,
+            "error_types": [{"id": k, "label": v} for k, v in labels.ERROR_TYPES.items()]}
+
+
+@app.post("/labels/sample")
+def label_sample_create(req: SampleRequest = SampleRequest()):
+    return _label_call(labels.create_sample, req.seed)
+
+
+@app.get("/labels/sample")
+def label_sample_get():
+    s = labels.load_sample()
+    if s is None:
+        raise HTTPException(404, "no label sample drawn yet")
+    return {**s, "committed": labels.sample_committed()}
+
+
+@app.post("/labels", status_code=201)
+def label_add(req: LabelRequest):
+    return _label_call(labels.add_label, req.triple_id, req.judgement, req.annotator,
+                       req.error_type, req.note)
+
+
+@app.get("/labels/summary")
+def label_summary():
+    return labels.summary()
