@@ -1,0 +1,45 @@
+{
+    "sample_size": 30,
+    "sample_seed": 20261125,
+    "sample_triples_labelled": 30,
+    "per_annotator": {
+        "Adithya": {
+            "labelled": 30,
+            "correct": 15,
+            "wrong": 15,
+            "unsure": 0,
+            "precision": 0.5,
+            "wilson_95": [
+                0.3315,
+                0.6685
+            ],
+            "note": "precision = correct / (correct + wrong); unsure excluded"
+        }
+    },
+    "pooled": {
+        "labelled": 30,
+        "correct": 15,
+        "wrong": 15,
+        "unsure": 0,
+        "precision": 0.5,
+        "wilson_95": [
+            0.3315,
+            0.6685
+        ],
+        "note": "precision = correct / (correct + wrong); unsure excluded"
+    },
+    "error_types": {
+        "direction_inverted": 0,
+        "wrong_entity_type": 2,
+        "number_as_entity": 0,
+        "self_loop": 0,
+        "overloaded_relation": 0,
+        "placeholder_leakage": 0,
+        "resolution_miss": 0,
+        "wrong_relation": 7,
+        "speaker_misattribution": 6
+    },
+    "agreement": [],
+    "labels_outside_sample": 0,
+    "what_this_measures": "Precision of the pipeline's triples on the 5 frozen meetings (1 - precision is the meeting-task noise rate). Not recall. Not an AMI number: these are synthetic college staff meetings."
+}

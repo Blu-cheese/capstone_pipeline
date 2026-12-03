@@ -1,4 +1,4 @@
-﻿triple_id,meeting_id,subject,relation,object,subject_type,object_type,timestamp,speaker_in_app,true_speaker,speaker_note,source_utterance,window_text,judgement,error_type,annotator,note
+triple_id,meeting_id,subject,relation,object,subject_type,object_type,timestamp,speaker_in_app,true_speaker,speaker_note,source_utterance,window_text,judgement,error_type,annotator,note
 meeting_001:t000,meeting_001,Ramesh,proposed,Applied Deep Learning,PERSON,COURSE,00:26,Ramesh,Ramesh,,00:26 Ramesh: I'm proposing it as a sixth semester elective.,"[Jayashree] (0.3s): Good morning, everyone.
 [Jayashree] (2.6s): Thanks for making it on short notice.
 [Jayashree] (5.8s): We have four items on the agenda today.
@@ -13,7 +13,7 @@ meeting_001:t000,meeting_001,Ramesh,proposed,Applied Deep Learning,PERSON,COURSE
 [Meera] (39.3s): We both cover transformers.
 [Ramesh] (42.5s): That's a fair concern.
 [Ramesh] (45.0s): I was thinking we could split it.
-[Ramesh] (47.9s): I'll focus on vision transformers and image generation.",,,,
+[Ramesh] (47.9s): I'll focus on vision transformers and image generation.",correct,,Adithya,
 meeting_001:t020,meeting_001,Jayashree,discussed,capstone workload,PERSON,TOPIC,02:20,Jayashree,Jayashree,,02:20 Jayashree: Student complains about the capstone workload.,"[Pavan] (100.3s): The best one is Dell at 75,000 per workstation.
 [Pavan] (104.4s): So about 3 lakhs total for the upgrade.
 [Jayashree] (106.6s): 3 lakhs?
@@ -28,7 +28,7 @@ meeting_001:t020,meeting_001,Jayashree,discussed,capstone workload,PERSON,TOPIC,
 [Jayashree] (138.1s): Third item.
 [Jayashree] (139.9s): Student complains about the capstone workload.
 [Jayashree] (143.9s): I've received emails from four teams saying the phase one deadline is too tight.
-[Jayashree] (149.5s): Thoughts?",,,,
+[Jayashree] (149.5s): Thoughts?",correct,,Adithya,
 meeting_001:t028,meeting_001,Jayashree,assigned_to,Dr. Tetna,PERSON,PERSON,03:01,Jayashree,Jayashree,,03:01 Jayashree: I'll notify Dr.,"[Jayashree] (170.5s): That's reasonable.
 [Jayashree] (172.5s): Any objections?
 [Jayashree] (174.7s): No?
@@ -43,7 +43,7 @@ meeting_001:t028,meeting_001,Jayashree,assigned_to,Dr. Tetna,PERSON,PERSON,03:01
 [Jayashree] (200.2s): Their new deadline is December 22nd instead of December 8th.
 [Meera] (204.0s): I'll announce this in my Phase 1 class tomorrow.
 [Jayashree] (210.0s): Thank you.
-[Jayashree] (211.6s): Last item.",,,,
+[Jayashree] (211.6s): Last item.",wrong,wrong_relation,Adithya,"she's notifying Dr. Tetna, not assigned to her as a task"
 meeting_002:t004,meeting_002,Ramesh,proposed,Mini project,PERSON,TOPIC,00:34,Ramesh,Ramesh,,00:34 Ramesh: A mini project worth 30%.,"[Jayashree] (0.2s): Morning everyone!
 [Jayashree] (2.4s): Let's review our action items from the last meeting.
 [Jayashree] (6.4s): Ramesh, start with the syllabus submission.
@@ -58,7 +58,7 @@ meeting_002:t004,meeting_002,Ramesh,proposed,Mini project,PERSON,TOPIC,00:34,Ram
 [Ramesh] (37.2s): Students deploy a deep learning model to production.
 [Ramesh] (41.4s): Maybe on AWS free tier or Google Cloud.
 [Ramesh] (45.6s): It tests practical skills better than an exam.
-[Meera] (50.4s): That's a good idea.",,,,
+[Meera] (50.4s): That's a good idea.",correct,,Adithya,
 meeting_002:t023,meeting_002,Jayashree,rejected,delay elective launch,PERSON,EVENT,01:50,Jayashree,Jayashree,,"01:50 Jayashree: No, we've already advertised it to students.","[Ramesh] (68.7s): I'll have the revision ready.
 [Jayashree] (71.8s): Good.
 [Jayashree] (73.1s): Avan, the lab upgrade.
@@ -73,7 +73,7 @@ meeting_002:t023,meeting_002,Jayashree,rejected,delay elective launch,PERSON,EVE
 [Ramesh] (105.1s): Can we delay the elective launch by a semester?
 [Jayashree] (109.5s): No, we've already advertised it to students.
 [Jayashree] (113.4s): Bhavan, what are our options?
-[Pavan] (117.0s): I see two.",,,,
+[Pavan] (117.0s): I see two.",correct,,Adithya,
 meeting_002:t031,meeting_002,Pavan,proposed,Look at refurbished or academic edition workstations,PERSON,TOPIC,02:05,Pavan,Pavan,,"02:05 Pavan: Two, look at refurbished or academic edition workstations.","[Pavan] (101.1s): About one and a half lakh over our approved budget.
 [Ramesh] (105.1s): Can we delay the elective launch by a semester?
 [Jayashree] (109.5s): No, we've already advertised it to students.
@@ -88,7 +88,7 @@ meeting_002:t031,meeting_002,Pavan,proposed,Look at refurbished or academic edit
 [Jayashree] (139.0s): Students can share machines in the first run.
 [Jayashree] (142.8s): Submit the revised proposal today.
 [Jayashree] (145.8s): Approved for 2.2 lakhs for phase 1 procurement.
-[Pavan] (150.9s): Will do.",,,,
+[Pavan] (150.9s): Will do.",correct,,Adithya,
 meeting_002:t050,meeting_002,Team 23,deadline_for,Phase 1 submission,PROJECT,DEADLINE,03:16,Jayashree,Jayashree,,"03:16 Jayashree: If they don't submit by December 22nd, they fail Phase 1 and redo it next semester.","[Meera] (169.9s): The new deadline is December 22nd.
 [Meera] (173.3s): Three of them told me they are still finalizing the problem statement.
 [Jayashree] (178.6s): That's not acceptable.
@@ -103,7 +103,7 @@ meeting_002:t050,meeting_002,Team 23,deadline_for,Phase 1 submission,PROJECT,DEA
 [Ramesh] (210.2s): What about teams that have submitted already?
 [Ramesh] (213.8s): Are they getting feedback?
 [Meera] (216.8s): Yes.
-[Meera] (218.2s): I'm reviewing 8 submissions this week.",,,,
+[Meera] (218.2s): I'm reviewing 8 submissions this week.",wrong,wrong_relation,Adithya,"Team 23 isn't a deadline, Dec 22 is"
 meeting_002:t066,meeting_002,Ramesh,discussed,last year's conversion rate,PERSON,TOPIC,04:11,Ramesh,Ramesh,,04:11 Ramesh: Better than last year's 20%.,"[Pavan] (235.0s): 18 cleared the technical round.
 [Pavan] (239.0s): Final results announced last Monday.
 [Pavan] (240.9s): 12 offers extended.
@@ -118,7 +118,7 @@ meeting_002:t066,meeting_002,Ramesh,discussed,last year's conversion rate,PERSON
 [Jayashree] (277.3s): Let me discuss with the placement committee.
 [Jayashree] (280.7s): What's next on the recruitment calendar?
 [Pavan] (284.4s): Enthosis is confirmed for January 15th.
-[Pavan] (288.0s): Wipro for January 20th.",,,,
+[Pavan] (288.0s): Wipro for January 20th.",correct,,Adithya,
 meeting_002:t071,meeting_002,Jayashree,assigned_to,placement committee,PERSON,COMMITTEE,04:37,Jayashree,Jayashree,,04:37 Jayashree: Let me discuss with the placement committee.,"[Pavan] (235.0s): 18 cleared the technical round.
 [Pavan] (239.0s): Final results announced last Monday.
 [Pavan] (240.9s): 12 offers extended.
@@ -133,7 +133,7 @@ meeting_002:t071,meeting_002,Jayashree,assigned_to,placement committee,PERSON,CO
 [Jayashree] (277.3s): Let me discuss with the placement committee.
 [Jayashree] (280.7s): What's next on the recruitment calendar?
 [Pavan] (284.4s): Enthosis is confirmed for January 15th.
-[Pavan] (288.0s): Wipro for January 20th.",,,,
+[Pavan] (288.0s): Wipro for January 20th.",wrong,wrong_relation,Adithya,"she's discussing with the committee, not assigned to it"
 meeting_003:t006,meeting_003,Jayashree,discussed,Enrollment in data mining elective,PERSON,COURSE,00:49,Jayashree,Jayashree,Names in this meeting's transcript are swapped by the pipeline: 'Kumar' is really Keshavan (the chair) and 'Keshavan' is really Kumar. Judge against who really spoke.,"00:49 Jayashree: Sir, the enrollment has dropped significantly.","[Kumar] (0.1s): All right, let's begin.
 [Kumar] (2.5s): We have 12 items on the agenda.
 [Kumar] (5.3s): I want to finish in 90 minutes.
@@ -148,7 +148,7 @@ meeting_003:t006,meeting_003,Jayashree,discussed,Enrollment in data mining elect
 [Keshavan] (43.1s): Why are we removing data mining?
 [Keshavan] (45.9s): It's a foundational course.
 [Jayashree] (49.1s): Sir, the enrollment has dropped significantly.
-[Jayashree] (53.1s): Last two years, only 11 and 14 students respectively opted for it.",,,,
+[Jayashree] (53.1s): Last two years, only 11 and 14 students respectively opted for it.",correct,,Adithya,
 meeting_003:t011,meeting_003,Advanced ML course,discussed,Jayashree,COURSE,PERSON,01:20,Jayashree,Jayashree,Names in this meeting's transcript are swapped by the pipeline: 'Kumar' is really Keshavan (the chair) and 'Keshavan' is really Kumar. Judge against who really spoke.,01:20 Jayashree: But we already have an advanced ML course covering similar ground.,"[Keshavan] (40.8s): Jaishree, hold on.
 [Keshavan] (43.1s): Why are we removing data mining?
 [Keshavan] (45.9s): It's a foundational course.
@@ -163,7 +163,7 @@ meeting_003:t011,meeting_003,Advanced ML course,discussed,Jayashree,COURSE,PERSO
 [Jayashree] (77.7s): We considered that.
 [Jayashree] (79.9s): But we already have an advanced ML course covering similar ground.
 [Jayashree] (84.9s): Adding another would be redundant.
-[Keshavan] (88.3s): I'm not convinced.",,,,
+[Keshavan] (88.3s): I'm not convinced.",correct,,Adithya,awkward order but rules allow discussed in either direction
 meeting_003:t013,meeting_003,Data mining,discussed,Association rules,COURSE,TOPIC,01:30,Keshavan,Kumar,Names in this meeting's transcript are swapped by the pipeline: 'Kumar' is really Keshavan (the chair) and 'Keshavan' is really Kumar. Judge against who really spoke.,"01:30 Keshavan: Data mining covers things like association rules, frequent pattern mining.","[Priya] (74.8s): That approach worked well.
 [Jayashree] (77.7s): We considered that.
 [Jayashree] (79.9s): But we already have an advanced ML course covering similar ground.
@@ -178,7 +178,7 @@ meeting_003:t013,meeting_003,Data mining,discussed,Association rules,COURSE,TOPI
 [Jayashree] (114.7s): The NLP update.
 [Jayashree] (117.1s): We want to include a module on transformer architectures, fine-tuning, and practical deployment of language models.
 [Jayashree] (125.3s): The current syllabus stops at word embeddings and basic sequence models.
-[Priya] (131.3s): That's a reasonable update.",,,,
+[Priya] (131.3s): That's a reasonable update.",correct,,Adithya,"really a syllabus topic relationship, but both are discussed together"
 meeting_003:t031,meeting_003,mandatory group project,part_of,NLP update,PROJECT,TOPIC,02:25,Jayashree,Jayashree,Names in this meeting's transcript are swapped by the pipeline: 'Kumar' is really Keshavan (the chair) and 'Keshavan' is really Kumar. Judge against who really spoke.,02:25 Jayashree: We have a mandatory group project where students build and evaluate an NLP application.,"[Kumar] (110.6s): Jaishree, continue with the other changes.
 [Jayashree] (114.7s): The NLP update.
 [Jayashree] (117.1s): We want to include a module on transformer architectures, fine-tuning, and practical deployment of language models.
@@ -193,7 +193,7 @@ meeting_003:t031,meeting_003,mandatory group project,part_of,NLP update,PROJECT,
 [Priya] (156.1s): Training transformers need significant resources.
 [Jayashree] (160.6s): We're using pre-trained models and fine-tuning.
 [Jayashree] (164.3s): Not training from scratch.
-[Jayashree] (166.8s): The lab has enough GPUs for fine-tuning experiments.",,,,
+[Jayashree] (166.8s): The lab has enough GPUs for fine-tuning experiments.",correct,,Adithya,
 meeting_003:t076,meeting_003,Kumar,discussed,Capstone project framework,PERSON,PROJECT,04:58,Kumar,Keshavan,Names in this meeting's transcript are swapped by the pipeline: 'Kumar' is really Keshavan (the chair) and 'Keshavan' is really Kumar. Judge against who really spoke.,"04:58 Kumar: Moving to item 2, the capstone project framework.","[Kumar] (263.4s): Three changes.
 [Kumar] (265.4s): First, data mining replacement, deferred pending Qumars review.
 [Kumar] (270.4s): Second, NLP syllabus update.
@@ -208,7 +208,7 @@ meeting_003:t076,meeting_003,Kumar,discussed,Capstone project framework,PERSON,P
 [Kumar] (298.5s): Moving to item 2, the capstone project framework.
 [Jayashree] (304.1s): We've revised the capstone timeline.
 [Jayashree] (307.3s): Phase 1 is now 14 weeks instead of 12.
-[Jayashree] (311.2s): Based on student feedback about workload.",,,,
+[Jayashree] (311.2s): Based on student feedback about workload.",wrong,speaker_misattribution,Adithya,true speaker is Keshavan (swapped with Kumar)
 meeting_003:t079,meeting_003,Data mining,postponed,Next meeting,TOPIC,EVENT,04:55,Kumar,Keshavan,Names in this meeting's transcript are swapped by the pipeline: 'Kumar' is really Keshavan (the chair) and 'Keshavan' is really Kumar. Judge against who really spoke.,"04:55 Kumar: Kumar, data mining decision goes to next meeting.","[Kumar] (294.6s): Kumar, data mining decision goes to next meeting.
 [Kumar] (298.5s): Moving to item 2, the capstone project framework.
 [Jayashree] (304.1s): We've revised the capstone timeline.
@@ -223,7 +223,7 @@ meeting_003:t079,meeting_003,Data mining,postponed,Next meeting,TOPIC,EVENT,04:5
 [Jayashree] (338.4s): It genuinely takes longer when done properly.
 [Priya] (342.8s): What's the literature survey requirement?
 [Jayashree] (346.5s): Minimum 4 papers.
-[Jayashree] (348.9s): Students must critically analyze, not just summarize.",,,,
+[Jayashree] (348.9s): Students must critically analyze, not just summarize.",wrong,wrong_relation,Adithya,"postponed expects a person/committee as subject, not the topic"
 meeting_003:t115,meeting_003,Infosys,proposed,joint research lab,PROJECT,PROJECT,07:21,Kumar,Keshavan,Names in this meeting's transcript are swapped by the pipeline: 'Kumar' is really Keshavan (the chair) and 'Keshavan' is really Kumar. Judge against who really spoke.,07:21 Kumar: One from Infosys for a joint research lab.,"[Keshavan] (408.6s): Is this graded?
 [Jayashree] (411.1s): Yes.
 [Jayashree] (411.3s): 5% of the phase 1 grade is based on the quality of feedback given to other teams.
@@ -238,7 +238,7 @@ meeting_003:t115,meeting_003,Infosys,proposed,joint research lab,PROJECT,PROJECT
 [Kumar] (438.4s): We received three proposals.
 [Kumar] (441.2s): One from Infosys for a joint research lab.
 [Kumar] (444.6s): One from Bosch for an embedded systems elective.
-[Kumar] (448.1s): One from NVIDIA for GPU computing workshops.",,,,
+[Kumar] (448.1s): One from NVIDIA for GPU computing workshops.",wrong,wrong_entity_type,Adithya,"Infosys is a company, not a PROJECT"
 meeting_003:t122,meeting_003,Kumar,proposed,prioritize based on resources,PERSON,TOPIC,07:57,Kumar,Keshavan,Names in this meeting's transcript are swapped by the pipeline: 'Kumar' is really Keshavan (the chair) and 'Keshavan' is really Kumar. Judge against who really spoke.,"07:57 Kumar: Let me propose we approve exploring all three, but prioritize based on resources.","[Kumar] (435.5s): External industry collaborations.
 [Kumar] (438.4s): We received three proposals.
 [Kumar] (441.2s): One from Infosys for a joint research lab.
@@ -253,7 +253,7 @@ meeting_003:t122,meeting_003,Kumar,proposed,prioritize based on resources,PERSON
 [Kumar] (475.0s): We're running low on time.
 [Kumar] (477.4s): Let me propose we approve exploring all three, but prioritize based on resources.
 [Kumar] (483.2s): Infosys first given scope.
-[Kumar] (485.9s): Then Nvidia Workshops since their shorter duration.",,,,
+[Kumar] (485.9s): Then Nvidia Workshops since their shorter duration.",wrong,speaker_misattribution,Adithya,"true speaker is Keshavan, not Kumar"
 meeting_004:t010,meeting_004,"18,000 rupees",budget_for,Dedicated line,RESOURCE,RESOURCE,00:37,Pavan,Pavan,,"00:37 Pavan: That cost 18,000 rupees, which I paid from the maintenance head.","[Jayashree] (0.2s): Good morning.
 [Jayashree] (2.0s): Three things today.
 [Jayashree] (4.1s): The lab phase two, the enforces agreement and the elective rollout.
@@ -268,7 +268,7 @@ meeting_004:t010,meeting_004,"18,000 rupees",budget_for,Dedicated line,RESOURCE,
 [Pavan] (37.2s): That cost 18,000 rupees, which I paid from the maintenance head.
 [Ramesh] (42.4s): Was that approved?
 [Pavan] (45.1s): I informed the chairperson before spending.
-[Pavan] (48.2s): It was an emergency.",,,,
+[Pavan] (48.2s): It was an emergency.",wrong,wrong_relation,Adithya,"already spent as an emergency cost from maintenance head, not a budget set aside"
 meeting_004:t022,meeting_004,Jayashree,discussed,spare budget,PERSON,TOPIC,01:48,Jayashree,Jayashree,,"01:48 Jayashree: We have 30,000 spare.","[Pavan] (62.4s): GPU prices have come down.
 [Pavan] (65.1s): The same machine that quoted 1.12 locks in December is now 95,000.
 [Pavan] (70.5s): Two machines come to 1.9 locks.
@@ -283,7 +283,7 @@ meeting_004:t022,meeting_004,Jayashree,discussed,spare budget,PERSON,TOPIC,01:48
 [Meera] (101.0s): 40,000 rupees would cover a full semester for 60 students.
 [Jayashree] (107.8s): We have 30,000 spare.
 [Jayashree] (110.4s): Can you manage with that?
-[Meera] (113.2s): If students share team accounts, yes.",,,,
+[Meera] (113.2s): If students share team accounts, yes.",correct,,Adithya,
 meeting_004:t036,meeting_004,Purchase order,deadline_for,Vendor delivery,DEADLINE,RESOURCE,02:12,Pavan,Pavan,,02:12 Pavan: Vendor says 3 weeks from purchase order.,"[Pavan] (131.8s): Vendor says 3 weeks from purchase order.
 [Pavan] (135.1s): If I raise it this week, machines arrive by March 15.
 [Jayashree] (139.8s): March 15 is the deadline then.
@@ -298,7 +298,7 @@ meeting_004:t036,meeting_004,Purchase order,deadline_for,Vendor delivery,DEADLIN
 [Ramesh] (175.9s): We capped it at 50.
 [Meera] (179.0s): That's strong for a first offering.
 [Ramesh] (182.3s): There's one complication.
-[Ramesh] (184.8s): Of those 47, 19 have not taken machine learning.",,,,
+[Ramesh] (184.8s): Of those 47, 19 have not taken machine learning.",wrong,wrong_relation,Adithya,"PO isn't a deadline for delivery, delivery is 3 weeks after PO; also PO typed DEADLINE"
 meeting_004:t072,meeting_004,Jayashree,approved,jointly owned,PERSON,TOPIC,05:03,Jayashree,Jayashree,,05:03 Jayashree: Jointly owned is acceptable.,"[Jayashree] (244.0s): Ramesh, you own the bridge module.
 [Jayashree] (247.2s): Now the Infosys collaboration.
 [Jayashree] (250.1s): The board prioritized it first among the three proposals.
@@ -313,7 +313,7 @@ meeting_004:t072,meeting_004,Jayashree,approved,jointly owned,PERSON,TOPIC,05:03
 [Ramesh] (293.3s): They have not asked for intellectual property.
 [Ramesh] (297.2s): I raised it specifically.
 [Ramesh] (299.5s): The draft says jointly owned.
-[Jayashree] (303.0s): Jointly owned is acceptable.",,,,
+[Jayashree] (303.0s): Jointly owned is acceptable.",correct,,Adithya,object is a bit terse (means jointly owned IP) but matches the line
 meeting_004:t079,meeting_004,Jayashree,discussed,capstone peer review,PERSON,TOPIC,05:39,Jayashree,Jayashree,,"05:39 Jayashree: The capstone peer review is week 12 this year, not week 14.","[Meera] (289.1s): First rights on intellectual property would not be.
 [Ramesh] (293.3s): They have not asked for intellectual property.
 [Ramesh] (297.2s): I raised it specifically.
@@ -328,7 +328,7 @@ meeting_004:t079,meeting_004,Jayashree,discussed,capstone peer review,PERSON,TOP
 [Jayashree] (330.0s): Do not rush legal review to hit a date.
 [Ramesh] (333.9s): Understood.
 [Jayashree] (336.3s): Pavan, one more thing.
-[Jayashree] (338.8s): The capstone peer review is week 12 this year, not week 14.",,,,
+[Jayashree] (338.8s): The capstone peer review is week 12 this year, not week 14.",correct,,Adithya,
 meeting_004:t083,meeting_004,Pavan,assigned_to,Book lab for week 12,PERSON,TOPIC,05:52,Pavan,Pavan,,05:52 Pavan: I'll block the lab for the whole of week 12.,"[Jayashree] (322.4s): Ramesh, target March 10 for the draft, and if it slips we present the status rather than the signature.
 [Jayashree] (330.0s): Do not rush legal review to hit a date.
 [Ramesh] (333.9s): Understood.
@@ -343,7 +343,7 @@ meeting_004:t083,meeting_004,Pavan,assigned_to,Book lab for week 12,PERSON,TOPIC
 [Jayashree] (369.4s): What do you propose?
 [Meera] (372.0s): Raise it to 6 papers, or add a comparison matrix.
 [Meera] (376.4s): Something that uses the extra 2 weeks.
-[Ramesh] (378.6s): 6 papers is a lot for undergraduates.",,,,
+[Ramesh] (378.6s): 6 papers is a lot for undergraduates.",correct,,Adithya,
 meeting_004:t092,meeting_004,Meera,assigned_to,Priya,PERSON,PERSON,06:36,Jayashree,Jayashree,,"06:36 Jayashree: Meera, write it into the rubric and send it to Priya.","[Meera] (365.0s): Students have more time and the same requirement.
 [Jayashree] (369.4s): What do you propose?
 [Meera] (372.0s): Raise it to 6 papers, or add a comparison matrix.
@@ -358,7 +358,7 @@ meeting_004:t092,meeting_004,Meera,assigned_to,Priya,PERSON,PERSON,06:36,Jayashr
 [Jayashree] (406.4s): Last item.
 [Jayashree] (408.2s): The TCS placement drive results came in.
 [Jayashree] (410.8s): 31 students placed out of 80 who sat.
-[Jayashree] (415.8s): That's a better conversion than last year's 22.",,,,
+[Jayashree] (415.8s): That's a better conversion than last year's 22.",wrong,wrong_relation,Adithya,"Meera is sending the rubric to Priya, not assigned to her"
 meeting_005:t030,meeting_005,Keshavan,discussed,Legal,PERSON,DEPARTMENT,02:32,Keshavan,Jayashree,Names in this meeting's transcript are swapped by the pipeline: 'Jayashree' is really Keshavan (the chair) and 'Keshavan' is really Jayashree. Judge against who really spoke.,02:32 Keshavan: Legal has reviewed it.,"[Jayashree] (121.8s): I want the minutes to show that explicitly.
 [Kumar] (125.4s): Agreed.
 [Priya] (127.7s): I support it.
@@ -373,7 +373,7 @@ meeting_005:t030,meeting_005,Keshavan,discussed,Legal,PERSON,DEPARTMENT,02:32,Ke
 [Keshavan] (152.1s): Legal has reviewed it.
 [Keshavan] (154.5s): It is not signed yet.
 [Jayashree] (157.3s): Why not?
-[Keshavan] (159.8s): One clause.",,,,
+[Keshavan] (159.8s): One clause.",wrong,speaker_misattribution,Adithya,true speaker is Jayashree (swapped with Keshavan)
 meeting_005:t035,meeting_005,Keshavan,proposed,Revised draft of memorandum of understanding,PERSON,RESOURCE,03:09,Keshavan,Jayashree,Names in this meeting's transcript are swapped by the pipeline: 'Jayashree' is really Keshavan (the chair) and 'Keshavan' is really Jayashree. Judge against who really spoke.,03:09 Keshavan: We expect the revised draft in 10 days.,"[Keshavan] (148.8s): The memorandum of understanding is drafted.
 [Keshavan] (152.1s): Legal has reviewed it.
 [Keshavan] (154.5s): It is not signed yet.
@@ -388,7 +388,7 @@ meeting_005:t035,meeting_005,Keshavan,proposed,Revised draft of memorandum of un
 [Keshavan] (189.2s): We expect the revised draft in 10 days.
 [Jayashree] (193.4s): So we are not signing today.
 [Jayashree] (195.8s): Jaishree, present the signature at the April meeting.
-[Jayashree] (199.5s): Do not let the department sign anything before legal clears the revised clause.",,,,
+[Jayashree] (199.5s): Do not let the department sign anything before legal clears the revised clause.",wrong,speaker_misattribution,Adithya,"true speaker is Jayashree; also she didn't propose it, just said they expect it in 10 days"
 meeting_005:t041,meeting_005,NVIDIA,proposed,three-day GPU computing workshop,PERSON,EVENT,03:32,Keshavan,Jayashree,Names in this meeting's transcript are swapped by the pipeline: 'Jayashree' is really Keshavan (the chair) and 'Keshavan' is really Jayashree. Judge against who really spoke.,03:32 Keshavan: They've offered a three-day GPU computing workshop for final year and postgraduate students.,"[Keshavan] (184.9s): They've indicated they'll accept non-exclusive language.
 [Keshavan] (189.2s): We expect the revised draft in 10 days.
 [Jayashree] (193.4s): So we are not signing today.
@@ -403,7 +403,7 @@ meeting_005:t041,meeting_005,NVIDIA,proposed,three-day GPU computing workshop,PE
 [Keshavan] (223.9s): We provide the room and the students.
 [Priya] (227.6s): What's the capacity?
 [Priya] (228.5s): 60.
-[Keshavan] (231.8s): They've asked for a date in April.",,,,
+[Keshavan] (231.8s): They've asked for a date in April.",wrong,wrong_entity_type,Adithya,"NVIDIA is a company, typed as PERSON"
 meeting_005:t047,meeting_005,Keshavan,assigned_to,Room,PERSON,RESOURCE,03:44,Keshavan,Jayashree,Names in this meeting's transcript are swapped by the pipeline: 'Jayashree' is really Keshavan (the chair) and 'Keshavan' is really Jayashree. Judge against who really spoke.,03:44 Keshavan: We provide the room and the students.,"[Keshavan] (220.3s): They provide instructors and cloud credits.
 [Keshavan] (223.9s): We provide the room and the students.
 [Priya] (227.6s): What's the capacity?
@@ -418,7 +418,7 @@ meeting_005:t047,meeting_005,Keshavan,assigned_to,Room,PERSON,RESOURCE,03:44,Kes
 [Jayashree] (254.3s): Bosh.
 [Keshavan] (256.5s): No movement.
 [Keshavan] (258.3s): We deprioritized it in January and I have not contacted them since.
-[Kumar] (264.3s): We should at least respond.",,,,
+[Kumar] (264.3s): We should at least respond.",wrong,speaker_misattribution,Adithya,"true speaker is Jayashree; also ""we"" means the dept, not an individual assignment"
 meeting_005:t055,meeting_005,Jayashree,postponed,Bosh,PERSON,TOPIC,04:41,Jayashree,Keshavan,Names in this meeting's transcript are swapped by the pipeline: 'Jayashree' is really Keshavan (the chair) and 'Keshavan' is really Jayashree. Judge against who really spoke.,04:41 Jayashree: Postpone it formally rather than let it lapse.,"[Jayashree] (252.7s): Approved.
 [Jayashree] (254.3s): Bosh.
 [Keshavan] (256.5s): No movement.
@@ -433,7 +433,7 @@ meeting_005:t055,meeting_005,Jayashree,postponed,Bosh,PERSON,TOPIC,04:41,Jayashr
 [Jayashree] (287.3s): Item 3.
 [Jayashree] (288.9s): The Capstone Framework.
 [Jayashree] (291.3s): We extended phase 1 to 14 weeks in January.
-[Jayashree] (295.4s): Any consequences?",,,,
+[Jayashree] (295.4s): Any consequences?",wrong,speaker_misattribution,Adithya,"true speaker is Keshavan (swapped with Jayashree); also ""Bosh"" is an unmerged ASR typo for Bosch"
 meeting_005:t085,meeting_005,Ramesh's note,scheduled_for,April meeting,RESOURCE,EVENT,07:34,Jayashree,Keshavan,Names in this meeting's transcript are swapped by the pipeline: 'Jayashree' is really Keshavan (the chair) and 'Keshavan' is really Jayashree. Judge against who really spoke.,07:34 Jayashree: Circulate Ramesh's note before the April meeting.,"[Keshavan] (430.9s): The panel's feedback was that students are strong on theory and weak on system design.
 [Keshavan] (437.2s): Ramesh has prepared a note proposing a system design component in the third year curriculum.
 [Kumar] (444.1s): That's a real gap.
@@ -447,4 +447,4 @@ meeting_005:t085,meeting_005,Ramesh's note,scheduled_for,April meeting,RESOURCE,
 [Jayashree] (468.3s): Next meeting April 18.
 [Jayashree] (470.8s): Jaishree, you owe us the Infosys signature and the Bosch response.
 [Jayashree] (475.7s): Kumar, the merged course syllabus.
-[Jayashree] (478.9s): Thank you all.",,,,
+[Jayashree] (478.9s): Thank you all.",correct,,Adithya,taking it up as a full agenda item at the April meeting
