@@ -5,26 +5,26 @@
     "per_annotator": {
         "Adithya": {
             "labelled": 30,
-            "correct": 15,
-            "wrong": 15,
+            "correct": 14,
+            "wrong": 16,
             "unsure": 0,
-            "precision": 0.5,
+            "precision": 0.4667,
             "wilson_95": [
-                0.3315,
-                0.6685
+                0.3023,
+                0.6386
             ],
             "note": "precision = correct / (correct + wrong); unsure excluded"
         }
     },
     "pooled": {
         "labelled": 30,
-        "correct": 15,
-        "wrong": 15,
+        "correct": 14,
+        "wrong": 16,
         "unsure": 0,
-        "precision": 0.5,
+        "precision": 0.4667,
         "wilson_95": [
-            0.3315,
-            0.6685
+            0.3023,
+            0.6386
         ],
         "note": "precision = correct / (correct + wrong); unsure excluded"
     },
@@ -36,7 +36,7 @@
         "overloaded_relation": 0,
         "placeholder_leakage": 0,
         "resolution_miss": 0,
-        "wrong_relation": 7,
+        "wrong_relation": 8,
         "speaker_misattribution": 6
     },
     "agreement": [],

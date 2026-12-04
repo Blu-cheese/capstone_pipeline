@@ -33,3 +33,12 @@
 **One row differs: meeting_003:t013** (Data mining, discussed, Association rules). The first pass judged it correct. The self-check judged it wrong (wrong_relation), with the note "course cannot discuss a topic; window says association rules are part_of data mining".
 
 Both rows judged wrong in both passes got the same error_type.
+
+## Outcome
+
+The annotator adopted the self-check judgement for meeting_003:t013:
+- it is now wrong (wrong_relation) in `label_sheet.csv`;
+- it was posted as a new label, and the summary uses the latest label per annotator per triple;
+- the entry is logged in `LABEL_RULES.md`.
+
+Precision on the 30-triple sample went from 15/30 to 14/30.

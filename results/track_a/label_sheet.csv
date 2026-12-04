@@ -178,7 +178,7 @@ meeting_003:t013,meeting_003,Data mining,discussed,Association rules,COURSE,TOPI
 [Jayashree] (114.7s): The NLP update.
 [Jayashree] (117.1s): We want to include a module on transformer architectures, fine-tuning, and practical deployment of language models.
 [Jayashree] (125.3s): The current syllabus stops at word embeddings and basic sequence models.
-[Priya] (131.3s): That's a reasonable update.",correct,,Adithya,"really a syllabus topic relationship, but both are discussed together"
+[Priya] (131.3s): That's a reasonable update.",wrong,wrong_relation,Adithya,course cannot discuss a topic; window says association rules are part_of data mining
 meeting_003:t031,meeting_003,mandatory group project,part_of,NLP update,PROJECT,TOPIC,02:25,Jayashree,Jayashree,Names in this meeting's transcript are swapped by the pipeline: 'Kumar' is really Keshavan (the chair) and 'Keshavan' is really Kumar. Judge against who really spoke.,02:25 Jayashree: We have a mandatory group project where students build and evaluate an NLP application.,"[Kumar] (110.6s): Jaishree, continue with the other changes.
 [Jayashree] (114.7s): The NLP update.
 [Jayashree] (117.1s): We want to include a module on transformer architectures, fine-tuning, and practical deployment of language models.

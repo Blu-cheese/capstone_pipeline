@@ -13,6 +13,9 @@ Annotator: Adithya Shetty (single annotator). Labelled 2026-12-02.
     wrong_relation). Precision went from 16/30 to 15/30.
   - meeting_005:t055: resolution_miss -> speaker_misattribution, under the tie-break
     rule below, which was added after labelling. Precision unchanged.
+- After the blind self-check of 10 rows (selfcheck_result.md, 2026-12-04), one row
+  changed: meeting_003:t013: correct -> wrong (wrong_relation), adopting the
+  self-check judgement. Precision went from 15/30 to 14/30.
 
 ## Convention
 The extraction prompt lists the 20 relation names with no definitions or direction.
