@@ -13,7 +13,7 @@ meeting_003:t011,meeting_003,Advanced ML course,discussed,Jayashree,COURSE,PERSO
 [Jayashree] (77.7s): We considered that.
 [Jayashree] (79.9s): But we already have an advanced ML course covering similar ground.
 [Jayashree] (84.9s): Adding another would be redundant.
-[Keshavan] (88.3s): I'm not convinced.",,,,
+[Keshavan] (88.3s): I'm not convinced.",correct,,,
 meeting_002:t023,meeting_002,Jayashree,rejected,delay elective launch,PERSON,EVENT,01:50,Jayashree,Jayashree,,"01:50 Jayashree: No, we've already advertised it to students.","[Ramesh] (68.7s): I'll have the revision ready.
 [Jayashree] (71.8s): Good.
 [Jayashree] (73.1s): Avan, the lab upgrade.
@@ -28,7 +28,7 @@ meeting_002:t023,meeting_002,Jayashree,rejected,delay elective launch,PERSON,EVE
 [Ramesh] (105.1s): Can we delay the elective launch by a semester?
 [Jayashree] (109.5s): No, we've already advertised it to students.
 [Jayashree] (113.4s): Bhavan, what are our options?
-[Pavan] (117.0s): I see two.",,,,
+[Pavan] (117.0s): I see two.",correct,,,
 meeting_003:t031,meeting_003,mandatory group project,part_of,NLP update,PROJECT,TOPIC,02:25,Jayashree,Jayashree,Names in this meeting's transcript are swapped by the pipeline: 'Kumar' is really Keshavan (the chair) and 'Keshavan' is really Kumar. Judge against who really spoke.,02:25 Jayashree: We have a mandatory group project where students build and evaluate an NLP application.,"[Kumar] (110.6s): Jaishree, continue with the other changes.
 [Jayashree] (114.7s): The NLP update.
 [Jayashree] (117.1s): We want to include a module on transformer architectures, fine-tuning, and practical deployment of language models.
@@ -43,7 +43,7 @@ meeting_003:t031,meeting_003,mandatory group project,part_of,NLP update,PROJECT,
 [Priya] (156.1s): Training transformers need significant resources.
 [Jayashree] (160.6s): We're using pre-trained models and fine-tuning.
 [Jayashree] (164.3s): Not training from scratch.
-[Jayashree] (166.8s): The lab has enough GPUs for fine-tuning experiments.",,,,
+[Jayashree] (166.8s): The lab has enough GPUs for fine-tuning experiments.",correct,,,
 meeting_004:t072,meeting_004,Jayashree,approved,jointly owned,PERSON,TOPIC,05:03,Jayashree,Jayashree,,05:03 Jayashree: Jointly owned is acceptable.,"[Jayashree] (244.0s): Ramesh, you own the bridge module.
 [Jayashree] (247.2s): Now the Infosys collaboration.
 [Jayashree] (250.1s): The board prioritized it first among the three proposals.
@@ -58,7 +58,7 @@ meeting_004:t072,meeting_004,Jayashree,approved,jointly owned,PERSON,TOPIC,05:03
 [Ramesh] (293.3s): They have not asked for intellectual property.
 [Ramesh] (297.2s): I raised it specifically.
 [Ramesh] (299.5s): The draft says jointly owned.
-[Jayashree] (303.0s): Jointly owned is acceptable.",,,,
+[Jayashree] (303.0s): Jointly owned is acceptable.",correct,,,
 meeting_001:t020,meeting_001,Jayashree,discussed,capstone workload,PERSON,TOPIC,02:20,Jayashree,Jayashree,,02:20 Jayashree: Student complains about the capstone workload.,"[Pavan] (100.3s): The best one is Dell at 75,000 per workstation.
 [Pavan] (104.4s): So about 3 lakhs total for the upgrade.
 [Jayashree] (106.6s): 3 lakhs?
@@ -73,7 +73,7 @@ meeting_001:t020,meeting_001,Jayashree,discussed,capstone workload,PERSON,TOPIC,
 [Jayashree] (138.1s): Third item.
 [Jayashree] (139.9s): Student complains about the capstone workload.
 [Jayashree] (143.9s): I've received emails from four teams saying the phase one deadline is too tight.
-[Jayashree] (149.5s): Thoughts?",,,,
+[Jayashree] (149.5s): Thoughts?",correct,,,
 meeting_001:t028,meeting_001,Jayashree,assigned_to,Dr. Tetna,PERSON,PERSON,03:01,Jayashree,Jayashree,,03:01 Jayashree: I'll notify Dr.,"[Jayashree] (170.5s): That's reasonable.
 [Jayashree] (172.5s): Any objections?
 [Jayashree] (174.7s): No?
@@ -88,7 +88,7 @@ meeting_001:t028,meeting_001,Jayashree,assigned_to,Dr. Tetna,PERSON,PERSON,03:01
 [Jayashree] (200.2s): Their new deadline is December 22nd instead of December 8th.
 [Meera] (204.0s): I'll announce this in my Phase 1 class tomorrow.
 [Jayashree] (210.0s): Thank you.
-[Jayashree] (211.6s): Last item.",,,,
+[Jayashree] (211.6s): Last item.",wrong,wrong_relation,,assigned_to requires person -> task; Jayashree is notifying Dr. Tetna
 meeting_002:t004,meeting_002,Ramesh,proposed,Mini project,PERSON,TOPIC,00:34,Ramesh,Ramesh,,00:34 Ramesh: A mini project worth 30%.,"[Jayashree] (0.2s): Morning everyone!
 [Jayashree] (2.4s): Let's review our action items from the last meeting.
 [Jayashree] (6.4s): Ramesh, start with the syllabus submission.
@@ -103,7 +103,7 @@ meeting_002:t004,meeting_002,Ramesh,proposed,Mini project,PERSON,TOPIC,00:34,Ram
 [Ramesh] (37.2s): Students deploy a deep learning model to production.
 [Ramesh] (41.4s): Maybe on AWS free tier or Google Cloud.
 [Ramesh] (45.6s): It tests practical skills better than an exam.
-[Meera] (50.4s): That's a good idea.",,,,
+[Meera] (50.4s): That's a good idea.",correct,,,
 meeting_003:t013,meeting_003,Data mining,discussed,Association rules,COURSE,TOPIC,01:30,Keshavan,Kumar,Names in this meeting's transcript are swapped by the pipeline: 'Kumar' is really Keshavan (the chair) and 'Keshavan' is really Kumar. Judge against who really spoke.,"01:30 Keshavan: Data mining covers things like association rules, frequent pattern mining.","[Priya] (74.8s): That approach worked well.
 [Jayashree] (77.7s): We considered that.
 [Jayashree] (79.9s): But we already have an advanced ML course covering similar ground.
@@ -118,7 +118,7 @@ meeting_003:t013,meeting_003,Data mining,discussed,Association rules,COURSE,TOPI
 [Jayashree] (114.7s): The NLP update.
 [Jayashree] (117.1s): We want to include a module on transformer architectures, fine-tuning, and practical deployment of language models.
 [Jayashree] (125.3s): The current syllabus stops at word embeddings and basic sequence models.
-[Priya] (131.3s): That's a reasonable update.",,,,
+[Priya] (131.3s): That's a reasonable update.",wrong,wrong_relation,,course cannot discuss a topic; window says association rules are part_of data mining
 meeting_004:t022,meeting_004,Jayashree,discussed,spare budget,PERSON,TOPIC,01:48,Jayashree,Jayashree,,"01:48 Jayashree: We have 30,000 spare.","[Pavan] (62.4s): GPU prices have come down.
 [Pavan] (65.1s): The same machine that quoted 1.12 locks in December is now 95,000.
 [Pavan] (70.5s): Two machines come to 1.9 locks.
@@ -133,7 +133,7 @@ meeting_004:t022,meeting_004,Jayashree,discussed,spare budget,PERSON,TOPIC,01:48
 [Meera] (101.0s): 40,000 rupees would cover a full semester for 60 students.
 [Jayashree] (107.8s): We have 30,000 spare.
 [Jayashree] (110.4s): Can you manage with that?
-[Meera] (113.2s): If students share team accounts, yes.",,,,
+[Meera] (113.2s): If students share team accounts, yes.",correct,,,
 meeting_005:t035,meeting_005,Keshavan,proposed,Revised draft of memorandum of understanding,PERSON,RESOURCE,03:09,Keshavan,Jayashree,Names in this meeting's transcript are swapped by the pipeline: 'Jayashree' is really Keshavan (the chair) and 'Keshavan' is really Jayashree. Judge against who really spoke.,03:09 Keshavan: We expect the revised draft in 10 days.,"[Keshavan] (148.8s): The memorandum of understanding is drafted.
 [Keshavan] (152.1s): Legal has reviewed it.
 [Keshavan] (154.5s): It is not signed yet.
@@ -148,4 +148,4 @@ meeting_005:t035,meeting_005,Keshavan,proposed,Revised draft of memorandum of un
 [Keshavan] (189.2s): We expect the revised draft in 10 days.
 [Jayashree] (193.4s): So we are not signing today.
 [Jayashree] (195.8s): Jaishree, present the signature at the April meeting.
-[Jayashree] (199.5s): Do not let the department sign anything before legal clears the revised clause.",,,,
+[Jayashree] (199.5s): Do not let the department sign anything before legal clears the revised clause.",wrong,speaker_misattribution,,"speaker tag swapped in meeting_005 (also wrong_relation: status report, not proposal; speaker error wins tie-break)"
