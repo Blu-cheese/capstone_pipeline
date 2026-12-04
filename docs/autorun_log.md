@@ -25,3 +25,17 @@ Started 2026-12-04.
   - Decision: a first draft claimed the assigned_to errors were "giver vs doer" role errors. I checked the notes: all three have a person or committee as the object. Corrected before commit.
 - 1.3 CLAUDE.md §6b and §10 updated (docs repo; committed at the end of Phase 1, after the `.env` step, so the override line describes something real).
 - sha256 of `triple_labels.jsonl` at Phase 1 start: `d5615186db9ca981f54baa42573ae07c9e7dedc8e9e72425b1da20e85274938e`
+- 1.4 Phase 1 commit `abde36a`. Commits pushed to `origin/track-a-ui` (listed before the push, `origin/track-a-ui..track-a-ui`):
+  - `abde36a` Track A: final label numbers (strict 14/30, facts-only 16/30); self-check wording
+  - `0684bbf` Track A: adopt self-check label for meeting_003:t013 (precision 14/30)
+  - `736f1f6` Track A: self-check relabelled, 9/10 judgements match the first pass
+  - `0bd98c3` Track A: blank 10-triple self-check sheet, drawn and committed before relabelling
+  - `713ea57` Track A: 30 sampled triples labelled (single annotator)
+  - `5d24cdd` DEMO.md: stop Neo4j with -t 60; fix for Docker Desktop's half-quit 500 error
+- 1.5 Demo labels path:
+  - `results/track_a/demo_labels.jsonl` copied from `triple_labels.jsonl` (byte-identical) and added to `.gitignore`.
+  - `.env` had no `TRACK_A_LABELS_FILE` key (checked by name, count 0). One line appended with the absolute demo path. `.env` is gitignored and was never printed or committed.
+  - Backend restarted: old pid 999 killed (exit 143 = SIGTERM, expected). New pid 29766 started 11:53:40, after the `.env` change at 11:53:25, from a shell with `TRACK_A_LABELS_FILE` unset (`env -u`). The variable is absent from the process launch env.
+  - `config.TRIPLE_LABELS` resolves to `.../results/track_a/demo_labels.jsonl` under the same `.env`. Nothing posted; `/labels/summary` reads 14/30.
+  - The backend has no startup log line for the labels path, so "uses the demo path" rests on the config resolution plus the launch env, not on a log line.
+  - **sha256 of `triple_labels.jsonl` (Phase 1 end): `d5615186db9ca981f54baa42573ae07c9e7dedc8e9e72425b1da20e85274938e`**

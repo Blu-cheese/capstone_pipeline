@@ -34,3 +34,6 @@ output/*/
 
 # Local backups of gitignored data (FINAL_PACKET_SPEC Gate 1); hashes are committed in results/diagnostics/
 data/backups/
+
+# Track A demo: label clicks go to a gitignored copy, never the real labels file (Dec 4 autorun)
+results/track_a/demo_labels.jsonl
