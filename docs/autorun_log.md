@@ -67,3 +67,23 @@ Started 2026-12-04.
   - The demo file is the Gate 1 mixed-layout input (fixture F). On Gate 1 code it silently dropped both `Speaker N:` lines; it now raises `ParseError: broken_transcript.txt: only 2 of 3 lines (67%) parsed as a labelled speaker turn, need at least 90%` (reason `low_parse_fraction`).
   - Name-variant "before" isn't traceable (pre-resolution names never saved).
   - The GPU before/after quotes the saved scoring (`gpu_check_summary.json`). It doesn't score anything new.
+- Phase 2 commit: `cf1c279` (local).
+
+### Phase 2 report
+- Phase 2: **done**.
+- Produced: `docs/ui_status.md`, `results/track_a/effort_stats.md`, `docs/before_after.md`, `demo/broken_transcript.txt` (`cf1c279`).
+- Tests: 651 checks pass, 0 fail, 2 skipped (a write probe against the real Neo4j). Frontend typecheck and build pass. All 4 screens render live, and the backend-down and Neo4j-down states work. **No demo-breaking UI bug.**
+- 16,295 lines of code (pipeline 2,686 / backend 1,652 / frontend 1,597 / Track B 7,344 / tests 3,016). 89 of 93 pipeline commits carry a Claude co-author trailer.
+- Not traceable: the name-variant "before" count. The original Aug 30 parser input no longer fails, so the demo file uses the Gate 1 mixed-layout case.
+- Before Tuesday: `REPORT_NUMBERS.md` and `RECAP_TRACK_A_UI.md` still say "not labelled". Gate 3 item 2 (fresh meeting) and your clean-start demo run aren't recorded.
+
+## Phase 3: GPU answer prep
+
+Started 2026-12-04.
+- Found the Gate 1 wording in the repo: "What GPU prices were mentioned across all meetings?" (`GATE1_REPORT.md` §4; also the `question` field of `gpu_check_summary.json`).
+- Checked the answer path is unchanged since `047358b` (`ask.py`, `query.py` and the config values: Flash-Lite, temperature 0, floor 0.30, top-k 5). Only the labels path and the error-state timeouts changed since.
+- **One** `POST /ask` at 2026-12-04T06:42:44Z: HTTP 200, 4.9 s, mode `cypher+chunks`, 10 lines, 0 dropped, 003 and 005 no match. Full JSON in `results/track_a/gpu_answer_now.json`.
+- `docs/gpu_check.md`: 10 rupee amounts, each with its citation, the `.srt` cue and the matching script sentence (same speaker in all 10). Flagged: 004 "1.12 lakhs" and "1.9 lakhs" (cited lines say "locks").
+  - Also noted: "phase to" for "phase two"; "locks" appears 3 times, all in meeting_004.
+  - The "checked by Adithya" column is left blank. Nothing scored.
+- Added the "now" row to `docs/before_after.md`.
