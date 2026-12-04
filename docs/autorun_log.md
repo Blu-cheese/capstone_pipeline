@@ -125,3 +125,26 @@ Started 2026-12-04.
   - Gemini or network outages (Ask already shows "could not be answered").
   - The operational items in `docs/ui_status.md`.
   - No over-150-line or pipeline-touching fix was attempted, so there's no proposed plan to write up.
+- Phase 5 commit: `0823bf9` (local, `demo-fixes`, not pushed).
+
+### Phase 5 report
+- Phase 5: **done, with no fixes needed**.
+- Produced: branch `demo-fixes` with one log commit (`0823bf9`), no code changes.
+- Checks: all 4 screens work on real data. On a backend or Neo4j failure, at page load (Phase 2) or mid-session (here), every screen shows an error state, never blank, and recovers on its own.
+- Nothing blocked. Open risks are outside the rules (cafeteria trap, speaker swaps, Data Mining fact) or operational.
+- Before Tuesday: warm up with the GPU question before the panel, and keep the cafeteria question and who-said-what in 003/005 out of the demo.
+
+## Phase 6: integrity check and report
+
+Started 2026-12-04.
+- Frozen stats check (end of run): 362 / 469, `discussed` 147/469 = 31.34%, 8/8, by meeting 47/96/132/104/90. Holds.
+- sha256 of `triple_labels.jsonl` at the end: `d5615186db9ca981f54baa42573ae07c9e7dedc8e9e72425b1da20e85274938e`, the same as in Phase 1. `demo_labels.jsonl` is identical. No locked label file changed since `0684bbf`.
+- Backend left running: pid 29766 on 8000, `TRACK_A_LABELS_FILE` absent from its launch env, 1 line in `.env` (the demo path). `/labels/summary` reads 14/30.
+- `docs/autorun_report.md` written and committed on `demo-fixes`.
+
+### Phase 6 report
+- Phase 6: **done**. Integrity check passed: the graph is frozen and the labels hash is unchanged.
+- Produced: `docs/autorun_report.md` (committed on `demo-fixes`).
+- Final numbers: strict 14/30 = 0.467 [0.302, 0.639]; facts-only 16/30 = 0.533.
+- Nothing blocked. Phase 4 was skipped (Claude-co-authored held-out file).
+- Before Tuesday: GPU hand check, the held-out QA decision, remove the `.env` override before real labelling, the stale REPORT_NUMBERS and recap, push and merge decisions.
