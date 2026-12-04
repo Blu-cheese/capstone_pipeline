@@ -1,6 +1,6 @@
 # Track A label self-check (test-retest, single annotator)
 
-**Result: 9 of 10 judgements match the first pass.**
+**Result: 9 of 10 judgements match the first pass**, measured before meeting_003:t013 was changed (see Outcome). Recomputed against today's `label_sheet.csv` it would read 10 of 10, because the first-pass label for t013 was replaced with the self-check one.
 
 - The self-check covers 10 of the 30 sampled triples, relabelled blind by the same annotator who labelled `label_sheet.csv`.
 - The blank sheet (`label_selfcheck.csv`) was drawn and committed before relabelling (`0bd98c3`, 2026-12-03). It was filled on 2026-12-04 without opening `label_sheet.csv`, then compared on judgement only.
