@@ -39,3 +39,31 @@ Started 2026-12-04.
   - `config.TRIPLE_LABELS` resolves to `.../results/track_a/demo_labels.jsonl` under the same `.env`. Nothing posted; `/labels/summary` reads 14/30.
   - The backend has no startup log line for the labels path, so "uses the demo path" rests on the config resolution plus the launch env, not on a log line.
   - **sha256 of `triple_labels.jsonl` (Phase 1 end): `d5615186db9ca981f54baa42573ae07c9e7dedc8e9e72425b1da20e85274938e`**
+- Commits: `abde36a` (numbers + self-check wording, pushed), `a33f106` (gitignore + log, local), docs repo `d1beaf4` (CLAUDE.md, local).
+
+### Phase 1 report
+- Phase 1: **done**.
+- Produced: `labels_final_numbers.md`, self-check wording fix, CLAUDE.md §6b/§10 (`d1beaf4`, docs repo), demo labels copy + `.env` override. Commits `abde36a` (pushed with 5 earlier commits, `e0e96fe..abde36a`), `a33f106` (local).
+- Numbers: strict 14/30 = 0.467 [0.302, 0.639]; facts-only 16/30 = 0.533 [0.361, 0.698]; wrong_relation 8, speaker_misattribution 6, wrong_entity_type 2; discussed 6/9 correct, assigned_to 1/5. Self-check 9/10.
+- Blocked or skipped: nothing.
+- Before Tuesday: the `.env` line now sends all backend label writes to `demo_labels.jsonl`. Remove it before any real labelling.
+
+## Phase 2: reports
+
+Started 2026-12-04.
+- 2.1 `docs/ui_status.md`:
+  - Gates 1 and 2 done, except §2.2 jobs (not started, cut). Meetings screen partly done (upload disabled); Meeting view, Graph and Ask done.
+  - Gate 3: demo script and screenshots done; fresh-meeting test not started; report numbers partly done (stale on labels); recap stale; Adithya's clean-start run not recorded.
+  - Live checks: all 4 screens with real data; backend-down (Vite to an unused port 8999) and Neo4j-down (a second backend on 8001 with `NEO4J_URI=bolt://127.0.0.1:1`) on all 4 screens, none blank. Empty-graph not re-checked live (needs an empty DB).
+  - No demo-breaking UI bug found.
+- Decision: skipped backend `test_ask::test_live_generated_write_is_rejected` (2 checks). It sends a `CREATE` to the real Neo4j and relies on the read transaction rejecting it. Ran the other 11 functions in process without editing the file.
+- Decision: the frontend build went to a scratch folder (`vite build --outDir`), because `app/frontend/dist/` isn't gitignored.
+- Decision: the Ask screen was captured as a plain page load (`--state live`). The script's `ask` shot submits a real question, which would be a Gemini call.
+- Tests (one suite at a time): 651 checks, 0 failed, 2 skipped. Frontend typecheck and build pass. Label files hash-checked unchanged after the backend tests.
+- Incident: a `git grep` over every results JSON ran into the 120 s limit and was moved to the background while the heavy tests ran, breaking one-heavy-job-at-a-time. Stopped it with TaskStop and searched Markdown only.
+- 2.2 `results/track_a/effort_stats.md`: cloc 2.12 installed with brew. 16,295 code lines in 88 files: pipeline 2,686, backend 1,652, frontend 1,597, Track B 7,344, tests 3,016. Track B is in the same repo (`continual/`). Commits: pipeline 93 (89 with a Claude co-author trailer), docs repo 23 (23).
+- 2.3 `docs/before_after.md` plus `demo/broken_transcript.txt`.
+  - Decision: the original Aug 30 `Speaker N:` minimal input now parses (2 utterances, no error), so it can't show a ParseError.
+  - The demo file is the Gate 1 mixed-layout input (fixture F). On Gate 1 code it silently dropped both `Speaker N:` lines; it now raises `ParseError: broken_transcript.txt: only 2 of 3 lines (67%) parsed as a labelled speaker turn, need at least 90%` (reason `low_parse_fraction`).
+  - Name-variant "before" isn't traceable (pre-resolution names never saved).
+  - The GPU before/after quotes the saved scoring (`gpu_check_summary.json`). It doesn't score anything new.
