@@ -87,3 +87,41 @@ Started 2026-12-04.
   - Also noted: "phase to" for "phase two"; "locks" appears 3 times, all in meeting_004.
   - The "checked by Adithya" column is left blank. Nothing scored.
 - Added the "now" row to `docs/before_after.md`.
+- Phase 3 commit: `83786c1` (local).
+
+### Phase 3 report
+- Phase 3: **done**.
+- Produced: `results/track_a/gpu_answer_now.json`, `docs/gpu_check.md`, and the "now" row in `docs/before_after.md` (`83786c1`).
+- One Gemini-backed `/ask` call. 10 lines, mode `cypher+chunks`, 003 and 005 no match. All 10 amounts trace to a transcript cue and a script sentence. 2 flagged (004 "locks").
+- Nothing blocked.
+- Before Tuesday: fill the "checked by Adithya" column in `docs/gpu_check.md`.
+
+## Phase 4: held-out QA
+
+**Skipped**, as decided in Phase 0. `results/track_a/heldout_questions.json` (20 questions) was committed in 5 commits (`999dec4`, `495108d`, `812dd66`, `06b7234`, `bddc404`), all with a `Co-Authored-By: Claude` trailer, so it isn't a team-member-committed file. Nothing in the repo shows humans wrote the questions and expected answers, so the conditional alternative was not invoked. No questions were run, nothing was scored, and no commit was made.
+
+### Phase 4 report
+- Phase 4: **skipped**.
+- Produced: nothing.
+- Why: the only held-out file is co-authored by Claude in every commit (rule: committed by a team member, not by Claude).
+- Before Tuesday: if you or the team wrote those 20 questions and answers, say so and run them yourself (3 runs at temperature 0, headline over 19, H19 in a footnote).
+
+## Phase 5: demo fixes (branch `demo-fixes`)
+
+Started 2026-12-04.
+- Branch `demo-fixes` created off `track-a-ui` at `83786c1`.
+- **Phase 2 flagged no demo-breaking UI bug, so no fix was made and no code changed.** Before concluding that, the one case Phase 2 hadn't covered was checked: a failure in the middle of a session, after the page has loaded with data (Phase 2 tested page loads with the service already down).
+  - **Backend dies mid-session:** a test backend on 8001 behind Vite on 5174. Each of the 4 screens loaded with data, the backend was killed, and the page was read after 12.5 s (past the 10 s health poll), then the backend was restarted and the page read again.
+    - All 4 screens: "The backend is not reachable", header "Backend: unreachable", never blank.
+    - All 4 recovered their full content without a click (same character count as before), with no page errors.
+  - **Neo4j dies mid-session:** a test backend on 8001 with `NEO4J_URI=bolt://127.0.0.1:7688`, through a throwaway TCP forwarder (scratchpad) to the real 7687. Only the forwarder was killed and restarted; the real container was never stopped.
+    - All 4 screens: "Neo4j is not reachable", header "Neo4j: unreachable", never blank.
+    - All recovered on their own, with no page errors.
+  - The check scripts and the forwarder live in the scratchpad, not the repo; no dependency was added (they use the existing `playwright-core` and the installed Chrome). No label buttons were clicked and nothing was submitted to Ask. All test servers were stopped afterwards; the real backend (8000) and `capstone-neo4j` were untouched.
+- Demo risks that stay open, with no fix inside the rules:
+  - The cafeteria trap (changing it means changing what `/ask` answers or its prompts, forbidden by the hard rules).
+  - The speaker swaps (frozen graph).
+  - The wrong Data Mining fact (frozen graph).
+  - Gemini or network outages (Ask already shows "could not be answered").
+  - The operational items in `docs/ui_status.md`.
+  - No over-150-line or pipeline-touching fix was attempted, so there's no proposed plan to write up.
