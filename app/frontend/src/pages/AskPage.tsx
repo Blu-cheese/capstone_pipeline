@@ -17,6 +17,17 @@ const MODE_TAG: Record<AskMode, string> = {
   cypher: "graph only",
 };
 
+// Recent questions: a per-browser convenience (localStorage), never sent anywhere.
+const RECENT_KEY = "meetingkg.recentQuestions";
+const RECENT_MAX = 8;
+function loadRecent(): string[] {
+  try { const v = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]"); return Array.isArray(v) ? v.slice(0, RECENT_MAX) : []; }
+  catch { return []; }
+}
+function saveRecent(list: string[]) {
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch { /* storage unavailable: keep in state only */ }
+}
+
 function citeHref(meeting: string, index: number) {
   return `/meetings/${meeting}?u=${index}`;
 }
@@ -33,6 +44,7 @@ export function AskPage() {
   const [tab, setTab] = useState<"chunks" | "facts">("chunks");
   const [meetingIds, setMeetingIds] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<"yes" | "no" | "error" | null>(null);
+  const [recent, setRecent] = useState<string[]>(loadRecent);
 
   useEffect(() => {
     setQuestion(params.get("q") ?? "");
@@ -56,6 +68,10 @@ export function AskPage() {
         setResult(r);
         setTab("chunks");
         setFeedback(null);
+        const q = question.trim();
+        const next = [q, ...recent.filter((x) => x !== q)].slice(0, RECENT_MAX);
+        setRecent(next);
+        saveRecent(next);
       })
       .catch(setError)
       .finally(() => setLoading(false));
@@ -304,6 +320,17 @@ export function AskPage() {
           </div>
         )}
         <div className="card-foot">Each answer line cites one utterance (meeting · speaker · timestamp).</div>
+        {recent.length > 0 && (
+          <div className="stack" style={{ gap: 6, padding: "12px 16px", borderTop: "1px solid var(--border)" }}>
+            <div className="row">
+              <h3 className="grow">Recent questions</h3>
+              <button type="button" className="linkish xsmall" onClick={() => { setRecent([]); saveRecent([]); }}>clear</button>
+            </div>
+            {recent.map((q) => (
+              <button key={q} type="button" className="linkish small" onClick={() => setQuestion(q)}>{q}</button>
+            ))}
+          </div>
+        )}
       </aside>
     </main>
   );
