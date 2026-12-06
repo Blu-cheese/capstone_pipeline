@@ -1,0 +1,1320 @@
+{
+  "meeting_id": "meeting_005",
+  "method": "word-level alignment (difflib.SequenceMatcher, autojunk off) of the parsed diarized transcript against the script; each utterance takes the script turn holding most of its matched words; each voice takes the character most of its utterances match. No LLM.",
+  "transcript": "test_data/processed/meeting_005.srt",
+  "script": "test_scripts/script_05_board_of_studies_followup.txt",
+  "script_characters": [
+    "Jayashree",
+    "Keshavan",
+    "Kumar",
+    "Priya"
+  ],
+  "roster": [
+    "Jayashree",
+    "Keshavan",
+    "Kumar",
+    "Priya"
+  ],
+  "derived_at": "2026-12-06T17:47:51+00:00",
+  "mapping": {
+    "SPEAKER_0": "Priya",
+    "SPEAKER_1": "Jayashree",
+    "SPEAKER_2": "Keshavan",
+    "SPEAKER_3": "Kumar"
+  },
+  "frozen_pipeline_mapping": {
+    "SPEAKER_0": "Priya",
+    "SPEAKER_1": "Keshavan",
+    "SPEAKER_2": "Jayashree",
+    "SPEAKER_3": "Kumar"
+  },
+  "changed_from_frozen": {
+    "SPEAKER_1": [
+      "Keshavan",
+      "Jayashree"
+    ],
+    "SPEAKER_2": [
+      "Jayashree",
+      "Keshavan"
+    ]
+  },
+  "checks": {
+    "every_voice_mapped": true,
+    "no_character_twice": true,
+    "all_on_roster": true,
+    "every_script_character_has_a_voice": true,
+    "transcript_words_matched": 0.9471
+  },
+  "voices": {
+    "SPEAKER_0": {
+      "character": "Priya",
+      "utterances": 19,
+      "utterances_matching_character": 18,
+      "utterances_by_character": {
+        "Priya": 18
+      },
+      "matched_words_by_character": {
+        "Priya": 118
+      },
+      "unmatched_utterances": 1,
+      "frozen_pipeline_name": "Priya",
+      "other_character_lines": [],
+      "lines": [
+        {
+          "start": 21.82,
+          "text": "Changed how?",
+          "script_character": "Priya",
+          "script_turn": 2,
+          "script_text": "Changed how?",
+          "matched_words": 2,
+          "words": 2
+        },
+        {
+          "start": 60.74,
+          "text": "This is what I suggested in January.",
+          "script_character": "Priya",
+          "script_turn": 6,
+          "script_text": "This is what I suggested in January. Merge rather than remove.",
+          "matched_words": 7,
+          "words": 7
+        },
+        {
+          "start": 63.76,
+          "text": "Merge rather than remove.",
+          "script_character": "Priya",
+          "script_turn": 6,
+          "script_text": "This is what I suggested in January. Merge rather than remove.",
+          "matched_words": 4,
+          "words": 4
+        },
+        {
+          "start": 127.72,
+          "text": "I support it.",
+          "script_character": "Priya",
+          "script_turn": 14,
+          "script_text": "I support it.",
+          "matched_words": 3,
+          "words": 3
+        },
+        {
+          "start": 227.6,
+          "text": "What's the capacity?",
+          "script_character": "Priya",
+          "script_turn": 26,
+          "script_text": "What's the capacity?",
+          "matched_words": 3,
+          "words": 3
+        },
+        {
+          "start": 228.48,
+          "text": "60.",
+          "script_character": null,
+          "script_turn": null,
+          "script_text": null,
+          "matched_words": 0,
+          "words": 1
+        },
+        {
+          "start": 321.82,
+          "text": "I've seen the draft rubric.",
+          "script_character": "Priya",
+          "script_turn": 37,
+          "script_text": "I've seen the draft rubric. Meera sent it last week. It's reasonable and it's gradeable, which was my concern in January.",
+          "matched_words": 5,
+          "words": 5
+        },
+        {
+          "start": 324.14,
+          "text": "Mira sent it last week.",
+          "script_character": "Priya",
+          "script_turn": 37,
+          "script_text": "I've seen the draft rubric. Meera sent it last week. It's reasonable and it's gradeable, which was my concern in January.",
+          "matched_words": 4,
+          "words": 5
+        },
+        {
+          "start": 326.56,
+          "text": "It's reasonable and it's gradable, which was my concern in January.",
+          "script_character": "Priya",
+          "script_turn": 37,
+          "script_text": "I've seen the draft rubric. Meera sent it last week. It's reasonable and it's gradeable, which was my concern in January.",
+          "matched_words": 10,
+          "words": 11
+        },
+        {
+          "start": 354.04,
+          "text": "Mostly.",
+          "script_character": "Priya",
+          "script_turn": 41,
+          "script_text": "Mostly. I have one reservation. The peer review component gives five percent for the quality of feedback a team gives to other teams. Grading the quality of feedback is inherently subjective, and we have no calibration between graders.",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 355.7,
+          "text": "I have one reservation.",
+          "script_character": "Priya",
+          "script_turn": 41,
+          "script_text": "Mostly. I have one reservation. The peer review component gives five percent for the quality of feedback a team gives to other teams. Grading the quality of feedback is inherently subjective, and we have no calibration between graders.",
+          "matched_words": 4,
+          "words": 4
+        },
+        {
+          "start": 357.96,
+          "text": "The peer review component gives 5% for the quality of feedback a team gives to other teams.",
+          "script_character": "Priya",
+          "script_turn": 41,
+          "script_text": "Mostly. I have one reservation. The peer review component gives five percent for the quality of feedback a team gives to other teams. Grading the quality of feedback is inherently subjective, and we have no calibration between graders.",
+          "matched_words": 16,
+          "words": 17
+        },
+        {
+          "start": 364.04,
+          "text": "Grading the quality of feedback is inherently subjective, and we have no calibration between graders.",
+          "script_character": "Priya",
+          "script_turn": 41,
+          "script_text": "Mostly. I have one reservation. The peer review component gives five percent for the quality of feedback a team gives to other teams. Grading the quality of feedback is inherently subjective, and we have no calibration between graders.",
+          "matched_words": 15,
+          "words": 15
+        },
+        {
+          "start": 373.6,
+          "text": "Either drop it to 2%, or have the receiving team rate the usefulness of the feedback and use that as an input.",
+          "script_character": "Priya",
+          "script_turn": 43,
+          "script_text": "Either drop it to two percent, or have the receiving team rate the usefulness of the feedback and use that as an input. I'd prefer the second.",
+          "matched_words": 21,
+          "words": 22
+        },
+        {
+          "start": 380.68,
+          "text": "I'd prefer the second.",
+          "script_character": "Priya",
+          "script_turn": 43,
+          "script_text": "Either drop it to two percent, or have the receiving team rate the usefulness of the feedback and use that as an input. I'd prefer the second.",
+          "matched_words": 4,
+          "words": 4
+        },
+        {
+          "start": 391.16,
+          "text": "Then anonymize it.",
+          "script_character": "Priya",
+          "script_turn": 45,
+          "script_text": "Then anonymise it. Teams don't know who reviewed them.",
+          "matched_words": 2,
+          "words": 3
+        },
+        {
+          "start": 393.2,
+          "text": "Teams don't know who reviewed them.",
+          "script_character": "Priya",
+          "script_turn": 45,
+          "script_text": "Then anonymise it. Teams don't know who reviewed them.",
+          "matched_words": 6,
+          "words": 6
+        },
+        {
+          "start": 413.96,
+          "text": "For one year, yes.",
+          "script_character": "Priya",
+          "script_turn": 48,
+          "script_text": "For one year, yes.",
+          "matched_words": 4,
+          "words": 4
+        },
+        {
+          "start": 449.74,
+          "text": "It's a gap everywhere, not just here.",
+          "script_character": "Priya",
+          "script_turn": 52,
+          "script_text": "It's a gap everywhere, not just here.",
+          "matched_words": 7,
+          "words": 7
+        }
+      ]
+    },
+    "SPEAKER_1": {
+      "character": "Jayashree",
+      "utterances": 43,
+      "utterances_matching_character": 43,
+      "utterances_by_character": {
+        "Jayashree": 43
+      },
+      "matched_words_by_character": {
+        "Jayashree": 303
+      },
+      "unmatched_utterances": 0,
+      "frozen_pipeline_name": "Keshavan",
+      "other_character_lines": [],
+      "lines": [
+        {
+          "start": 42.2,
+          "text": "So students are substituting, not losing interest.",
+          "script_character": "Jayashree",
+          "script_turn": 4,
+          "script_text": "So students are substituting, not losing interest.",
+          "matched_words": 7,
+          "words": 7
+        },
+        {
+          "start": 79.1,
+          "text": "I can work with that.",
+          "script_character": "Jayashree",
+          "script_turn": 8,
+          "script_text": "I can work with that. It solves my redundancy concern and Kumar's coverage concern.",
+          "matched_words": 5,
+          "words": 5
+        },
+        {
+          "start": 81.28,
+          "text": "It solves my redundancy concern and Kumar's coverage concern.",
+          "script_character": "Jayashree",
+          "script_turn": 8,
+          "script_text": "I can work with that. It solves my redundancy concern and Kumar's coverage concern.",
+          "matched_words": 9,
+          "words": 9
+        },
+        {
+          "start": 89.1,
+          "text": "Mira has taught statistical learning for three years.",
+          "script_character": "Jayashree",
+          "script_turn": 10,
+          "script_text": "Meera has taught Statistical Learning for three years. She would be the natural choice, but she's already taking the revised NLP course and two bridge sessions for the deep learning elective.",
+          "matched_words": 7,
+          "words": 8
+        },
+        {
+          "start": 93.24,
+          "text": "She would be the natural choice, but she's already taking the revised NLP course and two bridge sessions for the deep learning elective.",
+          "script_character": "Jayashree",
+          "script_turn": 10,
+          "script_text": "Meera has taught Statistical Learning for three years. She would be the natural choice, but she's already taking the revised NLP course and two bridge sessions for the deep learning elective.",
+          "matched_words": 23,
+          "words": 23
+        },
+        {
+          "start": 130.1,
+          "text": "In favor.",
+          "script_character": "Jayashree",
+          "script_turn": 15,
+          "script_text": "In favour.",
+          "matched_words": 1,
+          "words": 2
+        },
+        {
+          "start": 147.02,
+          "text": "Infosys.",
+          "script_character": "Jayashree",
+          "script_turn": 17,
+          "script_text": "Infosys. The memorandum of understanding is drafted. Legal has reviewed it. It is not signed yet.",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 148.76,
+          "text": "The memorandum of understanding is drafted.",
+          "script_character": "Jayashree",
+          "script_turn": 17,
+          "script_text": "Infosys. The memorandum of understanding is drafted. Legal has reviewed it. It is not signed yet.",
+          "matched_words": 6,
+          "words": 6
+        },
+        {
+          "start": 152.14,
+          "text": "Legal has reviewed it.",
+          "script_character": "Jayashree",
+          "script_turn": 17,
+          "script_text": "Infosys. The memorandum of understanding is drafted. Legal has reviewed it. It is not signed yet.",
+          "matched_words": 4,
+          "words": 4
+        },
+        {
+          "start": 154.5,
+          "text": "It is not signed yet.",
+          "script_character": "Jayashree",
+          "script_turn": 17,
+          "script_text": "Infosys. The memorandum of understanding is drafted. Legal has reviewed it. It is not signed yet.",
+          "matched_words": 5,
+          "words": 5
+        },
+        {
+          "start": 159.78,
+          "text": "One clause.",
+          "script_character": "Jayashree",
+          "script_turn": 19,
+          "script_text": "One clause. They want first look at student projects for recruitment. Legal says that as written, it could be read as an exclusivity arrangement, which would conflict with our placement policy.",
+          "matched_words": 2,
+          "words": 2
+        },
+        {
+          "start": 161.48,
+          "text": "They want first look at student projects for recruitment.",
+          "script_character": "Jayashree",
+          "script_turn": 19,
+          "script_text": "One clause. They want first look at student projects for recruitment. Legal says that as written, it could be read as an exclusivity arrangement, which would conflict with our placement policy.",
+          "matched_words": 9,
+          "words": 9
+        },
+        {
+          "start": 165.82,
+          "text": "Legal says that as written, it could be read as an exclusivity arrangement, which would conflict with our placement policy.",
+          "script_character": "Jayashree",
+          "script_turn": 19,
+          "script_text": "One clause. They want first look at student projects for recruitment. Legal says that as written, it could be read as an exclusivity arrangement, which would conflict with our placement policy.",
+          "matched_words": 20,
+          "words": 20
+        },
+        {
+          "start": 182.12,
+          "text": "Ramesh has gone back to them.",
+          "script_character": "Jayashree",
+          "script_turn": 21,
+          "script_text": "Ramesh has gone back to them. They've indicated they'll accept non exclusive language. We expect the revised draft in ten days.",
+          "matched_words": 6,
+          "words": 6
+        },
+        {
+          "start": 184.86,
+          "text": "They've indicated they'll accept non-exclusive language.",
+          "script_character": "Jayashree",
+          "script_turn": 21,
+          "script_text": "Ramesh has gone back to them. They've indicated they'll accept non exclusive language. We expect the revised draft in ten days.",
+          "matched_words": 7,
+          "words": 7
+        },
+        {
+          "start": 189.24,
+          "text": "We expect the revised draft in 10 days.",
+          "script_character": "Jayashree",
+          "script_turn": 21,
+          "script_text": "Ramesh has gone back to them. They've indicated they'll accept non exclusive language. We expect the revised draft in ten days.",
+          "matched_words": 7,
+          "words": 8
+        },
+        {
+          "start": 205.3,
+          "text": "Understood.",
+          "script_character": "Jayashree",
+          "script_turn": 23,
+          "script_text": "Understood.",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 209.9,
+          "text": "Simpler.",
+          "script_character": "Jayashree",
+          "script_turn": 25,
+          "script_text": "Simpler. They've offered a three day GPU computing workshop for final year and postgraduate students. No cost to us. They provide instructors and cloud credits. We provide the room and the students.",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 211.5,
+          "text": "They've offered a three-day GPU computing workshop for final year and postgraduate students.",
+          "script_character": "Jayashree",
+          "script_turn": 25,
+          "script_text": "Simpler. They've offered a three day GPU computing workshop for final year and postgraduate students. No cost to us. They provide instructors and cloud credits. We provide the room and the students.",
+          "matched_words": 14,
+          "words": 14
+        },
+        {
+          "start": 218.28,
+          "text": "No cost to us.",
+          "script_character": "Jayashree",
+          "script_turn": 25,
+          "script_text": "Simpler. They've offered a three day GPU computing workshop for final year and postgraduate students. No cost to us. They provide instructors and cloud credits. We provide the room and the students.",
+          "matched_words": 4,
+          "words": 4
+        },
+        {
+          "start": 220.32,
+          "text": "They provide instructors and cloud credits.",
+          "script_character": "Jayashree",
+          "script_turn": 25,
+          "script_text": "Simpler. They've offered a three day GPU computing workshop for final year and postgraduate students. No cost to us. They provide instructors and cloud credits. We provide the room and the students.",
+          "matched_words": 6,
+          "words": 6
+        },
+        {
+          "start": 223.88,
+          "text": "We provide the room and the students.",
+          "script_character": "Jayashree",
+          "script_turn": 25,
+          "script_text": "Simpler. They've offered a three day GPU computing workshop for final year and postgraduate students. No cost to us. They provide instructors and cloud credits. We provide the room and the students.",
+          "matched_words": 7,
+          "words": 7
+        },
+        {
+          "start": 231.84,
+          "text": "They've asked for a date in April.",
+          "script_character": "Jayashree",
+          "script_turn": 27,
+          "script_text": "Sixty. They've asked for a date in April.",
+          "matched_words": 7,
+          "words": 7
+        },
+        {
+          "start": 243.96,
+          "text": "Examinations start on the 18th.",
+          "script_character": "Jayashree",
+          "script_turn": 29,
+          "script_text": "Examinations start on the eighteenth. The twelfth to fourteenth is clear.",
+          "matched_words": 4,
+          "words": 5
+        },
+        {
+          "start": 247.14,
+          "text": "The 12th to 14th is clear.",
+          "script_character": "Jayashree",
+          "script_turn": 29,
+          "script_text": "Examinations start on the eighteenth. The twelfth to fourteenth is clear.",
+          "matched_words": 4,
+          "words": 6
+        },
+        {
+          "start": 256.46,
+          "text": "No movement.",
+          "script_character": "Jayashree",
+          "script_turn": 31,
+          "script_text": "No movement. We deprioritised it in January and I have not contacted them since.",
+          "matched_words": 2,
+          "words": 2
+        },
+        {
+          "start": 258.32,
+          "text": "We deprioritized it in January and I have not contacted them since.",
+          "script_character": "Jayashree",
+          "script_turn": 31,
+          "script_text": "No movement. We deprioritised it in January and I have not contacted them since.",
+          "matched_words": 11,
+          "words": 12
+        },
+        {
+          "start": 284.9,
+          "text": "I'll send it.",
+          "script_character": "Jayashree",
+          "script_turn": 34,
+          "script_text": "I'll send it.",
+          "matched_words": 3,
+          "words": 3
+        },
+        {
+          "start": 298.26,
+          "text": "One, raised by Meera.",
+          "script_character": "Jayashree",
+          "script_turn": 36,
+          "script_text": "One, raised by Meera. The literature survey requirement was set for a twelve week phase. With fourteen weeks the requirement is now too light. We propose adding a comparison matrix. Same minimum of four papers, but students must compare methods across those papers on common criteria.",
+          "matched_words": 4,
+          "words": 4
+        },
+        {
+          "start": 301.0,
+          "text": "The literature survey requirement was set for a 12-week phase.",
+          "script_character": "Jayashree",
+          "script_turn": 36,
+          "script_text": "One, raised by Meera. The literature survey requirement was set for a twelve week phase. With fourteen weeks the requirement is now too light. We propose adding a comparison matrix. Same minimum of four papers, but students must compare methods across those papers on common criteria.",
+          "matched_words": 10,
+          "words": 11
+        },
+        {
+          "start": 305.82,
+          "text": "With 14 weeks the requirement is now too light.",
+          "script_character": "Jayashree",
+          "script_turn": 36,
+          "script_text": "One, raised by Meera. The literature survey requirement was set for a twelve week phase. With fourteen weeks the requirement is now too light. We propose adding a comparison matrix. Same minimum of four papers, but students must compare methods across those papers on common criteria.",
+          "matched_words": 8,
+          "words": 9
+        },
+        {
+          "start": 309.76,
+          "text": "We propose adding a comparison matrix.",
+          "script_character": "Jayashree",
+          "script_turn": 36,
+          "script_text": "One, raised by Meera. The literature survey requirement was set for a twelve week phase. With fourteen weeks the requirement is now too light. We propose adding a comparison matrix. Same minimum of four papers, but students must compare methods across those papers on common criteria.",
+          "matched_words": 6,
+          "words": 6
+        },
+        {
+          "start": 313.48,
+          "text": "Same minimum of four papers, but students must compare methods across those papers on common criteria.",
+          "script_character": "Jayashree",
+          "script_turn": 36,
+          "script_text": "One, raised by Meera. The literature survey requirement was set for a twelve week phase. With fourteen weeks the requirement is now too light. We propose adding a comparison matrix. Same minimum of four papers, but students must compare methods across those papers on common criteria.",
+          "matched_words": 16,
+          "words": 16
+        },
+        {
+          "start": 334.36,
+          "text": "The 15 points already allocated to critical analysis get redistributed.",
+          "script_character": "Jayashree",
+          "script_turn": 39,
+          "script_text": "The fifteen points already allocated to critical analysis get redistributed. Eight for the matrix, seven for written analysis. No change to the total.",
+          "matched_words": 9,
+          "words": 10
+        },
+        {
+          "start": 339.32,
+          "text": "8 for the matrix, 7 for written analysis.",
+          "script_character": "Jayashree",
+          "script_turn": 39,
+          "script_text": "The fifteen points already allocated to critical analysis get redistributed. Eight for the matrix, seven for written analysis. No change to the total.",
+          "matched_words": 6,
+          "words": 8
+        },
+        {
+          "start": 344.46,
+          "text": "No change to the total.",
+          "script_character": "Jayashree",
+          "script_turn": 39,
+          "script_text": "The fifteen points already allocated to critical analysis get redistributed. Eight for the matrix, seven for written analysis. No change to the total.",
+          "matched_words": 5,
+          "words": 5
+        },
+        {
+          "start": 383.38,
+          "text": "Teams rating each other creates its own problems.",
+          "script_character": "Jayashree",
+          "script_turn": 44,
+          "script_text": "Teams rating each other creates its own problems. Friendly teams rate each other well.",
+          "matched_words": 8,
+          "words": 8
+        },
+        {
+          "start": 387.36,
+          "text": "Friendly teams rate each other well.",
+          "script_character": "Jayashree",
+          "script_turn": 44,
+          "script_text": "Teams rating each other creates its own problems. Friendly teams rate each other well.",
+          "matched_words": 6,
+          "words": 6
+        },
+        {
+          "start": 425.16,
+          "text": "Yes.",
+          "script_character": "Jayashree",
+          "script_turn": 50,
+          "script_text": "Yes. Thirty one of eighty students placed in the TCS drive. The panel's feedback was that students are strong on theory and weak on system design. Ramesh has prepared a note proposing a system design component in the third year curriculum.",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 425.5,
+          "text": "31 of 80 students placed in the TCS drive.",
+          "script_character": "Jayashree",
+          "script_turn": 50,
+          "script_text": "Yes. Thirty one of eighty students placed in the TCS drive. The panel's feedback was that students are strong on theory and weak on system design. Ramesh has prepared a note proposing a system design component in the third year curriculum.",
+          "matched_words": 7,
+          "words": 9
+        },
+        {
+          "start": 430.92,
+          "text": "The panel's feedback was that students are strong on theory and weak on system design.",
+          "script_character": "Jayashree",
+          "script_turn": 50,
+          "script_text": "Yes. Thirty one of eighty students placed in the TCS drive. The panel's feedback was that students are strong on theory and weak on system design. Ramesh has prepared a note proposing a system design component in the third year curriculum.",
+          "matched_words": 15,
+          "words": 15
+        },
+        {
+          "start": 437.24,
+          "text": "Ramesh has prepared a note proposing a system design component in the third year curriculum.",
+          "script_character": "Jayashree",
+          "script_turn": 50,
+          "script_text": "Yes. Thirty one of eighty students placed in the TCS drive. The panel's feedback was that students are strong on theory and weak on system design. Ramesh has prepared a note proposing a system design component in the third year curriculum.",
+          "matched_words": 15,
+          "words": 15
+        },
+        {
+          "start": 463.56,
+          "text": "Nothing from the department.",
+          "script_character": "Jayashree",
+          "script_turn": 54,
+          "script_text": "Nothing from the department.",
+          "matched_words": 4,
+          "words": 4
+        }
+      ]
+    },
+    "SPEAKER_2": {
+      "character": "Keshavan",
+      "utterances": 50,
+      "utterances_matching_character": 49,
+      "utterances_by_character": {
+        "Keshavan": 49
+      },
+      "matched_words_by_character": {
+        "Keshavan": 270
+      },
+      "unmatched_utterances": 1,
+      "frozen_pipeline_name": "Jayashree",
+      "other_character_lines": [],
+      "lines": [
+        {
+          "start": 0.22,
+          "text": "Good morning.",
+          "script_character": "Keshavan",
+          "script_turn": 0,
+          "script_text": "Good morning. This is the follow-up to our January meeting. We deferred one item and approved three. Let's start with the deferred item. Kumar, you were preparing a justification for retaining Data Mining.",
+          "matched_words": 2,
+          "words": 2
+        },
+        {
+          "start": 1.72,
+          "text": "This is the follow-up to our January meeting.",
+          "script_character": "Keshavan",
+          "script_turn": 0,
+          "script_text": "Good morning. This is the follow-up to our January meeting. We deferred one item and approved three. Let's start with the deferred item. Kumar, you were preparing a justification for retaining Data Mining.",
+          "matched_words": 9,
+          "words": 9
+        },
+        {
+          "start": 4.86,
+          "text": "We deferred one item and approved three.",
+          "script_character": "Keshavan",
+          "script_turn": 0,
+          "script_text": "Good morning. This is the follow-up to our January meeting. We deferred one item and approved three. Let's start with the deferred item. Kumar, you were preparing a justification for retaining Data Mining.",
+          "matched_words": 7,
+          "words": 7
+        },
+        {
+          "start": 7.98,
+          "text": "Let's start with the deferred item.",
+          "script_character": "Keshavan",
+          "script_turn": 0,
+          "script_text": "Good morning. This is the follow-up to our January meeting. We deferred one item and approved three. Let's start with the deferred item. Kumar, you were preparing a justification for retaining Data Mining.",
+          "matched_words": 6,
+          "words": 6
+        },
+        {
+          "start": 10.44,
+          "text": "Kumar, you were preparing a justification for retaining data mining.",
+          "script_character": "Keshavan",
+          "script_turn": 0,
+          "script_text": "Good morning. This is the follow-up to our January meeting. We deferred one item and approved three. Let's start with the deferred item. Kumar, you were preparing a justification for retaining Data Mining.",
+          "matched_words": 10,
+          "words": 10
+        },
+        {
+          "start": 86.68,
+          "text": "Who would teach it?",
+          "script_character": "Keshavan",
+          "script_turn": 9,
+          "script_text": "Who would teach it?",
+          "matched_words": 4,
+          "words": 4
+        },
+        {
+          "start": 108.22,
+          "text": "Then let's do that.",
+          "script_character": "Keshavan",
+          "script_turn": 12,
+          "script_text": "Then let's do that. Meera and Kumar co-teach Data Mining and Statistical Learning, four credits, from the next academic year. Kumar, that reverses our January decision to replace the course. I want the minutes to show that explicitly.",
+          "matched_words": 4,
+          "words": 4
+        },
+        {
+          "start": 110.22,
+          "text": "Meera and Kumar co-teach data mining and statistical learning, for credits, from the next academic year.",
+          "script_character": "Keshavan",
+          "script_turn": 12,
+          "script_text": "Then let's do that. Meera and Kumar co-teach Data Mining and Statistical Learning, four credits, from the next academic year. Kumar, that reverses our January decision to replace the course. I want the minutes to show that explicitly.",
+          "matched_words": 16,
+          "words": 17
+        },
+        {
+          "start": 116.98,
+          "text": "Kumar, that reverses our January decision to replace the course.",
+          "script_character": "Keshavan",
+          "script_turn": 12,
+          "script_text": "Then let's do that. Meera and Kumar co-teach Data Mining and Statistical Learning, four credits, from the next academic year. Kumar, that reverses our January decision to replace the course. I want the minutes to show that explicitly.",
+          "matched_words": 10,
+          "words": 10
+        },
+        {
+          "start": 121.76,
+          "text": "I want the minutes to show that explicitly.",
+          "script_character": "Keshavan",
+          "script_turn": 12,
+          "script_text": "Then let's do that. Meera and Kumar co-teach Data Mining and Statistical Learning, four credits, from the next academic year. Kumar, that reverses our January decision to replace the course. I want the minutes to show that explicitly.",
+          "matched_words": 8,
+          "words": 8
+        },
+        {
+          "start": 132.32,
+          "text": "Approved.",
+          "script_character": "Keshavan",
+          "script_turn": 16,
+          "script_text": "Approved. Item two. Industry collaborations. In January we prioritised Infosys first, NVIDIA second, Bosch third. Jayashree, status.",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 134.0,
+          "text": "Item 2.",
+          "script_character": "Keshavan",
+          "script_turn": 16,
+          "script_text": "Approved. Item two. Industry collaborations. In January we prioritised Infosys first, NVIDIA second, Bosch third. Jayashree, status.",
+          "matched_words": 1,
+          "words": 2
+        },
+        {
+          "start": 135.58,
+          "text": "Industry Collaborations.",
+          "script_character": "Keshavan",
+          "script_turn": 16,
+          "script_text": "Approved. Item two. Industry collaborations. In January we prioritised Infosys first, NVIDIA second, Bosch third. Jayashree, status.",
+          "matched_words": 2,
+          "words": 2
+        },
+        {
+          "start": 138.06,
+          "text": "In January we prioritized Infosys 1st, NVIDIA 2nd, Bosch 3rd.",
+          "script_character": "Keshavan",
+          "script_turn": 16,
+          "script_text": "Approved. Item two. Industry collaborations. In January we prioritised Infosys first, NVIDIA second, Bosch third. Jayashree, status.",
+          "matched_words": 6,
+          "words": 10
+        },
+        {
+          "start": 143.86,
+          "text": "Jai Sri, Status.",
+          "script_character": "Keshavan",
+          "script_turn": 16,
+          "script_text": "Approved. Item two. Industry collaborations. In January we prioritised Infosys first, NVIDIA second, Bosch third. Jayashree, status.",
+          "matched_words": 1,
+          "words": 3
+        },
+        {
+          "start": 157.32,
+          "text": "Why not?",
+          "script_character": "Keshavan",
+          "script_turn": 18,
+          "script_text": "Why not?",
+          "matched_words": 2,
+          "words": 2
+        },
+        {
+          "start": 193.4,
+          "text": "So we are not signing today.",
+          "script_character": "Keshavan",
+          "script_turn": 22,
+          "script_text": "So we are not signing today. Jayashree, present the signature at the April meeting. Do not let the department sign anything before legal clears the revised clause.",
+          "matched_words": 6,
+          "words": 6
+        },
+        {
+          "start": 195.8,
+          "text": "Jaishree, present the signature at the April meeting.",
+          "script_character": "Keshavan",
+          "script_turn": 22,
+          "script_text": "So we are not signing today. Jayashree, present the signature at the April meeting. Do not let the department sign anything before legal clears the revised clause.",
+          "matched_words": 7,
+          "words": 8
+        },
+        {
+          "start": 199.52,
+          "text": "Do not let the department sign anything before legal clears the revised clause.",
+          "script_character": "Keshavan",
+          "script_turn": 22,
+          "script_text": "So we are not signing today. Jayashree, present the signature at the April meeting. Do not let the department sign anything before legal clears the revised clause.",
+          "matched_words": 13,
+          "words": 13
+        },
+        {
+          "start": 207.6,
+          "text": "NVIDIA.",
+          "script_character": "Keshavan",
+          "script_turn": 24,
+          "script_text": "NVIDIA.",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 235.28,
+          "text": "Fix it as April 12th to 14th.",
+          "script_character": "Keshavan",
+          "script_turn": 28,
+          "script_text": "Fix it as April twelfth to fourteenth. That's after the semester examinations begin, so attendance may suffer.",
+          "matched_words": 5,
+          "words": 7
+        },
+        {
+          "start": 238.3,
+          "text": "That's after the semester examinations begin, so attendance may suffer.",
+          "script_character": "Keshavan",
+          "script_turn": 28,
+          "script_text": "Fix it as April twelfth to fourteenth. That's after the semester examinations begin, so attendance may suffer.",
+          "matched_words": 10,
+          "words": 10
+        },
+        {
+          "start": 250.58,
+          "text": "Then April 12th.",
+          "script_character": "Keshavan",
+          "script_turn": 30,
+          "script_text": "Then April twelfth. Approved. Bosch.",
+          "matched_words": 2,
+          "words": 3
+        },
+        {
+          "start": 252.7,
+          "text": "Approved.",
+          "script_character": "Keshavan",
+          "script_turn": 30,
+          "script_text": "Then April twelfth. Approved. Bosch.",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 254.26,
+          "text": "Bosh.",
+          "script_character": null,
+          "script_turn": null,
+          "script_text": null,
+          "matched_words": 0,
+          "words": 1
+        },
+        {
+          "start": 271.36,
+          "text": "Fair.",
+          "script_character": "Keshavan",
+          "script_turn": 33,
+          "script_text": "Fair. Jayashree, send a holding response this week. Say we're interested but cannot commit resources this academic year. Postpone it formally rather than let it lapse.",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 272.74,
+          "text": "Jaishree, send a holding response this week.",
+          "script_character": "Keshavan",
+          "script_turn": 33,
+          "script_text": "Fair. Jayashree, send a holding response this week. Say we're interested but cannot commit resources this academic year. Postpone it formally rather than let it lapse.",
+          "matched_words": 6,
+          "words": 7
+        },
+        {
+          "start": 276.34,
+          "text": "Say we're interested but cannot commit resources this academic year.",
+          "script_character": "Keshavan",
+          "script_turn": 33,
+          "script_text": "Fair. Jayashree, send a holding response this week. Say we're interested but cannot commit resources this academic year. Postpone it formally rather than let it lapse.",
+          "matched_words": 10,
+          "words": 10
+        },
+        {
+          "start": 280.88,
+          "text": "Postpone it formally rather than let it lapse.",
+          "script_character": "Keshavan",
+          "script_turn": 33,
+          "script_text": "Fair. Jayashree, send a holding response this week. Say we're interested but cannot commit resources this academic year. Postpone it formally rather than let it lapse.",
+          "matched_words": 8,
+          "words": 8
+        },
+        {
+          "start": 287.32,
+          "text": "Item 3.",
+          "script_character": "Keshavan",
+          "script_turn": 35,
+          "script_text": "Item three. The capstone framework. We extended phase one to fourteen weeks in January. Any consequences?",
+          "matched_words": 1,
+          "words": 2
+        },
+        {
+          "start": 288.94,
+          "text": "The Capstone Framework.",
+          "script_character": "Keshavan",
+          "script_turn": 35,
+          "script_text": "Item three. The capstone framework. We extended phase one to fourteen weeks in January. Any consequences?",
+          "matched_words": 3,
+          "words": 3
+        },
+        {
+          "start": 291.32,
+          "text": "We extended phase 1 to 14 weeks in January.",
+          "script_character": "Keshavan",
+          "script_turn": 35,
+          "script_text": "Item three. The capstone framework. We extended phase one to fourteen weeks in January. Any consequences?",
+          "matched_words": 7,
+          "words": 9
+        },
+        {
+          "start": 295.36,
+          "text": "Any consequences?",
+          "script_character": "Keshavan",
+          "script_turn": 35,
+          "script_text": "Item three. The capstone framework. We extended phase one to fourteen weeks in January. Any consequences?",
+          "matched_words": 2,
+          "words": 2
+        },
+        {
+          "start": 347.36,
+          "text": "Approved.",
+          "script_character": "Keshavan",
+          "script_turn": 40,
+          "script_text": "Approved. Priya, are you satisfied the rubric is fair across graders?",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 348.92,
+          "text": "Priya, are you satisfied?",
+          "script_character": "Keshavan",
+          "script_turn": 40,
+          "script_text": "Approved. Priya, are you satisfied the rubric is fair across graders?",
+          "matched_words": 4,
+          "words": 4
+        },
+        {
+          "start": 350.52,
+          "text": "the rubric is fair across graders?",
+          "script_character": "Keshavan",
+          "script_turn": 40,
+          "script_text": "Approved. Priya, are you satisfied the rubric is fair across graders?",
+          "matched_words": 6,
+          "words": 6
+        },
+        {
+          "start": 371.22,
+          "text": "What would fix it?",
+          "script_character": "Keshavan",
+          "script_turn": 42,
+          "script_text": "What would fix it?",
+          "matched_words": 4,
+          "words": 4
+        },
+        {
+          "start": 401.68,
+          "text": "Let's not over-engineer this.",
+          "script_character": "Keshavan",
+          "script_turn": 47,
+          "script_text": "Let's not over engineer this. Reduce it to two percent for this year, collect data, and revisit in a year with actual numbers. Priya, does that satisfy you?",
+          "matched_words": 5,
+          "words": 5
+        },
+        {
+          "start": 404.22,
+          "text": "Reduce it to 2% for this year, collect data, and revisit in a year with actual numbers.",
+          "script_character": "Keshavan",
+          "script_turn": 47,
+          "script_text": "Let's not over engineer this. Reduce it to two percent for this year, collect data, and revisit in a year with actual numbers. Priya, does that satisfy you?",
+          "matched_words": 16,
+          "words": 17
+        },
+        {
+          "start": 410.56,
+          "text": "Priya, does that satisfy you?",
+          "script_character": "Keshavan",
+          "script_turn": 47,
+          "script_text": "Let's not over engineer this. Reduce it to two percent for this year, collect data, and revisit in a year with actual numbers. Priya, does that satisfy you?",
+          "matched_words": 5,
+          "words": 5
+        },
+        {
+          "start": 416.94,
+          "text": "Approved at 2%.",
+          "script_character": "Keshavan",
+          "script_turn": 49,
+          "script_text": "Approved at two percent. Item four. Jayashree, you had a note from the placement panel.",
+          "matched_words": 2,
+          "words": 3
+        },
+        {
+          "start": 421.78,
+          "text": "You had a note from the placement panel.",
+          "script_character": "Keshavan",
+          "script_turn": 49,
+          "script_text": "Approved at two percent. Item four. Jayashree, you had a note from the placement panel.",
+          "matched_words": 8,
+          "words": 8
+        },
+        {
+          "start": 453.52,
+          "text": "Circulate Ramesh's note before the April meeting.",
+          "script_character": "Keshavan",
+          "script_turn": 53,
+          "script_text": "Circulate Ramesh's note before the April meeting. We'll take it as a full agenda item rather than squeeze it in now. Anything else?",
+          "matched_words": 7,
+          "words": 7
+        },
+        {
+          "start": 456.94,
+          "text": "We'll take it as a full agenda item rather than squeeze it in now.",
+          "script_character": "Keshavan",
+          "script_turn": 53,
+          "script_text": "Circulate Ramesh's note before the April meeting. We'll take it as a full agenda item rather than squeeze it in now. Anything else?",
+          "matched_words": 14,
+          "words": 14
+        },
+        {
+          "start": 461.12,
+          "text": "Anything else?",
+          "script_character": "Keshavan",
+          "script_turn": 53,
+          "script_text": "Circulate Ramesh's note before the April meeting. We'll take it as a full agenda item rather than squeeze it in now. Anything else?",
+          "matched_words": 2,
+          "words": 2
+        },
+        {
+          "start": 466.56,
+          "text": "Then we're done.",
+          "script_character": "Keshavan",
+          "script_turn": 55,
+          "script_text": "Then we're done. Next meeting April eighteenth. Jayashree, you owe us the Infosys signature and the Bosch response. Kumar, the merged course syllabus. Thank you all.",
+          "matched_words": 3,
+          "words": 3
+        },
+        {
+          "start": 468.32,
+          "text": "Next meeting April 18.",
+          "script_character": "Keshavan",
+          "script_turn": 55,
+          "script_text": "Then we're done. Next meeting April eighteenth. Jayashree, you owe us the Infosys signature and the Bosch response. Kumar, the merged course syllabus. Thank you all.",
+          "matched_words": 3,
+          "words": 4
+        },
+        {
+          "start": 470.84,
+          "text": "Jaishree, you owe us the Infosys signature and the Bosch response.",
+          "script_character": "Keshavan",
+          "script_turn": 55,
+          "script_text": "Then we're done. Next meeting April eighteenth. Jayashree, you owe us the Infosys signature and the Bosch response. Kumar, the merged course syllabus. Thank you all.",
+          "matched_words": 10,
+          "words": 11
+        },
+        {
+          "start": 475.7,
+          "text": "Kumar, the merged course syllabus.",
+          "script_character": "Keshavan",
+          "script_turn": 55,
+          "script_text": "Then we're done. Next meeting April eighteenth. Jayashree, you owe us the Infosys signature and the Bosch response. Kumar, the merged course syllabus. Thank you all.",
+          "matched_words": 5,
+          "words": 5
+        },
+        {
+          "start": 478.86,
+          "text": "Thank you all.",
+          "script_character": "Keshavan",
+          "script_turn": 55,
+          "script_text": "Then we're done. Next meeting April eighteenth. Jayashree, you owe us the Infosys signature and the Bosch response. Kumar, the merged course syllabus. Thank you all.",
+          "matched_words": 3,
+          "words": 3
+        }
+      ]
+    },
+    "SPEAKER_3": {
+      "character": "Kumar",
+      "utterances": 22,
+      "utterances_matching_character": 22,
+      "utterances_by_character": {
+        "Kumar": 22
+      },
+      "matched_words_by_character": {
+        "Kumar": 169
+      },
+      "unmatched_utterances": 0,
+      "frozen_pipeline_name": "Kumar",
+      "other_character_lines": [],
+      "lines": [
+        {
+          "start": 15.9,
+          "text": "I was, and I've circulated it.",
+          "script_character": "Kumar",
+          "script_turn": 1,
+          "script_text": "I was, and I've circulated it. My position has changed somewhat.",
+          "matched_words": 6,
+          "words": 6
+        },
+        {
+          "start": 18.58,
+          "text": "My position has changed somewhat.",
+          "script_character": "Kumar",
+          "script_turn": 1,
+          "script_text": "I was, and I've circulated it. My position has changed somewhat.",
+          "matched_words": 5,
+          "words": 5
+        },
+        {
+          "start": 24.22,
+          "text": "I pulled the enrollment data for the last five years, not two.",
+          "script_character": "Kumar",
+          "script_turn": 3,
+          "script_text": "I pulled the enrollment data for the last five years, not two. Eleven and fourteen were the last two years, but before that it was thirty one, twenty eight, and twenty six. The decline is recent and it correlates exactly with when we introduced the advanced machine learning elective.",
+          "matched_words": 12,
+          "words": 12
+        },
+        {
+          "start": 27.46,
+          "text": "11 and 14 were the last two years, but before that it was 31, 28 and 26.",
+          "script_character": "Kumar",
+          "script_turn": 3,
+          "script_text": "I pulled the enrollment data for the last five years, not two. Eleven and fourteen were the last two years, but before that it was thirty one, twenty eight, and twenty six. The decline is recent and it correlates exactly with when we introduced the advanced machine learning elective.",
+          "matched_words": 12,
+          "words": 17
+        },
+        {
+          "start": 35.5,
+          "text": "The decline is recent and it correlates exactly with when we introduced the Advanced Machine Learning elective.",
+          "script_character": "Kumar",
+          "script_turn": 3,
+          "script_text": "I pulled the enrollment data for the last five years, not two. Eleven and fourteen were the last two years, but before that it was thirty one, twenty eight, and twenty six. The decline is recent and it correlates exactly with when we introduced the advanced machine learning elective.",
+          "matched_words": 17,
+          "words": 17
+        },
+        {
+          "start": 47.02,
+          "text": "That's my reading.",
+          "script_character": "Kumar",
+          "script_turn": 5,
+          "script_text": "That's my reading. Which means removing Data Mining entirely loses content that nothing else covers. Association rules, frequent pattern mining, anomaly detection on transactional data.",
+          "matched_words": 3,
+          "words": 3
+        },
+        {
+          "start": 48.94,
+          "text": "Which means removing data mining entirely loses content that nothing else covers.",
+          "script_character": "Kumar",
+          "script_turn": 5,
+          "script_text": "That's my reading. Which means removing Data Mining entirely loses content that nothing else covers. Association rules, frequent pattern mining, anomaly detection on transactional data.",
+          "matched_words": 12,
+          "words": 12
+        },
+        {
+          "start": 54.14,
+          "text": "Association rules, frequent pattern mining, anomaly detection on transactional data.",
+          "script_character": "Kumar",
+          "script_turn": 5,
+          "script_text": "That's my reading. Which means removing Data Mining entirely loses content that nothing else covers. Association rules, frequent pattern mining, anomaly detection on transactional data.",
+          "matched_words": 10,
+          "words": 10
+        },
+        {
+          "start": 66.76,
+          "text": "Yes, and I now agree with Priya.",
+          "script_character": "Kumar",
+          "script_turn": 7,
+          "script_text": "Yes, and I now agree with Priya. I propose we merge Data Mining with Statistical Learning into a single four credit course. Call it Data Mining and Statistical Learning.",
+          "matched_words": 7,
+          "words": 7
+        },
+        {
+          "start": 69.7,
+          "text": "I propose we merge data mining with statistical learning into a single for credit course.",
+          "script_character": "Kumar",
+          "script_turn": 7,
+          "script_text": "Yes, and I now agree with Priya. I propose we merge Data Mining with Statistical Learning into a single four credit course. Call it Data Mining and Statistical Learning.",
+          "matched_words": 14,
+          "words": 15
+        },
+        {
+          "start": 75.14,
+          "text": "Call it data mining and statistical learning.",
+          "script_character": "Kumar",
+          "script_turn": 7,
+          "script_text": "Yes, and I now agree with Priya. I propose we merge Data Mining with Statistical Learning into a single four credit course. Call it Data Mining and Statistical Learning.",
+          "matched_words": 7,
+          "words": 7
+        },
+        {
+          "start": 102.52,
+          "text": "I can co-teach.",
+          "script_character": "Kumar",
+          "script_turn": 11,
+          "script_text": "I can co-teach. I've taught Data Mining since it was introduced.",
+          "matched_words": 4,
+          "words": 4
+        },
+        {
+          "start": 104.46,
+          "text": "I've taught data mining since it was introduced.",
+          "script_character": "Kumar",
+          "script_turn": 11,
+          "script_text": "I can co-teach. I've taught Data Mining since it was introduced.",
+          "matched_words": 8,
+          "words": 8
+        },
+        {
+          "start": 125.4,
+          "text": "Agreed.",
+          "script_character": "Kumar",
+          "script_turn": 13,
+          "script_text": "Agreed.",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 174.82,
+          "text": "That's a serious conflict.",
+          "script_character": "Kumar",
+          "script_turn": 20,
+          "script_text": "That's a serious conflict. We cannot give one company exclusivity over student work.",
+          "matched_words": 4,
+          "words": 4
+        },
+        {
+          "start": 177.18,
+          "text": "We cannot give one company exclusivity over student work.",
+          "script_character": "Kumar",
+          "script_turn": 20,
+          "script_text": "That's a serious conflict. We cannot give one company exclusivity over student work.",
+          "matched_words": 9,
+          "words": 9
+        },
+        {
+          "start": 264.3,
+          "text": "We should at least respond.",
+          "script_character": "Kumar",
+          "script_turn": 32,
+          "script_text": "We should at least respond. Leaving a proposal unanswered for two months is poor practice.",
+          "matched_words": 5,
+          "words": 5
+        },
+        {
+          "start": 266.56,
+          "text": "Leaving a proposal unanswered for two months is poor practice.",
+          "script_character": "Kumar",
+          "script_turn": 32,
+          "script_text": "We should at least respond. Leaving a proposal unanswered for two months is poor practice.",
+          "matched_words": 10,
+          "words": 10
+        },
+        {
+          "start": 331.8,
+          "text": "How many marks?",
+          "script_character": "Kumar",
+          "script_turn": 38,
+          "script_text": "How many marks?",
+          "matched_words": 3,
+          "words": 3
+        },
+        {
+          "start": 396.48,
+          "text": "In a cohort of 47 students, anonymity is theoretical.",
+          "script_character": "Kumar",
+          "script_turn": 46,
+          "script_text": "In a cohort of forty seven students, anonymity is theoretical.",
+          "matched_words": 8,
+          "words": 9
+        },
+        {
+          "start": 444.1,
+          "text": "That's a real gap.",
+          "script_character": "Kumar",
+          "script_turn": 51,
+          "script_text": "That's a real gap. I've heard the same from two other companies.",
+          "matched_words": 4,
+          "words": 4
+        },
+        {
+          "start": 445.98,
+          "text": "I've heard the same from two other companies.",
+          "script_character": "Kumar",
+          "script_turn": 51,
+          "script_text": "That's a real gap. I've heard the same from two other companies.",
+          "matched_words": 8,
+          "words": 8
+        }
+      ]
+    }
+  }
+}

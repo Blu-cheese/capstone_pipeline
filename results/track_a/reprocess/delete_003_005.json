@@ -1,0 +1,322 @@
+{
+  "step": "run 2 step 3: delete meetings from the demo copy",
+  "at": "2026-12-06T18:01:36+00:00",
+  "deleted_meetings": [
+    "meeting_003",
+    "meeting_005"
+  ],
+  "guard": {
+    "graph_name": "demo copy",
+    "uri": "bolt://localhost:7688",
+    "backend_health_graph": "demo copy",
+    "capstone-neo4j": "stopped",
+    "capstone-neo4j-demo": "running"
+  },
+  "dry_run": {
+    "relations_deleted": 222,
+    "chunks_deleted": 27,
+    "mentions_deleted": 276,
+    "entities_touched": 172,
+    "entities_deleted": 156
+  },
+  "deleted": {
+    "relations_deleted": 222,
+    "chunks_deleted": 27,
+    "mentions_deleted": 276,
+    "entities_touched": 172,
+    "entities_deleted": 156
+  },
+  "other_meetings_unchanged": {
+    "meeting_001": true,
+    "meeting_002": true,
+    "meeting_004": true
+  },
+  "differences": {},
+  "deleted_meetings_now": {
+    "meeting_003": {
+      "relations": 0,
+      "chunks": 0,
+      "mentions": 0
+    },
+    "meeting_005": {
+      "relations": 0,
+      "chunks": 0,
+      "mentions": 0
+    }
+  },
+  "totals_before": {
+    "entities": 362,
+    "relations": 469,
+    "discussed": 147,
+    "chunks": 59,
+    "mentions": 589,
+    "isolated": 0,
+    "meeting_nodes": 5,
+    "appears_in": 409
+  },
+  "totals_after": {
+    "entities": 206,
+    "relations": 247,
+    "discussed": 69,
+    "chunks": 32,
+    "mentions": 313,
+    "isolated": 0,
+    "meeting_nodes": 5,
+    "appears_in": 244
+  },
+  "before": {
+    "meeting_001": {
+      "relations": 47,
+      "chunks": 9,
+      "mentions": 70,
+      "entities_first_seen": 51,
+      "discussed": 6,
+      "discussed_share": 0.12766,
+      "entities_touched": 51,
+      "relation_types": {
+        "assigned_to": 14,
+        "deadline_for": 7,
+        "discussed": 6,
+        "scheduled_for": 4,
+        "budget_for": 3,
+        "decided_on": 3,
+        "proposed": 3,
+        "approved": 2,
+        "part_of": 2,
+        "depends_on": 1,
+        "member_of": 1,
+        "teaches": 1
+      },
+      "hash_relations": "0d209571793519d7",
+      "hash_chunks": "c64cc9739af44d04",
+      "hash_mentions": "fa9d5f9230d49f10",
+      "hash_first_seen_entities": "c8cabe9ab66bfee4"
+    },
+    "meeting_002": {
+      "relations": 96,
+      "chunks": 11,
+      "mentions": 120,
+      "entities_first_seen": 82,
+      "discussed": 31,
+      "discussed_share": 0.322917,
+      "entities_touched": 89,
+      "relation_types": {
+        "discussed": 31,
+        "assigned_to": 23,
+        "deadline_for": 12,
+        "proposed": 8,
+        "scheduled_for": 8,
+        "approved": 5,
+        "rejected": 4,
+        "budget_for": 1,
+        "member_of": 1,
+        "part_of": 1,
+        "postponed": 1,
+        "supervises": 1
+      },
+      "hash_relations": "97c57f5890b4cb92",
+      "hash_chunks": "3c5f283c7ffe29e2",
+      "hash_mentions": "44b22a2d779e7a37",
+      "hash_first_seen_entities": "fc0644b241901e25"
+    },
+    "meeting_003": {
+      "relations": 132,
+      "chunks": 14,
+      "mentions": 154,
+      "entities_first_seen": 96,
+      "discussed": 48,
+      "discussed_share": 0.363636,
+      "entities_touched": 103,
+      "relation_types": {
+        "discussed": 48,
+        "proposed": 19,
+        "approved": 15,
+        "assigned_to": 12,
+        "part_of": 11,
+        "decided_on": 9,
+        "budget_for": 4,
+        "teaches": 4,
+        "postponed": 3,
+        "scheduled_for": 3,
+        "replaced_by": 2,
+        "deadline_for": 1,
+        "depends_on": 1
+      },
+      "hash_relations": "4db983d870dcea3f",
+      "hash_chunks": "37e65c2a47d4244c",
+      "hash_mentions": "38bb5498e2455701",
+      "hash_first_seen_entities": "024a0b3acf126bfc"
+    },
+    "meeting_004": {
+      "relations": 104,
+      "chunks": 12,
+      "mentions": 123,
+      "entities_first_seen": 67,
+      "discussed": 32,
+      "discussed_share": 0.307692,
+      "entities_touched": 83,
+      "relation_types": {
+        "discussed": 32,
+        "assigned_to": 23,
+        "approved": 10,
+        "proposed": 8,
+        "budget_for": 6,
+        "deadline_for": 6,
+        "part_of": 5,
+        "scheduled_for": 5,
+        "enrolled_in": 3,
+        "teaches": 2,
+        "blocked_by": 1,
+        "decided_on": 1,
+        "rejected": 1,
+        "reports_to": 1
+      },
+      "hash_relations": "c9742d8ba9e87633",
+      "hash_chunks": "5aa88c4e991197ec",
+      "hash_mentions": "4c7eaefec260900b",
+      "hash_first_seen_entities": "7e3755340a49d397"
+    },
+    "meeting_005": {
+      "relations": 90,
+      "chunks": 13,
+      "mentions": 122,
+      "entities_first_seen": 66,
+      "discussed": 30,
+      "discussed_share": 0.333333,
+      "entities_touched": 83,
+      "relation_types": {
+        "discussed": 30,
+        "assigned_to": 16,
+        "proposed": 11,
+        "approved": 8,
+        "scheduled_for": 6,
+        "decided_on": 4,
+        "budget_for": 3,
+        "deadline_for": 3,
+        "blocked_by": 2,
+        "enrolled_in": 2,
+        "postponed": 2,
+        "teaches": 2,
+        "rejected": 1
+      },
+      "hash_relations": "d0366651560ac3b6",
+      "hash_chunks": "d364930f0074d10e",
+      "hash_mentions": "abefdfe696d82c78",
+      "hash_first_seen_entities": "4d11776bfe3dc477"
+    }
+  },
+  "after": {
+    "meeting_001": {
+      "relations": 47,
+      "chunks": 9,
+      "mentions": 70,
+      "entities_first_seen": 51,
+      "discussed": 6,
+      "discussed_share": 0.12766,
+      "entities_touched": 51,
+      "relation_types": {
+        "assigned_to": 14,
+        "deadline_for": 7,
+        "discussed": 6,
+        "scheduled_for": 4,
+        "budget_for": 3,
+        "decided_on": 3,
+        "proposed": 3,
+        "approved": 2,
+        "part_of": 2,
+        "depends_on": 1,
+        "member_of": 1,
+        "teaches": 1
+      },
+      "hash_relations": "0d209571793519d7",
+      "hash_chunks": "c64cc9739af44d04",
+      "hash_mentions": "fa9d5f9230d49f10",
+      "hash_first_seen_entities": "c8cabe9ab66bfee4"
+    },
+    "meeting_002": {
+      "relations": 96,
+      "chunks": 11,
+      "mentions": 120,
+      "entities_first_seen": 82,
+      "discussed": 31,
+      "discussed_share": 0.322917,
+      "entities_touched": 89,
+      "relation_types": {
+        "discussed": 31,
+        "assigned_to": 23,
+        "deadline_for": 12,
+        "proposed": 8,
+        "scheduled_for": 8,
+        "approved": 5,
+        "rejected": 4,
+        "budget_for": 1,
+        "member_of": 1,
+        "part_of": 1,
+        "postponed": 1,
+        "supervises": 1
+      },
+      "hash_relations": "97c57f5890b4cb92",
+      "hash_chunks": "3c5f283c7ffe29e2",
+      "hash_mentions": "44b22a2d779e7a37",
+      "hash_first_seen_entities": "fc0644b241901e25"
+    },
+    "meeting_003": {
+      "relations": 0,
+      "chunks": 0,
+      "mentions": 0,
+      "entities_first_seen": 6,
+      "discussed": 0,
+      "discussed_share": null,
+      "entities_touched": 0,
+      "relation_types": {},
+      "hash_relations": "4f53cda18c2baa0c",
+      "hash_chunks": "4f53cda18c2baa0c",
+      "hash_mentions": "4f53cda18c2baa0c",
+      "hash_first_seen_entities": "93e560a7332aa931"
+    },
+    "meeting_004": {
+      "relations": 104,
+      "chunks": 12,
+      "mentions": 123,
+      "entities_first_seen": 67,
+      "discussed": 32,
+      "discussed_share": 0.307692,
+      "entities_touched": 83,
+      "relation_types": {
+        "discussed": 32,
+        "assigned_to": 23,
+        "approved": 10,
+        "proposed": 8,
+        "budget_for": 6,
+        "deadline_for": 6,
+        "part_of": 5,
+        "scheduled_for": 5,
+        "enrolled_in": 3,
+        "teaches": 2,
+        "blocked_by": 1,
+        "decided_on": 1,
+        "rejected": 1,
+        "reports_to": 1
+      },
+      "hash_relations": "c9742d8ba9e87633",
+      "hash_chunks": "5aa88c4e991197ec",
+      "hash_mentions": "4c7eaefec260900b",
+      "hash_first_seen_entities": "7e3755340a49d397"
+    },
+    "meeting_005": {
+      "relations": 0,
+      "chunks": 0,
+      "mentions": 0,
+      "entities_first_seen": 0,
+      "discussed": 0,
+      "discussed_share": null,
+      "entities_touched": 0,
+      "relation_types": {},
+      "hash_relations": "4f53cda18c2baa0c",
+      "hash_chunks": "4f53cda18c2baa0c",
+      "hash_mentions": "4f53cda18c2baa0c",
+      "hash_first_seen_entities": "4f53cda18c2baa0c"
+    }
+  },
+  "ok": true
+}

@@ -124,13 +124,31 @@ def resolver_aliases(resolver) -> Dict[str, str]:
 
 # ------------------------------------------------------------------- writing
 
+def delete_meetings(tx, meeting_ids: List[str]) -> Dict:
+    """Delete the meetings' RELATION edges and :Chunk nodes (with their
+    MENTIONED_IN edges), then the entities those meetings touched that are left
+    with no RELATION and no MENTIONED_IN. Entities the meetings never touched
+    are left alone, even if they are isolated (run 2: the earlier version
+    deleted every isolated entity in the graph)."""
+    ms = list(meeting_ids)
+    touched = tx.run("""
+        CALL () { MATCH (e:Entity)-[r:RELATION]-(:Entity) WHERE r.source_meeting IN $ms RETURN e
+               UNION
+               MATCH (e:Entity)-[:MENTIONED_IN]->(k:Chunk) WHERE k.meeting_id IN $ms RETURN e }
+        RETURN collect(DISTINCT e.name) AS names""", ms=ms).single()["names"]
+    r = tx.run("MATCH (:Entity)-[r:RELATION]->(:Entity) WHERE r.source_meeting IN $ms DELETE r RETURN count(*) AS n",
+               ms=ms).single()["n"]
+    mi = tx.run("MATCH (:Entity)-[m:MENTIONED_IN]->(k:Chunk) WHERE k.meeting_id IN $ms RETURN count(m) AS n",
+                ms=ms).single()["n"]
+    k = tx.run("MATCH (k:Chunk) WHERE k.meeting_id IN $ms DETACH DELETE k RETURN count(*) AS n", ms=ms).single()["n"]
+    e = tx.run("MATCH (e:Entity) WHERE e.name IN $names AND NOT (e)-[:RELATION]-() AND NOT (e)-[:MENTIONED_IN]->() "
+               "DETACH DELETE e RETURN count(*) AS n", names=touched).single()["n"]
+    return {"relations_deleted": r, "chunks_deleted": k, "mentions_deleted": mi,
+            "entities_touched": len(touched), "entities_deleted": e}
+
+
 def _delete_meeting(tx, meeting_id: str) -> Dict:
-    r = tx.run("MATCH (:Entity)-[r:RELATION {source_meeting: $m}]->(:Entity) DELETE r RETURN count(*) AS n",
-               m=meeting_id).single()["n"]
-    k = tx.run("MATCH (k:Chunk {meeting_id: $m}) DETACH DELETE k RETURN count(*) AS n", m=meeting_id).single()["n"]
-    e = tx.run("MATCH (e:Entity) WHERE NOT (e)-[:RELATION]-() AND NOT (e)-[:MENTIONED_IN]->() "
-               "DETACH DELETE e RETURN count(*) AS n").single()["n"]
-    return {"relations_deleted": r, "chunks_deleted": k, "entities_deleted": e}
+    return delete_meetings(tx, [meeting_id])
 
 
 def write_meeting(meeting_id: str, meeting_date: str, triples, chunk_rows: List[Dict],

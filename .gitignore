@@ -42,3 +42,4 @@ results/track_a/demo_labels.jsonl
 results/track_a/cli_runs/
 results/track_a/jobs/
 results/track_a/ask_feedback.jsonl
+results/track_a/logs/
