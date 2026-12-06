@@ -36,6 +36,7 @@ SCRIPTS = {
     "meeting_003": "script_03_board_of_studies.txt",
     "meeting_004": "script_04_department_procurement.txt",
     "meeting_005": "script_05_board_of_studies_followup.txt",
+    "meeting_006": "script_06_lab_and_mou_followup.txt",   # demo upload (run 2, step 7)
 }
 TRANSCRIPTS = REPO / "test_data" / "processed"
 OUT = REPO / "results" / "track_a" / "reprocess"
@@ -62,11 +63,11 @@ def script_turns(path: Path) -> list[tuple[str, str]]:
     return [(c, t) for c, t in turns]
 
 
-def align(meeting_id: str) -> dict:
+def align(meeting_id: str, transcript_path: Path = None) -> dict:
     script_path = REPO / "test_scripts" / SCRIPTS[meeting_id]
-    srt_path = TRANSCRIPTS / f"{meeting_id}.srt"
-    with contextlib.redirect_stdout(io.StringIO()):
-        transcript = parse_transcript(str(srt_path), meeting_id)
+    srt_path = transcript_path or TRANSCRIPTS / f"{meeting_id}.srt"
+    with contextlib.redirect_stdout(io.StringIO()):     # parsed as the upload job parses it
+        transcript = parse_transcript(str(srt_path), meeting_id, prefer_srt=False)
     utts = transcript.utterances
     turns = script_turns(script_path)
 
@@ -102,7 +103,8 @@ def align(meeting_id: str) -> dict:
         })
 
     frozen = json.loads((REPO / "results" / "track_a" / "speaker_maps.json").read_text())["maps"].get(meeting_id, {})
-    roster = json.loads((REPO / "data" / "rosters.json").read_text()).get(meeting_id, [])
+    roster = json.loads((REPO / "data" / "rosters.json").read_text()).get(meeting_id) \
+        or sorted({c for c, _ in turns})                 # meeting_006 has no roster: its script's cast
     voices, mapping = {}, {}
     for lab in sorted(per_voice):
         rows = per_voice[lab]
@@ -154,15 +156,20 @@ def align(meeting_id: str) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("meetings", nargs="+", choices=sorted(SCRIPTS))
+    ap.add_argument("--transcript", type=Path, help="transcript to align (one meeting only); default "
+                    "test_data/processed/<meeting>.srt")
+    ap.add_argument("--out", type=Path, help="output file (one meeting only)")
     args = ap.parse_args()
+    if (args.transcript or args.out) and len(args.meetings) != 1:
+        ap.error("--transcript and --out take one meeting")
     OUT.mkdir(parents=True, exist_ok=True)
     ok = True
     for m in args.meetings:
-        res = align(m)
-        path = OUT / f"{m}_speakers.json"
+        res = align(m, args.transcript.resolve() if args.transcript else None)
+        path = args.out.resolve() if args.out else OUT / f"{m}_speakers.json"
         path.write_text(json.dumps(res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         c = res["checks"]
-        print(f"{m}: {res['mapping']}  -> {path.relative_to(REPO)}")
+        print(f"{m}: {res['mapping']}  -> {path}")
         print(f"  checks: {c}")
         for lab, v in res["voices"].items():
             print(f"  {lab}: {v['character']:<10} {v['utterances_matching_character']}/{v['utterances']} utterances, "

@@ -1,0 +1,41 @@
+﻿Speaker 1: Good morning.  Pawan, Meera, Ramesh, thank you for joining.  This is a short one, three items.  
+
+Speaker 3: Morning, Jaishri.  
+
+Speaker 2: Good morning.  
+
+Speaker 0: Morning.  
+
+Speaker 1: First, the GPU purchase.  Pawan?  
+
+Speaker 3: The purchase order went out on Monday.  Two workstations at 95,000 each, so 1.9 locks in total.  Dell has confirmed delivery by the 18th.  
+
+Speaker 1: Good.  That closes the lab upgrade.  Pavan, please get both machines installed and tested before the 22nd.  
+
+Speaker 3: Will do.  
+
+Speaker 1: Second, the API credits.  Meera, did the 30,000 come through?  
+
+Speaker 2: Yes.  Accounts released it yesterday.  I have set up shared team accounts for the 60 students, so it covers the full semester.  
+
+Speaker 1: Then the language model module can start next week as planned.  
+
+Speaker 2: It can.  I will send the access guide to the students by Friday.  
+
+Speaker 1: Third, the enforcer's agreement.  Ramesh?  
+
+Speaker 0: The revised draft arrived on Tuesday.  The recruitment clause now says non-exclusive and legal has cleared it.  
+
+Speaker 1: So nothing stops us from signing?  
+
+Speaker 0: Nothing.  I suggest we sign at the April meeting as we agreed.  
+
+Speaker 1: Agreed.  Ramesh?  Bring the final copy to that meeting.  And the joint lab launch?  
+
+Speaker 0: Infosys wants to move it to June after their budget cycle.  
+
+Speaker 1: Fine, we postpone the launch to June.  Anything else?  
+
+Speaker 2: One thing.  The Capstone teams are asking whether the December 22nd deadline still holds.  
+
+Speaker 1: It holds.  Dr.  Tetna has already updated the handbook.  Thank you, everyone.  

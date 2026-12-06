@@ -1,0 +1,504 @@
+{
+  "meeting_id": "meeting_006",
+  "method": "word-level alignment (difflib.SequenceMatcher, autojunk off) of the parsed diarized transcript against the script; each utterance takes the script turn holding most of its matched words; each voice takes the character most of its utterances match. No LLM.",
+  "transcript": "demo/meeting_006_transcript.srt",
+  "script": "test_scripts/script_06_lab_and_mou_followup.txt",
+  "script_characters": [
+    "Jayashree",
+    "Meera",
+    "Pavan",
+    "Ramesh"
+  ],
+  "roster": [
+    "Jayashree",
+    "Meera",
+    "Pavan",
+    "Ramesh"
+  ],
+  "derived_at": "2026-12-06T18:30:13+00:00",
+  "mapping": {
+    "SPEAKER_0": "Ramesh",
+    "SPEAKER_1": "Jayashree",
+    "SPEAKER_2": "Meera",
+    "SPEAKER_3": "Pavan"
+  },
+  "frozen_pipeline_mapping": {},
+  "changed_from_frozen": {
+    "SPEAKER_0": [
+      null,
+      "Ramesh"
+    ],
+    "SPEAKER_1": [
+      null,
+      "Jayashree"
+    ],
+    "SPEAKER_2": [
+      null,
+      "Meera"
+    ],
+    "SPEAKER_3": [
+      null,
+      "Pavan"
+    ]
+  },
+  "checks": {
+    "every_voice_mapped": true,
+    "no_character_twice": true,
+    "all_on_roster": true,
+    "every_script_character_has_a_voice": true,
+    "transcript_words_matched": 0.9782
+  },
+  "voices": {
+    "SPEAKER_0": {
+      "character": "Ramesh",
+      "utterances": 6,
+      "utterances_matching_character": 6,
+      "utterances_by_character": {
+        "Ramesh": 6
+      },
+      "matched_words_by_character": {
+        "Ramesh": 42
+      },
+      "unmatched_utterances": 0,
+      "frozen_pipeline_name": null,
+      "other_character_lines": [],
+      "lines": [
+        {
+          "start": 15.62,
+          "text": "Morning.",
+          "script_character": "Ramesh",
+          "script_turn": 3,
+          "script_text": "Morning.",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 80.86,
+          "text": "The revised draft arrived on Tuesday.",
+          "script_character": "Ramesh",
+          "script_turn": 13,
+          "script_text": "The revised draft arrived on Tuesday. The recruitment clause now says non-exclusive, and legal has cleared it.",
+          "matched_words": 6,
+          "words": 6
+        },
+        {
+          "start": 84.24,
+          "text": "The recruitment clause now says non-exclusive and legal has cleared it.",
+          "script_character": "Ramesh",
+          "script_turn": 13,
+          "script_text": "The revised draft arrived on Tuesday. The recruitment clause now says non-exclusive, and legal has cleared it.",
+          "matched_words": 12,
+          "words": 12
+        },
+        {
+          "start": 94.28,
+          "text": "Nothing.",
+          "script_character": "Ramesh",
+          "script_turn": 15,
+          "script_text": "Nothing. I suggest we sign at the April meeting, as we agreed.",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 95.76,
+          "text": "I suggest we sign at the April meeting as we agreed.",
+          "script_character": "Ramesh",
+          "script_turn": 15,
+          "script_text": "Nothing. I suggest we sign at the April meeting, as we agreed.",
+          "matched_words": 11,
+          "words": 11
+        },
+        {
+          "start": 109.36,
+          "text": "Infosys wants to move it to June after their budget cycle.",
+          "script_character": "Ramesh",
+          "script_turn": 17,
+          "script_text": "Infosys wants to move it to June, after their budget cycle.",
+          "matched_words": 11,
+          "words": 11
+        }
+      ]
+    },
+    "SPEAKER_1": {
+      "character": "Jayashree",
+      "utterances": 24,
+      "utterances_matching_character": 23,
+      "utterances_by_character": {
+        "Jayashree": 23
+      },
+      "matched_words_by_character": {
+        "Jayashree": 103
+      },
+      "unmatched_utterances": 1,
+      "frozen_pipeline_name": null,
+      "other_character_lines": [],
+      "lines": [
+        {
+          "start": 0.22,
+          "text": "Good morning.",
+          "script_character": "Jayashree",
+          "script_turn": 0,
+          "script_text": "Good morning. Pavan, Meera, Ramesh, thank you for joining. This is a short one, three items.",
+          "matched_words": 2,
+          "words": 2
+        },
+        {
+          "start": 2.0,
+          "text": "Pawan, Meera, Ramesh, thank you for joining.",
+          "script_character": "Jayashree",
+          "script_turn": 0,
+          "script_text": "Good morning. Pavan, Meera, Ramesh, thank you for joining. This is a short one, three items.",
+          "matched_words": 6,
+          "words": 7
+        },
+        {
+          "start": 6.3,
+          "text": "This is a short one, three items.",
+          "script_character": "Jayashree",
+          "script_turn": 0,
+          "script_text": "Good morning. Pavan, Meera, Ramesh, thank you for joining. This is a short one, three items.",
+          "matched_words": 7,
+          "words": 7
+        },
+        {
+          "start": 17.74,
+          "text": "First, the GPU purchase.",
+          "script_character": "Jayashree",
+          "script_turn": 4,
+          "script_text": "First, the GPU purchase. Pavan?",
+          "matched_words": 4,
+          "words": 4
+        },
+        {
+          "start": 20.6,
+          "text": "Pawan?",
+          "script_character": null,
+          "script_turn": null,
+          "script_text": null,
+          "matched_words": 0,
+          "words": 1
+        },
+        {
+          "start": 34.42,
+          "text": "Good.",
+          "script_character": "Jayashree",
+          "script_turn": 6,
+          "script_text": "Good. That closes the lab upgrade. Pavan, please get both machines installed and tested before the 22nd.",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 35.74,
+          "text": "That closes the lab upgrade.",
+          "script_character": "Jayashree",
+          "script_turn": 6,
+          "script_text": "Good. That closes the lab upgrade. Pavan, please get both machines installed and tested before the 22nd.",
+          "matched_words": 5,
+          "words": 5
+        },
+        {
+          "start": 38.5,
+          "text": "Pavan, please get both machines installed and tested before the 22nd.",
+          "script_character": "Jayashree",
+          "script_turn": 6,
+          "script_text": "Good. That closes the lab upgrade. Pavan, please get both machines installed and tested before the 22nd.",
+          "matched_words": 11,
+          "words": 11
+        },
+        {
+          "start": 47.04,
+          "text": "Second, the API credits.",
+          "script_character": "Jayashree",
+          "script_turn": 8,
+          "script_text": "Second, the API credits. Meera, did the 30,000 come through?",
+          "matched_words": 4,
+          "words": 4
+        },
+        {
+          "start": 50.06,
+          "text": "Meera, did the 30,000 come through?",
+          "script_character": "Jayashree",
+          "script_turn": 8,
+          "script_text": "Second, the API credits. Meera, did the 30,000 come through?",
+          "matched_words": 7,
+          "words": 7
+        },
+        {
+          "start": 64.5,
+          "text": "Then the language model module can start next week as planned.",
+          "script_character": "Jayashree",
+          "script_turn": 10,
+          "script_text": "Then the language model module can start next week as planned.",
+          "matched_words": 11,
+          "words": 11
+        },
+        {
+          "start": 75.88,
+          "text": "Third, the enforcer's agreement.",
+          "script_character": "Jayashree",
+          "script_turn": 12,
+          "script_text": "Third, the Infosys agreement. Ramesh?",
+          "matched_words": 3,
+          "words": 4
+        },
+        {
+          "start": 78.8,
+          "text": "Ramesh?",
+          "script_character": "Jayashree",
+          "script_turn": 12,
+          "script_text": "Third, the Infosys agreement. Ramesh?",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 90.72,
+          "text": "So nothing stops us from signing?",
+          "script_character": "Jayashree",
+          "script_turn": 14,
+          "script_text": "So nothing stops us from signing.",
+          "matched_words": 6,
+          "words": 6
+        },
+        {
+          "start": 101.08,
+          "text": "Agreed.",
+          "script_character": "Jayashree",
+          "script_turn": 16,
+          "script_text": "Agreed. Ramesh, bring the final copy to that meeting. And the joint lab launch?",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 102.58,
+          "text": "Ramesh?",
+          "script_character": "Jayashree",
+          "script_turn": 16,
+          "script_text": "Agreed. Ramesh, bring the final copy to that meeting. And the joint lab launch?",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 103.34,
+          "text": "Bring the final copy to that meeting.",
+          "script_character": "Jayashree",
+          "script_turn": 16,
+          "script_text": "Agreed. Ramesh, bring the final copy to that meeting. And the joint lab launch?",
+          "matched_words": 7,
+          "words": 7
+        },
+        {
+          "start": 106.38,
+          "text": "And the joint lab launch?",
+          "script_character": "Jayashree",
+          "script_turn": 16,
+          "script_text": "Agreed. Ramesh, bring the final copy to that meeting. And the joint lab launch?",
+          "matched_words": 5,
+          "words": 5
+        },
+        {
+          "start": 115.2,
+          "text": "Fine, we postpone the launch to June.",
+          "script_character": "Jayashree",
+          "script_turn": 18,
+          "script_text": "Fine, we postpone the launch to June. Anything else?",
+          "matched_words": 7,
+          "words": 7
+        },
+        {
+          "start": 118.74,
+          "text": "Anything else?",
+          "script_character": "Jayashree",
+          "script_turn": 18,
+          "script_text": "Fine, we postpone the launch to June. Anything else?",
+          "matched_words": 2,
+          "words": 2
+        },
+        {
+          "start": 129.26,
+          "text": "It holds.",
+          "script_character": "Jayashree",
+          "script_turn": 20,
+          "script_text": "It holds. Dr. Tetna has already updated the handbook. Thank you, everyone.",
+          "matched_words": 2,
+          "words": 2
+        },
+        {
+          "start": 130.92,
+          "text": "Dr.",
+          "script_character": "Jayashree",
+          "script_turn": 20,
+          "script_text": "It holds. Dr. Tetna has already updated the handbook. Thank you, everyone.",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 131.34,
+          "text": "Tetna has already updated the handbook.",
+          "script_character": "Jayashree",
+          "script_turn": 20,
+          "script_text": "It holds. Dr. Tetna has already updated the handbook. Thank you, everyone.",
+          "matched_words": 6,
+          "words": 6
+        },
+        {
+          "start": 134.92,
+          "text": "Thank you, everyone.",
+          "script_character": "Jayashree",
+          "script_turn": 20,
+          "script_text": "It holds. Dr. Tetna has already updated the handbook. Thank you, everyone.",
+          "matched_words": 3,
+          "words": 3
+        }
+      ]
+    },
+    "SPEAKER_2": {
+      "character": "Meera",
+      "utterances": 8,
+      "utterances_matching_character": 8,
+      "utterances_by_character": {
+        "Meera": 8
+      },
+      "matched_words_by_character": {
+        "Meera": 51
+      },
+      "unmatched_utterances": 0,
+      "frozen_pipeline_name": null,
+      "other_character_lines": [],
+      "lines": [
+        {
+          "start": 13.02,
+          "text": "Good morning.",
+          "script_character": "Meera",
+          "script_turn": 2,
+          "script_text": "Good morning, ma'am.",
+          "matched_words": 2,
+          "words": 2
+        },
+        {
+          "start": 54.16,
+          "text": "Yes.",
+          "script_character": "Meera",
+          "script_turn": 9,
+          "script_text": "Yes. Accounts released it yesterday. I have set up shared team accounts for the 60 students, so it covers the full semester.",
+          "matched_words": 1,
+          "words": 1
+        },
+        {
+          "start": 55.48,
+          "text": "Accounts released it yesterday.",
+          "script_character": "Meera",
+          "script_turn": 9,
+          "script_text": "Yes. Accounts released it yesterday. I have set up shared team accounts for the 60 students, so it covers the full semester.",
+          "matched_words": 4,
+          "words": 4
+        },
+        {
+          "start": 58.16,
+          "text": "I have set up shared team accounts for the 60 students, so it covers the full semester.",
+          "script_character": "Meera",
+          "script_turn": 9,
+          "script_text": "Yes. Accounts released it yesterday. I have set up shared team accounts for the 60 students, so it covers the full semester.",
+          "matched_words": 17,
+          "words": 17
+        },
+        {
+          "start": 69.8,
+          "text": "It can.",
+          "script_character": "Meera",
+          "script_turn": 11,
+          "script_text": "It can. I will send the access guide to the students by Friday.",
+          "matched_words": 2,
+          "words": 2
+        },
+        {
+          "start": 71.36,
+          "text": "I will send the access guide to the students by Friday.",
+          "script_character": "Meera",
+          "script_turn": 11,
+          "script_text": "It can. I will send the access guide to the students by Friday.",
+          "matched_words": 11,
+          "words": 11
+        },
+        {
+          "start": 121.22,
+          "text": "One thing.",
+          "script_character": "Meera",
+          "script_turn": 19,
+          "script_text": "One thing. The capstone teams are asking whether the December 22nd deadline still holds.",
+          "matched_words": 2,
+          "words": 2
+        },
+        {
+          "start": 122.74,
+          "text": "The Capstone teams are asking whether the December 22nd deadline still holds.",
+          "script_character": "Meera",
+          "script_turn": 19,
+          "script_text": "One thing. The capstone teams are asking whether the December 22nd deadline still holds.",
+          "matched_words": 12,
+          "words": 12
+        }
+      ]
+    },
+    "SPEAKER_3": {
+      "character": "Pavan",
+      "utterances": 5,
+      "utterances_matching_character": 5,
+      "utterances_by_character": {
+        "Pavan": 5
+      },
+      "matched_words_by_character": {
+        "Pavan": 28
+      },
+      "unmatched_utterances": 0,
+      "frozen_pipeline_name": null,
+      "other_character_lines": [],
+      "lines": [
+        {
+          "start": 10.32,
+          "text": "Morning, Jaishri.",
+          "script_character": "Pavan",
+          "script_turn": 1,
+          "script_text": "Morning, Jayashree.",
+          "matched_words": 1,
+          "words": 2
+        },
+        {
+          "start": 22.54,
+          "text": "The purchase order went out on Monday.",
+          "script_character": "Pavan",
+          "script_turn": 5,
+          "script_text": "The purchase order went out on Monday. Two workstations at 95,000 each, so 1.9 lakhs in total. Dell has confirmed delivery by the 18th.",
+          "matched_words": 7,
+          "words": 7
+        },
+        {
+          "start": 25.42,
+          "text": "Two workstations at 95,000 each, so 1.9 locks in total.",
+          "script_character": "Pavan",
+          "script_turn": 5,
+          "script_text": "The purchase order went out on Monday. Two workstations at 95,000 each, so 1.9 lakhs in total. Dell has confirmed delivery by the 18th.",
+          "matched_words": 11,
+          "words": 12
+        },
+        {
+          "start": 30.42,
+          "text": "Dell has confirmed delivery by the 18th.",
+          "script_character": "Pavan",
+          "script_turn": 5,
+          "script_text": "The purchase order went out on Monday. Two workstations at 95,000 each, so 1.9 lakhs in total. Dell has confirmed delivery by the 18th.",
+          "matched_words": 7,
+          "words": 7
+        },
+        {
+          "start": 44.6,
+          "text": "Will do.",
+          "script_character": "Pavan",
+          "script_turn": 7,
+          "script_text": "Will do.",
+          "matched_words": 2,
+          "words": 2
+        }
+      ]
+    }
+  }
+}
