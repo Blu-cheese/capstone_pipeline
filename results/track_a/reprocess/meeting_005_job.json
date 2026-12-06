@@ -1,0 +1,315 @@
+{
+  "meeting_id": "meeting_005",
+  "submitted": {
+    "meeting_id": "meeting_005",
+    "kind": "transcript",
+    "model": "gemini-2.5-flash-lite",
+    "date": "2026-02-28",
+    "attendees": "[\"Jayashree\", \"Keshavan\", \"Kumar\", \"Priya\"]",
+    "replace": "false"
+  },
+  "transcript": "test_data/processed/meeting_005.srt",
+  "naming_proposal": {
+    "SPEAKER_0": {
+      "proposed": "Priya",
+      "source": "model",
+      "turns": 19,
+      "warnings": []
+    },
+    "SPEAKER_1": {
+      "proposed": "Keshavan",
+      "source": "elimination",
+      "turns": 43,
+      "warnings": [
+        "the model gave no usable name for this voice, so it got the only attendee left. Check it."
+      ]
+    },
+    "SPEAKER_2": {
+      "proposed": "Jayashree",
+      "source": "model",
+      "turns": 50,
+      "warnings": [
+        "named Jayashree, but this voice addresses 'Jai Sri' in its own lines, so it is probably someone else talking to Jayashree."
+      ]
+    },
+    "SPEAKER_3": {
+      "proposed": "Kumar",
+      "source": "model",
+      "turns": 22,
+      "warnings": []
+    }
+  },
+  "confirm_stage_warnings": [
+    "the model gave no usable name for this voice, so it got the only attendee left. Check it.",
+    "named Jayashree, but this voice addresses 'Jai Sri' in its own lines, so it is probably someone else talking to Jayashree."
+  ],
+  "confirmed_mapping": {
+    "SPEAKER_0": "Priya",
+    "SPEAKER_1": "Jayashree",
+    "SPEAKER_2": "Keshavan",
+    "SPEAKER_3": "Kumar"
+  },
+  "wall_clock_s_submit_to_end": 38.2,
+  "job": {
+    "job_id": "bb558c7f2c4e",
+    "meeting_id": "meeting_005",
+    "kind": "transcript",
+    "filename": "meeting_005.srt",
+    "model": "gemini-2.5-flash-lite",
+    "date": "2026-02-28",
+    "attendees": [
+      "Jayashree",
+      "Keshavan",
+      "Kumar",
+      "Priya"
+    ],
+    "replace": false,
+    "graph": "demo copy",
+    "status": "done",
+    "created_at": 1796580538.2,
+    "finished_at": 1796580574.7,
+    "stages": {
+      "diarize": {
+        "status": "skipped",
+        "counter": null,
+        "started_at": null,
+        "finished_at": 1796580538.2,
+        "elapsed_s": null,
+        "warnings": [],
+        "error": null
+      },
+      "parse": {
+        "status": "done",
+        "counter": {
+          "done": 134,
+          "total": null,
+          "unit": "speaker turns",
+          "voices": 4
+        },
+        "started_at": 1796580538.2,
+        "finished_at": 1796580538.2,
+        "elapsed_s": 0.0,
+        "warnings": [],
+        "error": null
+      },
+      "confirm_speakers": {
+        "status": "done",
+        "counter": {
+          "done": 4,
+          "total": 4,
+          "unit": "voices named"
+        },
+        "started_at": 1796580538.2,
+        "finished_at": 1796580540.2,
+        "elapsed_s": 2.0,
+        "warnings": [
+          {
+            "label": "SPEAKER_1",
+            "name": "Keshavan",
+            "kind": "named_by_elimination",
+            "message": "the model gave no usable name for this voice, so it got the only attendee left. Check it.",
+            "evidence": []
+          },
+          {
+            "label": "SPEAKER_2",
+            "name": "Jayashree",
+            "kind": "named_after_addressee",
+            "message": "named Jayashree, but this voice addresses 'Jai Sri' in its own lines, so it is probably someone else talking to Jayashree.",
+            "evidence": [
+              {
+                "start": 143.86,
+                "text": "Jai Sri, Status.",
+                "addressed": "Jai Sri"
+              },
+              {
+                "start": 195.8,
+                "text": "Jaishree, present the signature at the April meeting.",
+                "addressed": "Jaishree"
+              },
+              {
+                "start": 272.74,
+                "text": "Jaishree, send a holding response this week.",
+                "addressed": "Jaishree"
+              }
+            ]
+          }
+        ],
+        "error": null
+      },
+      "extract": {
+        "status": "done",
+        "counter": {
+          "done": 13,
+          "total": 13,
+          "unit": "windows"
+        },
+        "started_at": 1796580540.2,
+        "finished_at": 1796580573.5,
+        "elapsed_s": 33.3,
+        "warnings": [],
+        "error": null
+      },
+      "resolve": {
+        "status": "done",
+        "counter": {
+          "done": 96,
+          "total": null,
+          "unit": "triples"
+        },
+        "started_at": 1796580573.5,
+        "finished_at": 1796580573.5,
+        "elapsed_s": 0.0,
+        "warnings": [],
+        "error": null
+      },
+      "write": {
+        "status": "done",
+        "counter": {
+          "done": 96,
+          "total": 96,
+          "unit": "triples written"
+        },
+        "started_at": 1796580573.5,
+        "finished_at": 1796580574.7,
+        "elapsed_s": 1.2,
+        "warnings": [],
+        "error": null
+      }
+    },
+    "speakers": [
+      {
+        "label": "SPEAKER_0",
+        "turns": 19,
+        "samples": [
+          {
+            "timestamp": "01:01",
+            "start": 60.74,
+            "text": "This is what I suggested in January."
+          },
+          {
+            "timestamp": "05:27",
+            "start": 326.56,
+            "text": "It's reasonable and it's gradable, which was my concern in January."
+          }
+        ],
+        "proposed": "Priya",
+        "source": "model",
+        "warnings": []
+      },
+      {
+        "label": "SPEAKER_1",
+        "turns": 43,
+        "samples": [
+          {
+            "timestamp": "00:42",
+            "start": 42.2,
+            "text": "So students are substituting, not losing interest."
+          },
+          {
+            "timestamp": "01:21",
+            "start": 81.28,
+            "text": "It solves my redundancy concern and Kumar's coverage concern."
+          }
+        ],
+        "proposed": "Keshavan",
+        "source": "elimination",
+        "warnings": [
+          {
+            "label": "SPEAKER_1",
+            "name": "Keshavan",
+            "kind": "named_by_elimination",
+            "message": "the model gave no usable name for this voice, so it got the only attendee left. Check it.",
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "label": "SPEAKER_2",
+        "turns": 50,
+        "samples": [
+          {
+            "timestamp": "00:02",
+            "start": 1.72,
+            "text": "This is the follow-up to our January meeting."
+          },
+          {
+            "timestamp": "00:05",
+            "start": 4.86,
+            "text": "We deferred one item and approved three."
+          }
+        ],
+        "proposed": "Jayashree",
+        "source": "model",
+        "warnings": [
+          {
+            "label": "SPEAKER_2",
+            "name": "Jayashree",
+            "kind": "named_after_addressee",
+            "message": "named Jayashree, but this voice addresses 'Jai Sri' in its own lines, so it is probably someone else talking to Jayashree.",
+            "evidence": [
+              {
+                "start": 143.86,
+                "text": "Jai Sri, Status.",
+                "addressed": "Jai Sri"
+              },
+              {
+                "start": 195.8,
+                "text": "Jaishree, present the signature at the April meeting.",
+                "addressed": "Jaishree"
+              },
+              {
+                "start": 272.74,
+                "text": "Jaishree, send a holding response this week.",
+                "addressed": "Jaishree"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "SPEAKER_3",
+        "turns": 22,
+        "samples": [
+          {
+            "timestamp": "00:16",
+            "start": 15.9,
+            "text": "I was, and I've circulated it."
+          },
+          {
+            "timestamp": "00:24",
+            "start": 24.22,
+            "text": "I pulled the enrollment data for the last five years, not two."
+          }
+        ],
+        "proposed": "Kumar",
+        "source": "model",
+        "warnings": []
+      }
+    ],
+    "confirmed": {
+      "SPEAKER_0": "Priya",
+      "SPEAKER_1": "Jayashree",
+      "SPEAKER_2": "Keshavan",
+      "SPEAKER_3": "Kumar"
+    },
+    "error": null,
+    "result": {
+      "written": true,
+      "relations": 96,
+      "chunks": 13,
+      "cited_links": 96,
+      "triples": 96
+    },
+    "elapsed_s": 36.5,
+    "stage_order": [
+      "diarize",
+      "parse",
+      "confirm_speakers",
+      "extract",
+      "resolve",
+      "write"
+    ],
+    "current_stage": null,
+    "nothing_written": false
+  }
+}

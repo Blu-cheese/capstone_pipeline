@@ -1,0 +1,255 @@
+{
+  "at": "2026-12-06T18:08:31+00:00",
+  "guard": {
+    "graph_name": "demo copy",
+    "uri": "bolt://localhost:7688",
+    "backend_health_graph": "demo copy",
+    "capstone-neo4j": "stopped",
+    "capstone-neo4j-demo": "running"
+  },
+  "untouched_unchanged_since_delete": {
+    "meeting_001": true,
+    "meeting_002": true,
+    "meeting_004": true
+  },
+  "untouched_entity_props_changed": {
+    "meeting_001": true,
+    "meeting_002": false,
+    "meeting_004": false
+  },
+  "totals": {
+    "entities": 303,
+    "relations": 380,
+    "discussed": 127,
+    "chunks": 46,
+    "mentions": 475,
+    "isolated": 0,
+    "meeting_nodes": 5,
+    "appears_in": 244
+  },
+  "discussed_share": 0.3342,
+  "per_meeting": {
+    "meeting_001": {
+      "relations": 47,
+      "discussed": 6,
+      "discussed_share": 0.12766,
+      "chunks": 9,
+      "mentions": 70,
+      "entities_first_seen": 51,
+      "entities_touched": 51
+    },
+    "meeting_002": {
+      "relations": 96,
+      "discussed": 31,
+      "discussed_share": 0.322917,
+      "chunks": 11,
+      "mentions": 120,
+      "entities_first_seen": 82,
+      "entities_touched": 89
+    },
+    "meeting_003": {
+      "relations": 133,
+      "discussed": 58,
+      "discussed_share": 0.43609,
+      "chunks": 14,
+      "mentions": 162,
+      "entities_first_seen": 103,
+      "entities_touched": 108
+    },
+    "meeting_004": {
+      "relations": 104,
+      "discussed": 32,
+      "discussed_share": 0.307692,
+      "chunks": 12,
+      "mentions": 123,
+      "entities_first_seen": 67,
+      "entities_touched": 83
+    },
+    "meeting_005": {
+      "relations": 0,
+      "discussed": 0,
+      "discussed_share": null,
+      "chunks": 0,
+      "mentions": 0,
+      "entities_first_seen": 0,
+      "entities_touched": 0
+    }
+  },
+  "meetings": {
+    "meeting_003": {
+      "checks": {
+        "relations == job write": {
+          "value": 133,
+          "expected": 133,
+          "ok": true
+        },
+        "chunks == job write": {
+          "value": 14,
+          "expected": 14,
+          "ok": true
+        },
+        "relations without valid chunk ids": {
+          "value": 0,
+          "expected": 0,
+          "ok": true
+        },
+        "relations whose ends lack MENTIONED_IN to their chunk": {
+          "value": 0,
+          "expected": 0,
+          "ok": true
+        },
+        "chunk lines whose speaker name differs from the mapping": {
+          "value": 0,
+          "expected": 0,
+          "ok": true
+        },
+        "chunk lines still showing a voice label": {
+          "value": 0,
+          "expected": 0,
+          "ok": true
+        },
+        "folder has meeting.json": {
+          "value": true,
+          "expected": true,
+          "ok": true
+        },
+        "registry source": {
+          "value": "folder",
+          "expected": "folder",
+          "ok": true
+        },
+        "output/, test_data/processed/ and frozen maps unchanged (git)": {
+          "value": "",
+          "expected": "",
+          "ok": true
+        }
+      },
+      "lines_checked": 208,
+      "speaker_mismatches": [],
+      "stats": {
+        "relations": 133,
+        "chunks": 14,
+        "mentions": 162,
+        "entities_first_seen": 103,
+        "discussed": 58,
+        "discussed_share": 0.43609,
+        "entities_touched": 108,
+        "relation_types": {
+          "discussed": 58,
+          "assigned_to": 21,
+          "proposed": 16,
+          "part_of": 11,
+          "approved": 7,
+          "decided_on": 5,
+          "replaced_by": 4,
+          "budget_for": 3,
+          "postponed": 3,
+          "scheduled_for": 3,
+          "deadline_for": 1,
+          "rejected": 1
+        },
+        "hash_relations": "c1a1f8fd284d114f",
+        "hash_chunks": "b2f0e9d442a2efd7",
+        "hash_mentions": "9ff449ad0828eb71",
+        "hash_first_seen_entities": "3c217c9238105091"
+      },
+      "speakers_in_chunks": {
+        "Keshavan": 13,
+        "Jayashree": 14,
+        "Kumar": 13,
+        "Priya": 13
+      },
+      "ok": true
+    }
+  },
+  "entity_dates": {
+    "entities": 303,
+    "first_meeting_not_earliest": 0,
+    "last_meeting_not_latest": 15,
+    "first_examples": [],
+    "last_examples": [
+      {
+        "entity": "Phase 1 procurement",
+        "last_meeting": "meeting_003",
+        "latest_relation": "meeting_002"
+      },
+      {
+        "entity": "Priya",
+        "last_meeting": "meeting_003",
+        "latest_relation": "meeting_004"
+      },
+      {
+        "entity": "Machine learning as prerequisite",
+        "last_meeting": "meeting_003",
+        "latest_relation": "meeting_004"
+      },
+      {
+        "entity": "rubric",
+        "last_meeting": "meeting_003",
+        "latest_relation": "meeting_004"
+      },
+      {
+        "entity": "Capstone",
+        "last_meeting": "meeting_003",
+        "latest_relation": "meeting_004"
+      },
+      {
+        "entity": "Infosys",
+        "last_meeting": "meeting_003",
+        "latest_relation": "meeting_004"
+      },
+      {
+        "entity": "joint research lab",
+        "last_meeting": "meeting_003",
+        "latest_relation": "meeting_004"
+      },
+      {
+        "entity": "Legal",
+        "last_meeting": "meeting_005",
+        "latest_relation": "meeting_004"
+      },
+      {
+        "entity": "Ramesh",
+        "last_meeting": "meeting_005",
+        "latest_relation": "meeting_004"
+      },
+      {
+        "entity": "Applied Deep Learning",
+        "last_meeting": "meeting_003",
+        "latest_relation": "meeting_004"
+      },
+      {
+        "entity": "Meera",
+        "last_meeting": "meeting_005",
+        "latest_relation": "meeting_004"
+      },
+      {
+        "entity": "Jayashree",
+        "last_meeting": "meeting_003",
+        "latest_relation": "meeting_004"
+      },
+      {
+        "entity": "Phase 1",
+        "last_meeting": "meeting_003",
+        "latest_relation": "meeting_004"
+      },
+      {
+        "entity": "14 weeks",
+        "last_meeting": "meeting_003",
+        "latest_relation": "meeting_004"
+      },
+      {
+        "entity": "Assessment",
+        "last_meeting": "meeting_003",
+        "latest_relation": "meeting_002"
+      }
+    ],
+    "last_by_pair": {
+      "meeting_003 -> meeting_002": 2,
+      "meeting_003 -> meeting_004": 10,
+      "meeting_005 -> meeting_004": 3
+    },
+    "first_by_pair": {}
+  },
+  "ok": true
+}

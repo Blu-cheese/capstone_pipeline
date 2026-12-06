@@ -1,0 +1,186 @@
+{
+  "at": "2026-12-06T18:10:13+00:00",
+  "guard": {
+    "graph_name": "demo copy",
+    "uri": "bolt://localhost:7688",
+    "backend_health_graph": "demo copy",
+    "capstone-neo4j": "stopped",
+    "capstone-neo4j-demo": "running"
+  },
+  "rule": "first_* = earliest, last_* = latest meeting of the entity's RELATION edges (by meeting_date, then meeting id)",
+  "changed": 9,
+  "changes": [
+    {
+      "entity": "Phase 1 procurement",
+      "old": {
+        "first_seen": "2026-01-19",
+        "first_meeting": "meeting_002",
+        "last_seen": "2026-01-27",
+        "last_meeting": "meeting_003"
+      },
+      "new": {
+        "first_seen": "2026-01-19",
+        "first_meeting": "meeting_002",
+        "last_seen": "2026-01-19",
+        "last_meeting": "meeting_002"
+      },
+      "changed": [
+        "last_meeting",
+        "last_seen"
+      ]
+    },
+    {
+      "entity": "Machine learning as prerequisite",
+      "old": {
+        "first_seen": "2026-01-27",
+        "first_meeting": "meeting_003",
+        "last_seen": "2026-01-27",
+        "last_meeting": "meeting_003"
+      },
+      "new": {
+        "first_seen": "2026-01-27",
+        "first_meeting": "meeting_003",
+        "last_seen": "2026-02-16",
+        "last_meeting": "meeting_004"
+      },
+      "changed": [
+        "last_meeting",
+        "last_seen"
+      ]
+    },
+    {
+      "entity": "rubric",
+      "old": {
+        "first_seen": "2026-01-27",
+        "first_meeting": "meeting_003",
+        "last_seen": "2026-01-27",
+        "last_meeting": "meeting_003"
+      },
+      "new": {
+        "first_seen": "2026-01-27",
+        "first_meeting": "meeting_003",
+        "last_seen": "2026-02-16",
+        "last_meeting": "meeting_004"
+      },
+      "changed": [
+        "last_meeting",
+        "last_seen"
+      ]
+    },
+    {
+      "entity": "Capstone",
+      "old": {
+        "first_seen": "2026-01-27",
+        "first_meeting": "meeting_003",
+        "last_seen": "2026-01-27",
+        "last_meeting": "meeting_003"
+      },
+      "new": {
+        "first_seen": "2026-01-27",
+        "first_meeting": "meeting_003",
+        "last_seen": "2026-02-16",
+        "last_meeting": "meeting_004"
+      },
+      "changed": [
+        "last_meeting",
+        "last_seen"
+      ]
+    },
+    {
+      "entity": "joint research lab",
+      "old": {
+        "first_seen": "2026-01-27",
+        "first_meeting": "meeting_003",
+        "last_seen": "2026-01-27",
+        "last_meeting": "meeting_003"
+      },
+      "new": {
+        "first_seen": "2026-01-27",
+        "first_meeting": "meeting_003",
+        "last_seen": "2026-02-16",
+        "last_meeting": "meeting_004"
+      },
+      "changed": [
+        "last_meeting",
+        "last_seen"
+      ]
+    },
+    {
+      "entity": "Applied Deep Learning",
+      "old": {
+        "first_seen": "2026-01-05",
+        "first_meeting": "meeting_001",
+        "last_seen": "2026-01-27",
+        "last_meeting": "meeting_003"
+      },
+      "new": {
+        "first_seen": "2026-01-05",
+        "first_meeting": "meeting_001",
+        "last_seen": "2026-02-16",
+        "last_meeting": "meeting_004"
+      },
+      "changed": [
+        "last_meeting",
+        "last_seen"
+      ]
+    },
+    {
+      "entity": "Meera",
+      "old": {
+        "first_seen": "2026-01-05",
+        "first_meeting": "meeting_001",
+        "last_seen": "2026-02-28",
+        "last_meeting": "meeting_005"
+      },
+      "new": {
+        "first_seen": "2026-01-05",
+        "first_meeting": "meeting_001",
+        "last_seen": "2026-02-16",
+        "last_meeting": "meeting_004"
+      },
+      "changed": [
+        "last_meeting",
+        "last_seen"
+      ]
+    },
+    {
+      "entity": "14 weeks",
+      "old": {
+        "first_seen": "2026-01-05",
+        "first_meeting": "meeting_001",
+        "last_seen": "2026-01-27",
+        "last_meeting": "meeting_003"
+      },
+      "new": {
+        "first_seen": "2026-01-05",
+        "first_meeting": "meeting_001",
+        "last_seen": "2026-02-16",
+        "last_meeting": "meeting_004"
+      },
+      "changed": [
+        "last_meeting",
+        "last_seen"
+      ]
+    },
+    {
+      "entity": "Assessment",
+      "old": {
+        "first_seen": "2026-01-19",
+        "first_meeting": "meeting_002",
+        "last_seen": "2026-01-27",
+        "last_meeting": "meeting_003"
+      },
+      "new": {
+        "first_seen": "2026-01-19",
+        "first_meeting": "meeting_002",
+        "last_seen": "2026-01-19",
+        "last_meeting": "meeting_002"
+      },
+      "changed": [
+        "last_meeting",
+        "last_seen"
+      ]
+    }
+  ],
+  "left_after": 0
+}

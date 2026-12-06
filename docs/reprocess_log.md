@@ -60,3 +60,49 @@ Status: done.
 - Totals: entities 362 → 206, relations 469 → 247, discussed 147 → 69, chunks 59 → 32, MENTIONED_IN 589 → 313, isolated entities 0 → 0. The 5 hand-made `:Meeting` nodes stay; `APPEARS_IN` 409 → 244 (the deleted entities' edges went with them; nothing in the app reads these).
 - Backend restarted on the new code (pid 11086): `/meetings` lists 001, 002, 004 on "demo copy".
 - **Tests and the graph switch.** With `TRACK_A_GRAPH=demo` in `.env`, `test_jobs` and `test_guards` fail (20 and 11) because they assume the default graph is "measured" and read the live measured graph. Pinned to measured in the shell, `test_jobs` passes 90 of 91 (the one failure needs Neo4j on 7687, stopped now) and `test_guards` fails only its live-graph and "default is measured" checks. No regression from the delete change; the full suites run again in step 8 on the measured setup. Nothing real was touched: the tests use temp folders and fakes, and the demo copy still read 206 / 247 afterwards.
+
+## Step 4a: reprocess meeting_003 (first real extraction and graph write)
+
+Status: done, checked end to end.
+
+- New script `app/backend/scripts/reprocess_meeting.py`: drives the running :8000 backend through the real HTTP upload path, as the UI does (refuses unless `/health` says "demo copy"). POST /meetings with `test_data/processed/meeting_003.srt` (kind transcript), attendees from the script (Jayashree, Keshavan, Kumar, Priya), model `gemini-2.5-flash-lite` (frozen), date 2026-01-27 (`data/meeting_dates.json`), replace false (003 was already deleted). It waits at Confirm speakers, saves the naming proposal, confirms the step 2 mapping, waits for the write. Cancels the job if anything fails while it waits (didn't happen). Record: `results/track_a/reprocess/meeting_003_job.json`.
+- **The naming model repeated the frozen mistake:** SPEAKER_1 → Kumar (by elimination), SPEAKER_3 → Keshavan. Both run 1 warnings fired on SPEAKER_1 ("no usable name… only attendee left", "addresses 'Kumar' in its own lines"). The confirmed mapping replaced it: SPEAKER_1 Keshavan, SPEAKER_3 Kumar.
+- Stage timings (job `4794f2cbe22a`): diarize skipped; parse 0.0 s (143 turns, 4 voices); confirm_speakers 2.0 s (naming call plus the script's confirm); extract 40.8 s (14 of 14 windows, no failures); resolve 0.0 s (133 triples); write 7.7 s (MiniLM embeddings plus one transaction). 50.8 s submit to done. Memory 30% free before, 47% after.
+- Write: 133 relations, 14 chunks, 133 relations linked to chunks (`cited_links`). The frozen 003 had 132 relations; Flash-Lite at temperature 0 isn't deterministic, and the speaker names in the windows changed.
+- Checks (`app/backend/scripts/demo_reprocess_check.py`, read-only, `results/track_a/reprocess/check_003.json`), all pass: graph counts equal the job's write counts; every relation has chunk ids that exist; both ends of every relation have MENTIONED_IN to its chunk; all 208 chunk lines (14 windows, overlap included) carry the confirmed name for their utterance; no voice label left; folder `results/track_a/meetings/demo/meeting_003/` (meeting.json, triples.json, transcript.srt, speaker_map.json, aliases.json, coverage.json); `output/`, `test_data/processed/`, rosters, dates and frozen speaker maps unchanged in git. 001, 002, 004: relations, chunks and mentions identical to right after the delete.
+- API: `/meetings` lists 003 as "Reprocessed", source folder, 133 relations; `/meetings/meeting_003` opens with "Keshavan: All right, let's begin."; labels greyed out (labellable false); audio is the original 003 MP3.
+- 003 stats: 133 relations, `discussed` 58 (43.6%; frozen 003 was 44.7%, 59 of 132), 14 chunks, 162 MENTIONED_IN, 103 new entities. Demo copy now: 303 entities, 380 relations, discussed 33.4%.
+- **Entity dates drift (found, not fixed yet).** The write statement sets `last_seen` / `last_meeting` on every write, regardless of date, and the step 3 delete leaves survivors' `last_*` pointing at the deleted meetings. After 003: 15 entities' `last_meeting` isn't the latest meeting their relations come from: 10 say 003 but also appear in the later 004 (write order), 2 say 003 but the new 003 doesn't mention them (left from the delete), 3 still say the deleted 005. `first_meeting` is consistent everywhere (0 off). This is why 001's first-seen entities' property hash moved while its relations, chunks and mentions didn't. Ask's Cypher schema and the entity panel both expose `last_seen`. Measured again after 005, then decided in step 5.
+
+## Step 4b: reprocess meeting_005
+
+Status: done.
+
+- Same script and settings: `test_data/processed/meeting_005.srt`, attendees Jayashree, Keshavan, Kumar, Priya, Flash-Lite, 2026-02-28. Record `results/track_a/reprocess/meeting_005_job.json`, job `bb558c7f2c4e`.
+- **The naming model repeated the frozen swap again:** SPEAKER_1 → Keshavan (by elimination, warned), SPEAKER_2 → Jayashree (warned: "addresses 'Jai Sri' in its own lines"). One warning on each wrong voice. Confirmed: SPEAKER_1 Jayashree, SPEAKER_2 Keshavan.
+- Stage timings: parse 0.0 s (134 turns, 4 voices); confirm_speakers 2.0 s; extract 33.3 s (13 of 13 windows); resolve 0.0 s (96 triples); write 1.2 s. 38.2 s submit to done. Memory 45% free before, 49% after.
+- Write: 96 relations (frozen 005: 90), 13 chunks, 96 relations linked to chunks.
+
+## Step 5: checks, entity dates, the GPU question
+
+Status: done.
+
+- `demo_reprocess_check meeting_003 meeting_005` (`results/track_a/reprocess/check_003_005.json`): every check passes for both meetings. 003: 208 chunk lines, 005: 194 chunk lines, every one carrying the confirmed name for its utterance; no voice label left; counts equal the job writes; every relation has valid chunk ids and MENTIONED_IN on both ends; folders in `results/track_a/meetings/demo/`; frozen files unchanged in git. 001, 002, 004: relations, chunks and mentions identical to right after the delete.
+- The "60." line in 005 (228.5 s) stays as diarized: it reads "Priya: 60." in chunk text, and the check counts it as correct because it follows the confirmed per-voice mapping. A diarization slip the mapping can't fix.
+
+| meeting | relations | discussed | share | chunks | MENTIONED_IN | new entities | entities touched |
+|---|---|---|---|---|---|---|---|
+| 001 | 47 | 6 | 12.8% | 9 | 70 | 51 | 51 |
+| 002 | 96 | 31 | 32.3% | 11 | 120 | 82 | 89 |
+| 003 (new) | 133 | 58 | 43.6% | 14 | 162 | 103 | 108 |
+| 004 | 104 | 32 | 30.8% | 12 | 123 | 67 | 83 |
+| 005 (new) | 96 | 34 | 35.4% | 13 | 127 | 68 | 84 |
+
+- Frozen 003 / 005 for comparison: 132 relations, 59 discussed (44.7%) / 90 relations, 51 discussed (56.7%).
+- **Demo copy totals: 371 entities, 476 relations, `discussed` 161 (33.8%)**, 59 chunks, 602 MENTIONED_IN, 0 isolated entities. Measured graph: 362 / 469 / 31.3%. The 5 `:Meeting` nodes stay, `APPEARS_IN` 244 (the reprocessed meetings' entities have none; nothing reads them).
+- **Entity dates repaired on the demo copy.** After 005, 9 entities still had a `last_meeting` that isn't the latest meeting their relations come from: 6 said 003 but also appear in the later 004 (write order), 2 said 003 and 1 said 005 for meetings that no longer mention them (left from the delete). Among them "Applied Deep Learning" (the Graph demo entity: its panel would have said last seen 27 Jan, meeting_003) and "Meera" (last seen 005, which no longer mentions her). New script `app/backend/scripts/demo_fix_entity_dates.py` (demo guard, dry run, one transaction, each update conditional on the old values): sets first_* / last_* to the earliest / latest meeting of the entity's relations, which is what writing the meetings in date order gives. 9 changed, all `last_*` only; 0 off after. Old and new values: `results/track_a/reprocess/entity_dates_fix.json`. The write statement itself is unchanged (not before the freeze): the live upload of 006 is in date order, so it isn't affected. An upload of an older meeting after newer ones would drift again; noted in the report.
+- **GPU question, once** (`results/track_a/reprocess/gpu_answer_demo.json`, POST /ask on :8000, code `db220b9`, graph "demo copy", 6.0 s, mode cypher+chunks, 11 lines, 0 dropped uncited). **All 10 amounts in `docs/gpu_check.md` are there, in the same meetings** (001: 75,000, 3 lakhs; 002: 1.12, 4.5, 2.2, 2.2 lakhs; 004: 1.12 lakhs, 95,000, 1.9, 1.9 lakhs); 005 no match. **Two lines more than the measured answer**, both true and correctly cited:
+  - 003: "2.2 lakhs was approved for Phase 1.", citing Jayashree 03:01 (`meeting_003#u049`), quote exactly the transcript; script `script_03:74`, JAYASHREE: "Two point two lakhs approved for phase one." So the premise that 003 holds no GPU prices isn't quite right: it restates the phase 1 figure (gpu_check.md already noted this). The measured graph's 003 was no match.
+  - 004: "We had planned 2.2 lakhs for phase 2.", citing Pavan 01:20 (`meeting_004#u025`, transcript "2.2 locks again"); script `script_04:43`. This is the nice-to-have that failed all 4 runs of the old check.
+  - The GPU check's own scorer (`gpu_check.score`): pass; both nice-to-haves true; no "004 2.2 lakhs approved" claim. The measured answer's extra 002 line "GPU prices have gone up significantly" (no amount) is not in this one.
+- Not run: step 5b (held-out QA on the demo copy). It's in the committed plan but not in the pasted run 2, so `heldout_questions.json` stayed closed.

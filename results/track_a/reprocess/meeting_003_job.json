@@ -1,0 +1,303 @@
+{
+  "meeting_id": "meeting_003",
+  "submitted": {
+    "meeting_id": "meeting_003",
+    "kind": "transcript",
+    "model": "gemini-2.5-flash-lite",
+    "date": "2026-01-27",
+    "attendees": "[\"Jayashree\", \"Keshavan\", \"Kumar\", \"Priya\"]",
+    "replace": "false"
+  },
+  "transcript": "test_data/processed/meeting_003.srt",
+  "naming_proposal": {
+    "SPEAKER_0": {
+      "proposed": "Jayashree",
+      "source": "model",
+      "turns": 55,
+      "warnings": []
+    },
+    "SPEAKER_1": {
+      "proposed": "Kumar",
+      "source": "elimination",
+      "turns": 39,
+      "warnings": [
+        "the model gave no usable name for this voice, so it got the only attendee left. Check it.",
+        "named Kumar, but this voice addresses 'Kumar' in its own lines, so it is probably someone else talking to Kumar."
+      ]
+    },
+    "SPEAKER_2": {
+      "proposed": "Priya",
+      "source": "model",
+      "turns": 23,
+      "warnings": []
+    },
+    "SPEAKER_3": {
+      "proposed": "Keshavan",
+      "source": "model",
+      "turns": 26,
+      "warnings": []
+    }
+  },
+  "confirm_stage_warnings": [
+    "the model gave no usable name for this voice, so it got the only attendee left. Check it.",
+    "named Kumar, but this voice addresses 'Kumar' in its own lines, so it is probably someone else talking to Kumar."
+  ],
+  "confirmed_mapping": {
+    "SPEAKER_0": "Jayashree",
+    "SPEAKER_1": "Keshavan",
+    "SPEAKER_2": "Priya",
+    "SPEAKER_3": "Kumar"
+  },
+  "wall_clock_s_submit_to_end": 50.8,
+  "job": {
+    "job_id": "4794f2cbe22a",
+    "meeting_id": "meeting_003",
+    "kind": "transcript",
+    "filename": "meeting_003.srt",
+    "model": "gemini-2.5-flash-lite",
+    "date": "2026-01-27",
+    "attendees": [
+      "Jayashree",
+      "Keshavan",
+      "Kumar",
+      "Priya"
+    ],
+    "replace": false,
+    "graph": "demo copy",
+    "status": "done",
+    "created_at": 1796580339.0,
+    "finished_at": 1796580389.5,
+    "stages": {
+      "diarize": {
+        "status": "skipped",
+        "counter": null,
+        "started_at": null,
+        "finished_at": 1796580339.0,
+        "elapsed_s": null,
+        "warnings": [],
+        "error": null
+      },
+      "parse": {
+        "status": "done",
+        "counter": {
+          "done": 143,
+          "total": null,
+          "unit": "speaker turns",
+          "voices": 4
+        },
+        "started_at": 1796580339.0,
+        "finished_at": 1796580339.0,
+        "elapsed_s": 0.0,
+        "warnings": [],
+        "error": null
+      },
+      "confirm_speakers": {
+        "status": "done",
+        "counter": {
+          "done": 4,
+          "total": 4,
+          "unit": "voices named"
+        },
+        "started_at": 1796580339.0,
+        "finished_at": 1796580341.0,
+        "elapsed_s": 2.0,
+        "warnings": [
+          {
+            "label": "SPEAKER_1",
+            "name": "Kumar",
+            "kind": "named_by_elimination",
+            "message": "the model gave no usable name for this voice, so it got the only attendee left. Check it.",
+            "evidence": []
+          },
+          {
+            "label": "SPEAKER_1",
+            "name": "Kumar",
+            "kind": "named_after_addressee",
+            "message": "named Kumar, but this voice addresses 'Kumar' in its own lines, so it is probably someone else talking to Kumar.",
+            "evidence": [
+              {
+                "start": 101.58,
+                "text": "Kumar, can you prepare a brief justification for keeping data mining by next meeting?",
+                "addressed": "Kumar"
+              },
+              {
+                "start": 294.62,
+                "text": "Kumar, data mining decision goes to next meeting.",
+                "addressed": "Kumar"
+              }
+            ]
+          }
+        ],
+        "error": null
+      },
+      "extract": {
+        "status": "done",
+        "counter": {
+          "done": 14,
+          "total": 14,
+          "unit": "windows"
+        },
+        "started_at": 1796580341.0,
+        "finished_at": 1796580381.8,
+        "elapsed_s": 40.8,
+        "warnings": [],
+        "error": null
+      },
+      "resolve": {
+        "status": "done",
+        "counter": {
+          "done": 133,
+          "total": null,
+          "unit": "triples"
+        },
+        "started_at": 1796580381.8,
+        "finished_at": 1796580381.8,
+        "elapsed_s": 0.0,
+        "warnings": [],
+        "error": null
+      },
+      "write": {
+        "status": "done",
+        "counter": {
+          "done": 133,
+          "total": 133,
+          "unit": "triples written"
+        },
+        "started_at": 1796580381.8,
+        "finished_at": 1796580389.5,
+        "elapsed_s": 7.7,
+        "warnings": [],
+        "error": null
+      }
+    },
+    "speakers": [
+      {
+        "label": "SPEAKER_0",
+        "turns": 55,
+        "samples": [
+          {
+            "timestamp": "00:18",
+            "start": 17.96,
+            "text": "So, the department has proposed three major changes."
+          },
+          {
+            "timestamp": "00:22",
+            "start": 22.4,
+            "text": "First, replacing the data mining elective with a new course called Applied Deep Learning."
+          }
+        ],
+        "proposed": "Jayashree",
+        "source": "model",
+        "warnings": []
+      },
+      {
+        "label": "SPEAKER_1",
+        "turns": 39,
+        "samples": [
+          {
+            "timestamp": "00:02",
+            "start": 2.48,
+            "text": "We have 12 items on the agenda."
+          },
+          {
+            "timestamp": "00:05",
+            "start": 5.34,
+            "text": "I want to finish in 90 minutes."
+          }
+        ],
+        "proposed": "Kumar",
+        "source": "elimination",
+        "warnings": [
+          {
+            "label": "SPEAKER_1",
+            "name": "Kumar",
+            "kind": "named_by_elimination",
+            "message": "the model gave no usable name for this voice, so it got the only attendee left. Check it.",
+            "evidence": []
+          },
+          {
+            "label": "SPEAKER_1",
+            "name": "Kumar",
+            "kind": "named_after_addressee",
+            "message": "named Kumar, but this voice addresses 'Kumar' in its own lines, so it is probably someone else talking to Kumar.",
+            "evidence": [
+              {
+                "start": 101.58,
+                "text": "Kumar, can you prepare a brief justification for keeping data mining by next meeting?",
+                "addressed": "Kumar"
+              },
+              {
+                "start": 294.62,
+                "text": "Kumar, data mining decision goes to next meeting.",
+                "addressed": "Kumar"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "SPEAKER_2",
+        "turns": 23,
+        "samples": [
+          {
+            "timestamp": "01:07",
+            "start": 67.24,
+            "text": "At our institution, we had the same issue with data mining."
+          },
+          {
+            "timestamp": "01:11",
+            "start": 71.44,
+            "text": "We merged it with the statistical learning course."
+          }
+        ],
+        "proposed": "Priya",
+        "source": "model",
+        "warnings": []
+      },
+      {
+        "label": "SPEAKER_3",
+        "turns": 26,
+        "samples": [
+          {
+            "timestamp": "00:43",
+            "start": 43.12,
+            "text": "Why are we removing data mining?"
+          },
+          {
+            "timestamp": "01:00",
+            "start": 59.58,
+            "text": "That doesn't mean we remove it."
+          }
+        ],
+        "proposed": "Keshavan",
+        "source": "model",
+        "warnings": []
+      }
+    ],
+    "confirmed": {
+      "SPEAKER_0": "Jayashree",
+      "SPEAKER_1": "Keshavan",
+      "SPEAKER_2": "Priya",
+      "SPEAKER_3": "Kumar"
+    },
+    "error": null,
+    "result": {
+      "written": true,
+      "relations": 133,
+      "chunks": 14,
+      "cited_links": 133,
+      "triples": 133
+    },
+    "elapsed_s": 50.5,
+    "stage_order": [
+      "diarize",
+      "parse",
+      "confirm_speakers",
+      "extract",
+      "resolve",
+      "write"
+    ],
+    "current_stage": null,
+    "nothing_written": false
+  }
+}
