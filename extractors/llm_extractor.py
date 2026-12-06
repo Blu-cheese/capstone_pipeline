@@ -355,8 +355,15 @@ class LLMExtractor:
         temperature: float = 0.1,
         constrained: bool = True,
         request_delay: float = 5.0,
+        max_tokens: int = 2000,
+        extra_body: Optional[dict] = None,
     ):
         self.model = model
+        # max_tokens and extra_body exist for models other than the frozen
+        # default (e.g. gemini-3.8-flash needs a thinking level, and thinking
+        # counts against max_tokens). Defaults reproduce the frozen requests.
+        self.max_tokens = max_tokens
+        self.extra_body = dict(extra_body or {})
         self.api_key = api_key or os.getenv("OPENAI_API_KEY", "")
         self.base_url = base_url or os.getenv("OPENAI_BASE_URL") or default_base_url(model)
         self.temperature = temperature
@@ -411,8 +418,12 @@ class LLMExtractor:
         }
 
     def extract_meeting(self, windows: List[ConversationWindow],
-                        meeting_date: str = "") -> List[Triple]:
-        """Extract triples from all windows of a meeting."""
+                        meeting_date: str = "", on_window=None) -> List[Triple]:
+        """Extract triples from all windows of a meeting.
+
+        on_window(done, total, n_triples), if given, is called after each
+        window (progress for the upload tracker). It may raise to stop the
+        run between windows (a cancelled job)."""
         import time
         self.meeting_date = meeting_date
         all_triples = []
@@ -431,6 +442,8 @@ class LLMExtractor:
                 # of pure agreement or small talk. Distinct from a failure.
                 self.coverage["empty"] += 1
             print(f"    Found {len(triples)} triples")
+            if on_window is not None:
+                on_window(i + 1, len(windows), len(triples))
         return all_triples
 
     def coverage_report(self) -> dict:
@@ -469,8 +482,9 @@ class LLMExtractor:
                 {"role": "user", "content": user_prompt},
             ],
             "temperature": self.temperature,
-            "max_tokens": 2000,
+            "max_tokens": self.max_tokens,
         }
+        body.update(self.extra_body)
         if self.constrained:
             body["response_format"] = {
                 "type": "json_schema",
@@ -563,8 +577,11 @@ class MockLLMExtractor:
         return triples
 
     def extract_meeting(self, windows: List[ConversationWindow],
-                        meeting_date: str = "") -> List[Triple]:
+                        meeting_date: str = "", on_window=None) -> List[Triple]:
         all_triples = []
-        for window in windows:
-            all_triples.extend(self.extract(window))
+        for i, window in enumerate(windows):
+            found = self.extract(window)
+            all_triples.extend(found)
+            if on_window is not None:
+                on_window(i + 1, len(windows), len(found))
         return all_triples

@@ -39,7 +39,7 @@ def main():
     sample = labels.load_sample()
     rows = []
     for s in sample["triples"]:
-        t = meetings.triple_by_id(s["triple_id"])
+        t = meetings.frozen_triple_by_id(s["triple_id"])
         u = meetings.utterances(t.meeting_id)[t.utterance_index]
         chunk = meetings.chunk_by_id(t.chunk_ids[0])
         true = TRUE_SPEAKER.get(t.meeting_id, {}).get(u.speaker_id, u.speaker)

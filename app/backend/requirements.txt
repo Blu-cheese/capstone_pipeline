@@ -16,3 +16,4 @@ numpy
 fastapi==0.165.0
 uvicorn==0.54.0
 httpx==0.28.1                # FastAPI TestClient, used by the backend tests
+python-multipart==0.0.20     # File/Form uploads for POST /meetings (run 1 Phase 3)

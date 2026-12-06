@@ -10,6 +10,11 @@ from typing import Dict, List, Optional
 
 from . import config, db, meetings
 
+# The measured graph's paper numbers, quoted under the stat cards whichever
+# graph is live (TRACK_A_UI_FINAL.md section 3.1).
+MEASURED = {"entities": 362, "relations": 469, "precision_strict": "14/30", "precision_pct": 47,
+            "text": "Measured graph: 362 entities, 469 relations, precision 47% on 30 sampled triples"}
+
 ALIASES_NOTE = ("Not recorded. The entity resolver kept its alias decisions in memory only, and the "
                 "raw pre-resolution names were not saved for the 5 frozen meetings.")
 
@@ -31,24 +36,32 @@ def meeting_list() -> Dict:
     # OPTIONAL MATCH: on an empty graph a plain MATCH returns no row at all.
     totals = db.read("MATCH (e:Entity) WITH count(e) AS ent "
                      "OPTIONAL MATCH (:Entity)-[r:RELATION]->(:Entity) RETURN ent, count(r) AS rel")[0]
-    smaps = meetings.speaker_maps()
-    rows = []
-    for m in config.FROZEN_MEETINGS:
+    disc = db.read("MATCH (:Entity)-[r:RELATION]->(:Entity) "
+                   "RETURN sum(CASE WHEN r.type = 'discussed' THEN 1 ELSE 0 END) AS d")[0]["d"] or 0
+    rows, people = [], set()
+    for m in meetings.meeting_ids():
         utts = meetings.utterances(m)
         dur = max((u.end for u in utts), default=0.0)
-        names = sorted(set(smaps.get(m, {}).values()))
+        smap = meetings.speaker_map(m)
+        names = sorted(set(smap.values()))
+        people |= set(names)
         c = counts.get(m, {})
+        src = meetings.source(m)
+        status = ("Reprocessed" if src == "folder" and m in config.FROZEN_MEETINGS
+                  else "In graph" if c.get("relations") else "Not in graph")
         rows.append({
-            "meeting_id": m, "date": meetings.meeting_dates().get(m), "duration_s": round(dur, 1),
+            "meeting_id": m, "date": meetings.meeting_date(m), "duration_s": round(dur, 1),
             "duration": meetings.fmt_ts(dur), "speakers": names, "speaker_count": len(names),
-            "model": meetings.extraction_model(), "relations": c.get("relations", 0),
+            "model": meetings.model_of(m), "relations": c.get("relations", 0),
             "entities": c.get("entities", 0), "chunks": len(meetings.chunks(m)),
-            "status": "In graph" if c.get("relations") else "Not in graph",
+            "status": status, "source": src, "frozen": m in config.FROZEN_MEETINGS and src == "frozen",
         })
-    people = sorted({n for mp in smaps.values() for n in mp.values()})
     return {"meetings": rows,
             "summary": {"meetings": len(rows), "entities": totals["ent"], "relations": totals["rel"],
-                        "speakers": len(people)},
+                        "speakers": len(people), "discussed": disc,
+                        "discussed_share": round(disc / totals["rel"], 4) if totals["rel"] else None},
+            "graph_name": config.GRAPH_NAME,
+            "measured": MEASURED,
             "pipeline": pipeline_summary(totals)}
 
 
@@ -85,9 +98,10 @@ def pipeline_summary(totals: Dict) -> Dict:
 def meeting_detail(meeting_id: str, sample_ids: Optional[set] = None,
                    labelled_ids: Optional[set] = None,
                    labels_by_triple: Optional[Dict[str, List[Dict]]] = None) -> Optional[Dict]:
-    if meeting_id not in config.FROZEN_MEETINGS:
+    if meeting_id not in meetings.meeting_ids():
         return None
-    sample_ids = sample_ids or set()
+    frozen_src = meetings.source(meeting_id) == "frozen"
+    sample_ids = (sample_ids or set()) if frozen_src else set()   # labels are for frozen triples only
     labelled_ids = labelled_ids or set()
     labels_by_triple = labels_by_triple or {}
     utts = meetings.utterances(meeting_id)
@@ -112,11 +126,13 @@ def meeting_detail(meeting_id: str, sample_ids: Optional[set] = None,
     sample_here = [t.triple_id for t in triples if t.triple_id in sample_ids]
     dur = max((u.end for u in utts), default=0.0)
     return {
-        "meeting_id": meeting_id, "date": meetings.meeting_dates().get(meeting_id),
+        "meeting_id": meeting_id, "date": meetings.meeting_date(meeting_id),
         "duration_s": round(dur, 1), "duration": meetings.fmt_ts(dur),
-        "model": meetings.extraction_model(),
-        "speaker_map": meetings.speaker_maps().get(meeting_id, {}),
-        "speakers": sorted(set(meetings.speaker_maps().get(meeting_id, {}).values())),
+        "model": meetings.model_of(meeting_id),
+        "source": meetings.source(meeting_id), "labellable": frozen_src,
+        "has_audio": audio_path(meeting_id) is not None,
+        "speaker_map": meetings.speaker_map(meeting_id),
+        "speakers": sorted(set(meetings.speaker_map(meeting_id).values())),
         "stats": {"speaker_turns": len(utts), "triples": len(triples),
                   "entities": ent["touched"], "new_entities": ent["new"], "merged_entities": ent["merged"],
                   "sample_triples": len(sample_here),
@@ -146,7 +162,7 @@ def graph(meeting_ids: Optional[List[str]] = None, types: Optional[List[str]] = 
           hide_discussed: bool = True, limit: int = config.MAX_GRAPH_NODES) -> Dict:
     all_types = [r["t"] for r in db.read(
         "MATCH (e:Entity) RETURN e.type AS t, count(*) AS c ORDER BY c DESC, t")]
-    meeting_ids = meeting_ids or list(config.FROZEN_MEETINGS)
+    meeting_ids = meeting_ids or meetings.meeting_ids()
     types = types or all_types
     rows = db.read("""
         MATCH (a:Entity)-[r:RELATION]->(b:Entity)
@@ -187,7 +203,7 @@ def graph(meeting_ids: Optional[List[str]] = None, types: Optional[List[str]] = 
             "capped": capped, "cap": limit,
             "cap_notice": (f"Showing the {limit} highest-degree of {nodes_total} entities." if capped else None),
             "filters": {"meetings": meeting_ids, "types": types, "hide_discussed": hide_discussed},
-            "available": {"meetings": list(config.FROZEN_MEETINGS), "types": all_types}}
+            "available": {"meetings": meetings.meeting_ids(), "types": all_types}}
 
 
 def entity(name: str) -> Optional[Dict]:
@@ -220,8 +236,11 @@ def entity(name: str) -> Optional[Dict]:
         ORDER BY c.meeting_id, c.window_index""", n=name)
     for c in chunks:
         c["start_ts"], c["end_ts"] = meetings.fmt_ts(c["start"]), meetings.fmt_ts(c["end"])
-    frozen = all(m in config.FROZEN_MEETINGS for m in {x["meeting_id"] for x in edges})
-    return {**e, "aliases": None if frozen else [],
+    ms = {x["meeting_id"] for x in edges}
+    frozen = all(m in config.FROZEN_MEETINGS and meetings.source(m) == "frozen" for m in ms)
+    aliases = sorted({a for m in ms if meetings.source(m) == "folder"
+                      for a, c in _folder_aliases(m).items() if c == e.get("name")})
+    return {**e, "aliases": None if frozen else aliases,
             "aliases_recorded": not frozen, "aliases_note": ALIASES_NOTE if frozen else None,
             "meetings": sorted({x["meeting_id"] for x in edges}), "edges": edges, "chunks": chunks}
 
@@ -239,9 +258,26 @@ def chunk_detail(chunk_id: str) -> Optional[Dict]:
             "triple_ids": [t.triple_id for t in meetings.triples(c.meeting_id) if c.chunk_id in t.chunk_ids]}
 
 
+def _folder_aliases(meeting_id: str) -> Dict[str, str]:
+    import json as _json
+    p = meetings.folder(meeting_id) / "aliases.json"
+    return _json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
+def audio_path(meeting_id: str):
+    """The meeting's audio file, if there is one on this machine (extra: audio player)."""
+    if meetings.source(meeting_id) == "folder":
+        for p in sorted(meetings.folder(meeting_id).glob("audio.*")):
+            return p
+        # a reprocessed frozen meeting reuses the frozen transcript, so its audio too
+    p = config.AUDIO_DIR / f"{meeting_id}.mp3"
+    return p if meeting_id in config.FROZEN_MEETINGS and p.exists() else None
+
+
 def health() -> Dict:
     version = db.ping()
-    out = {"backend": "ok", "neo4j": {"reachable": version is not None, "version": version}}
+    out = {"backend": "ok", "graph_name": config.GRAPH_NAME,
+           "neo4j": {"reachable": version is not None, "version": version}}
     if version:
         try:
             out["graph"] = db.read("MATCH (e:Entity) WITH count(e) AS ent "

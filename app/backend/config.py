@@ -74,6 +74,41 @@ WINDOW_OVERLAP = 5
 # --- Extraction / answering model. Gemini 2.5 Flash-Lite only (Gate 1 decision 4).
 LLM_MODEL = "gemini-2.5-flash-lite"
 
+# --- Upload jobs (TRACK_A_UI_FINAL.md run 1, Phase 3). One job at a time.
+JOBS_DIR = RESULTS / "jobs"                          # gitignored: uploads and job state
+UPLOAD_MAX_BYTES = 100 * 1024 * 1024
+TRANSCRIPT_EXTS = (".srt", ".txt")
+AUDIO_EXTS = (".mp3", ".wav", ".m4a")
+EXTRACT_REQUEST_DELAY_S = 0.2                        # the Aug 31 frozen run's --request-delay
+# Extraction models offered by the upload form. Flash-Lite is the default and
+# the frozen graph's model (unchanged). gemini-3.8-flash is Track B's second
+# teacher, called exactly as the labeller calls it (labeling/label_corpus.py
+# TEACHERS: thinking_level low); thinking counts against max_tokens, so it gets
+# more room. Llama runs on a local Ollama server and is offered only when that
+# server answers (and is slow; Llama 3.1 8B needs about 5 GB).
+MODELS = [
+    {"id": "gemini-2.5-flash-lite", "label": "Gemini 2.5 Flash-Lite", "default": True,
+     "note": "default, the measured graph's model"},
+    {"id": "gemini-3.8-flash", "label": "Gemini 3.8 Flash",
+     "note": "Track B's second teacher (thinking level low)",
+     "request_extra": {"extra_body": {"google": {"thinking_config": {"thinking_level": "low"}}}},
+     "max_tokens": 4000},
+    {"id": "llama3.1:8b", "label": "Llama 3.1 8B", "note": "local, slow", "local": True,
+     "base_url": "http://localhost:11434/v1", "api_key": "ollama"},
+]
+OLLAMA_TAGS_URL = "http://localhost:11434/api/tags"
+
+# --- Diarization (audio uploads only): whisper-diarization in its own conda env,
+# run as a subprocess in the job folder (diarize.py writes next to its input).
+DIARIZE_PYTHON = "/opt/homebrew/Caskroom/miniconda/base/envs/whisper-diarization/bin/python"
+DIARIZE_SCRIPT = REPO.parent / "whisper-diarization" / "diarize.py"
+DIARIZE_ARGS = ["--device", "cpu", "--no-stem", "--whisper-model", "medium.en", "--batch-size", "8"]
+DIARIZE_TIMEOUT_S = 3600
+
+# --- Ask feedback ("Was this answer useful?"): its own append-only file, never
+# mixed with the held-out QA results. Gitignored.
+ASK_FEEDBACK = RESULTS / "ask_feedback.jsonl"
+
 # --- /ask (spec §2.4)
 VECTOR_INDEX = "chunk_embedding"
 # The cited-answer step runs at temperature 0 (Gate 2 follow-up). Cypher

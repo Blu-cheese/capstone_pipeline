@@ -3,14 +3,15 @@ Track A backend (TRACK_A_UI_SPEC.md §2). Run from capstone_pipeline:
 
     app/backend/venv/bin/python -m uvicorn app.backend.main:app --port 8000
 
-Demo scope: the 5 frozen meetings plus queries. The upload / jobs path
-(§2.2) is optional and not built yet.
+Run 1 of TRACK_A_UI_FINAL.md added the upload and jobs path (POST /meetings,
+/jobs), the live graph's name on /health, /ask modes and Ask feedback.
 """
-from typing import List, Literal, Optional
+import json
+from typing import Dict, List, Literal, Optional
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from neo4j.exceptions import AuthError, ServiceUnavailable, SessionExpired
 from pydantic import BaseModel, Field
 
@@ -19,7 +20,7 @@ from utils.env import load_env
 load_env()   # Gemini key etc. from capstone_pipeline/.env, same as the CLI
 
 from . import ask as ask_mod  # noqa: E402
-from . import config, labels, read_api  # noqa: E402
+from . import config, ingest, jobs, labels, meetings as meetings_mod, read_api  # noqa: E402
 
 app = FastAPI(title="Meeting KG backend", version="0.1")
 app.add_middleware(
@@ -39,7 +40,7 @@ async def neo4j_down(request: Request, exc: Exception):
 def _check_meetings(ids: Optional[List[str]]) -> Optional[List[str]]:
     if not ids:
         return None
-    bad = [m for m in ids if m not in config.FROZEN_MEETINGS]
+    bad = [m for m in ids if m not in meetings_mod.meeting_ids()]
     if bad:
         raise HTTPException(400, f"unknown meeting(s): {bad}")
     return ids
@@ -58,7 +59,83 @@ def health():
 
 @app.get("/meetings")
 def meetings_list():
-    return read_api.meeting_list()
+    out = read_api.meeting_list()
+    out["jobs"] = [j.to_dict() for j in jobs.runner().recent(5)]
+    return out
+
+
+@app.get("/meetings/{meeting_id}/audio")
+def meeting_audio(meeting_id: str):
+    if meeting_id not in meetings_mod.meeting_ids():
+        raise HTTPException(404, f"unknown meeting {meeting_id}")
+    p = read_api.audio_path(meeting_id)
+    if p is None:
+        raise HTTPException(404, f"no audio for {meeting_id} on this machine")
+    return FileResponse(p)
+
+
+# ------------------------------------------------------------- upload, jobs
+
+@app.get("/models")
+def models():
+    return {"models": ingest.models()}
+
+
+def _job_call(fn, *a, **kw):
+    try:
+        return fn(*a, **kw)
+    except jobs.JobError as e:
+        raise HTTPException(e.status, {"message": e.message, "code": e.code})
+
+
+def _attendees(raw: str) -> List[str]:
+    raw = (raw or "").strip()
+    if raw.startswith("["):
+        try:
+            return [str(x) for x in json.loads(raw)]
+        except json.JSONDecodeError:
+            raise HTTPException(400, "attendees must be a JSON list or comma-separated names")
+    return [x for x in raw.split(",")]
+
+
+@app.post("/meetings", status_code=202)
+async def meeting_upload(file: UploadFile = File(...), meeting_id: str = Form(...),
+                         kind: Literal["audio", "transcript"] = Form("transcript"),
+                         model: str = Form(config.LLM_MODEL), date: str = Form(""),
+                         attendees: str = Form(""), replace: bool = Form(False)):
+    data = await file.read(config.UPLOAD_MAX_BYTES + 1)
+    job = _job_call(jobs.runner().submit, meeting_id=meeting_id.strip(), kind=kind, filename=file.filename or "",
+                    data=data, model=model, date=date.strip(), attendees=_attendees(attendees), replace=replace)
+    return job.to_dict()
+
+
+@app.get("/jobs/current")
+def job_current():
+    r = jobs.runner()
+    j = r.active() or next(iter(r.recent(1)), None)
+    return {"job": j.to_dict() if j else None}
+
+
+@app.get("/jobs/{job_id}")
+def job_get(job_id: str):
+    j = jobs.runner().get(job_id)
+    if j is None:
+        raise HTTPException(404, f"unknown job {job_id}")
+    return j.to_dict()
+
+
+class SpeakersRequest(BaseModel):
+    mapping: Dict[str, str]          # voice label -> attendee name, or "__not_attendee__"
+
+
+@app.post("/jobs/{job_id}/speakers")
+def job_speakers(job_id: str, req: SpeakersRequest):
+    return _job_call(jobs.runner().confirm, job_id, req.mapping).to_dict()
+
+
+@app.post("/jobs/{job_id}/cancel")
+def job_cancel(job_id: str):
+    return _job_call(jobs.runner().cancel, job_id).to_dict()
 
 
 @app.get("/meetings/{meeting_id}")
@@ -101,14 +178,40 @@ def entity(name: str):
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=500)
     meetings: Optional[List[str]] = None
-    mode: Literal["auto", "cypher", "retrieval"] = "auto"
+    # auto: today's behaviour. graph: Cypher only, no fallback. transcript:
+    # retrieval only, no Cypher. "cypher" / "retrieval" are the older names.
+    mode: Literal["auto", "graph", "transcript", "cypher", "retrieval"] = "auto"
+
+
+ASK_MODES = {"auto": "auto", "graph": "cypher", "cypher": "cypher", "transcript": "retrieval", "retrieval": "retrieval"}
 
 
 @app.post("/ask")
 def ask(req: AskRequest):
-    if config.SIMILARITY_FLOOR is None and req.mode != "cypher":
+    mode = ASK_MODES[req.mode]
+    if config.SIMILARITY_FLOOR is None and mode != "cypher":
         raise HTTPException(503, "similarity floor not tuned yet")
-    return ask_mod.ask(req.question, _check_meetings(req.meetings), req.mode)
+    out = ask_mod.ask(req.question, _check_meetings(req.meetings), mode)
+    out["mode_requested"] = req.mode
+    return out
+
+
+class FeedbackRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    useful: bool
+    mode: Optional[str] = None
+    meetings: Optional[List[str]] = None
+    lines_returned: Optional[int] = None
+
+
+@app.post("/ask/feedback", status_code=201)
+def ask_feedback(req: FeedbackRequest):
+    """Append-only, its own file (config.ASK_FEEDBACK); never part of the held-out QA."""
+    row = {"at": ingest.utc_now(), "graph": config.GRAPH_NAME, **req.model_dump()}
+    config.ASK_FEEDBACK.parent.mkdir(parents=True, exist_ok=True)
+    with config.ASK_FEEDBACK.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(row) + "\n")
+    return {"ok": True}
 
 
 # ----------------------------------------------------------------- labels
@@ -134,8 +237,11 @@ def _label_call(fn, *a, **kw):
 
 @app.get("/labels/options")
 def label_options():
+    real = (config.RESULTS / "triple_labels.jsonl").resolve()
     return {"judgements": labels.JUDGEMENTS,
-            "error_types": [{"id": k, "label": v} for k, v in labels.ERROR_TYPES.items()]}
+            "error_types": [{"id": k, "label": v} for k, v in labels.ERROR_TYPES.items()],
+            "demo_mode": config.TRIPLE_LABELS.resolve() != real,
+            "labels_file": config.TRIPLE_LABELS.name}
 
 
 @app.post("/labels/sample")

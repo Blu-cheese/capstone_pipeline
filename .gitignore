@@ -41,3 +41,4 @@ results/track_a/demo_labels.jsonl
 # Track A run 1: CLI runs and upload jobs (uploaded files, job state) stay local
 results/track_a/cli_runs/
 results/track_a/jobs/
+results/track_a/ask_feedback.jsonl

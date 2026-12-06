@@ -17,7 +17,8 @@ def test_health_and_meetings():
     check("health: backend ok, Neo4j reachable", h["backend"] == "ok" and h["neo4j"]["reachable"], str(h))
     m = c.get("/meetings").json()
     check("meetings: summary 5 / 362 / 469 / 7 speakers",
-          m["summary"] == {"meetings": 5, "entities": 362, "relations": 469, "speakers": 7}, str(m["summary"]))
+          {k: m["summary"][k] for k in ("meetings", "entities", "relations", "speakers")}
+          == {"meetings": 5, "entities": 362, "relations": 469, "speakers": 7}, str(m["summary"]))
     check("meetings: per-meeting relations match the frozen counts",
           [x["relations"] for x in m["meetings"]] == [47, 96, 132, 104, 90])
     check("meetings: dates and durations filled", all(x["date"] and x["duration"] for x in m["meetings"]))

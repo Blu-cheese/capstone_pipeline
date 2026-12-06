@@ -91,6 +91,62 @@ class KnowledgeGraph:
         except (ValueError, TypeError):
             return None
 
+    def triple_statement(self, t: Triple, meeting_id: str, meeting_date: str,
+                         ingested_at: str):
+        """The Cypher and parameters that write one triple: MERGE both entities,
+        CREATE the RELATION edge. Used by insert_triples here, and inside one
+        transaction by the upload job, so both write the same graph shape."""
+        # Second label per node (e.g. :PERSON) so Browser can colour
+        # by type without a manual post-step after --clear-graph.
+        s_label = f":{t.subject_type}" if self._LABEL_RE.match(t.subject_type or "") else ""
+        o_label = f":{t.object_type}" if self._LABEL_RE.match(t.object_type or "") else ""
+
+        cypher = f"""
+            MERGE (s:Entity {{name: $subject}})
+            ON CREATE SET
+                s.type = $subject_type,
+                s.first_seen = $meeting_date,
+                s.first_meeting = $meeting_id
+            SET s.last_seen = $meeting_date,
+                s.last_meeting = $meeting_id
+                {f', s{s_label}' if s_label else ''}
+
+            MERGE (o:Entity {{name: $object}})
+            ON CREATE SET
+                o.type = $object_type,
+                o.first_seen = $meeting_date,
+                o.first_meeting = $meeting_id
+            SET o.last_seen = $meeting_date,
+                o.last_meeting = $meeting_id
+                {f', o{o_label}' if o_label else ''}
+                {', o.resolved_date = $deadline_date' if t.deadline_date else ''}
+
+            CREATE (s)-[r:RELATION {{
+                type: $relation,
+                confidence: $confidence,
+                source_meeting: $meeting_id,
+                meeting_date: $meeting_date,
+                stated_at: $stated_at,
+                utterance_time: $utterance_time,
+                ingested_at: $ingested_at
+            }}]->(o)
+        """
+        params = dict(
+            subject=t.subject,
+            subject_type=t.subject_type,
+            object=t.object,
+            object_type=t.object_type,
+            relation=t.relation,
+            confidence=t.confidence,
+            meeting_id=meeting_id or t.source_meeting,
+            meeting_date=meeting_date or None,
+            stated_at=self._stated_at(meeting_date, t.timestamp),
+            utterance_time=t.timestamp,
+            ingested_at=ingested_at,
+            deadline_date=t.deadline_date or None,
+        )
+        return cypher, params
+
     def insert_triples(self, triples: List[Triple], meeting_id: str = "",
                        meeting_date: str = ""):
         """
@@ -118,57 +174,9 @@ class KnowledgeGraph:
 
         with self.driver.session() as session:
             for t in triples:
-                # Second label per node (e.g. :PERSON) so Browser can colour
-                # by type without a manual post-step after --clear-graph.
-                s_label = f":{t.subject_type}" if self._LABEL_RE.match(t.subject_type or "") else ""
-                o_label = f":{t.object_type}" if self._LABEL_RE.match(t.object_type or "") else ""
-
-                cypher = f"""
-                    MERGE (s:Entity {{name: $subject}})
-                    ON CREATE SET
-                        s.type = $subject_type,
-                        s.first_seen = $meeting_date,
-                        s.first_meeting = $meeting_id
-                    SET s.last_seen = $meeting_date,
-                        s.last_meeting = $meeting_id
-                        {f', s{s_label}' if s_label else ''}
-
-                    MERGE (o:Entity {{name: $object}})
-                    ON CREATE SET
-                        o.type = $object_type,
-                        o.first_seen = $meeting_date,
-                        o.first_meeting = $meeting_id
-                    SET o.last_seen = $meeting_date,
-                        o.last_meeting = $meeting_id
-                        {f', o{o_label}' if o_label else ''}
-                        {', o.resolved_date = $deadline_date' if t.deadline_date else ''}
-
-                    CREATE (s)-[r:RELATION {{
-                        type: $relation,
-                        confidence: $confidence,
-                        source_meeting: $meeting_id,
-                        meeting_date: $meeting_date,
-                        stated_at: $stated_at,
-                        utterance_time: $utterance_time,
-                        ingested_at: $ingested_at
-                    }}]->(o)
-                """
+                cypher, params = self.triple_statement(t, meeting_id, meeting_date, ingested_at)
                 try:
-                    session.run(
-                        cypher,
-                        subject=t.subject,
-                        subject_type=t.subject_type,
-                        object=t.object,
-                        object_type=t.object_type,
-                        relation=t.relation,
-                        confidence=t.confidence,
-                        meeting_id=meeting_id or t.source_meeting,
-                        meeting_date=meeting_date or None,
-                        stated_at=self._stated_at(meeting_date, t.timestamp),
-                        utterance_time=t.timestamp,
-                        ingested_at=ingested_at,
-                        deadline_date=t.deadline_date or None,
-                    )
+                    session.run(cypher, **params)
                     inserted += 1
                 except Exception as e:
                     print(f"  [WARN] Failed to insert triple: {t.subject} -[{t.relation}]-> {t.object}: {e}")

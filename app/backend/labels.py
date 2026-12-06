@@ -66,13 +66,13 @@ def allocate(counts: Dict[str, int], n: int) -> Dict[str, int]:
 
 
 def draw_sample(seed: int = SAMPLE_SEED, n: int = SAMPLE_SIZE) -> Dict:
-    by_meeting = {m: sorted(t.triple_id for t in meetings.triples(m)) for m in config.FROZEN_MEETINGS}
+    by_meeting = {m: sorted(t.triple_id for t in meetings.frozen_triples(m)) for m in config.FROZEN_MEETINGS}
     alloc = allocate({m: len(v) for m, v in by_meeting.items()}, n)
     rng = random.Random(seed)
     picked = []
     for m in config.FROZEN_MEETINGS:                     # fixed order: reproducible from the seed
         picked.extend(sorted(rng.sample(by_meeting[m], alloc[m])))
-    trip = {t.triple_id: t for t in meetings.all_triples()}
+    trip = {t.triple_id: t for m in config.FROZEN_MEETINGS for t in meetings.frozen_triples(m)}
     return {
         "seed": seed, "n": n,
         "method": ("random.Random(seed).sample per meeting, meetings in id order, "
@@ -137,7 +137,7 @@ def add_label(triple_id: str, judgement: str, annotator: str, error_type: Option
     sample = load_sample()
     if sample is None or not committed_check():
         raise LabelError(409, "label_sample.json must be drawn and committed before any labelling")
-    if meetings.triple_by_id(triple_id) is None:
+    if meetings.frozen_triple_by_id(triple_id) is None:   # only the frozen meetings are labelled
         raise LabelError(404, f"unknown triple {triple_id}")
     if judgement not in JUDGEMENTS:
         raise LabelError(400, f"judgement must be one of {JUDGEMENTS}")

@@ -234,7 +234,7 @@ def _parse_lines(text: str) -> List[Dict]:
 def ask(question: str, meeting_ids: Optional[List[str]] = None, mode: str = "auto",
         deps: Optional[AskDeps] = None) -> Dict:
     deps = deps or default_deps()
-    scope = list(meeting_ids) if meeting_ids else list(config.FROZEN_MEETINGS)
+    scope = list(meeting_ids) if meeting_ids else meetings.meeting_ids()   # every meeting in the live graph
     t0 = time.time()
     timing = {}
     resp = {"question": question, "meetings_in_scope": scope, "mode_requested": mode,

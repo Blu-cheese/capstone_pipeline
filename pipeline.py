@@ -40,7 +40,7 @@ from preprocessing.transcript_parser import parse_transcript
 from preprocessing.chunking import chunk_transcript
 from preprocessing.entity_resolution import EntityResolver
 from preprocessing.speaker_naming import (
-    resolve_speakers, drop_placeholder_triples, load_rosters,
+    resolve_speakers, apply_speaker_names, drop_placeholder_triples, load_rosters,
 )
 from extractors.llm_extractor import LLMExtractor, MockLLMExtractor, DEFAULT_MODEL
 from graph.neo4j_graph import KnowledgeGraph, FlatFileGraph
@@ -55,11 +55,16 @@ def process_meeting(
     overlap: int = 5,
     drop_placeholders: bool = True,
     meeting_date: str = "",
+    on_progress=None,
 ) -> List[Triple]:
     """
     Process a single meeting through the full pipeline.
-    
-    Returns the list of resolved triples that were inserted.
+
+    Returns the list of resolved triples that were inserted. With graph=None
+    nothing is written and the resolved triples are returned for the caller
+    to write (the upload job writes them in one transaction).
+    on_progress(stage, done, total), if given, reports "extract" per window
+    and "resolve" once; it may raise to stop the run (a cancelled job).
     """
     meeting_id = transcript.meeting_id
     print(f"\n{'='*60}")
@@ -76,7 +81,13 @@ def process_meeting(
 
     # Step 2: Extract triples
     print(f"\n[2/4] Extracting triples...")
-    raw_triples = extractor.extract_meeting(windows, meeting_date=meeting_date)
+    if on_progress is None:
+        raw_triples = extractor.extract_meeting(windows, meeting_date=meeting_date)
+    else:
+        on_progress("extract", 0, len(windows))
+        raw_triples = extractor.extract_meeting(
+            windows, meeting_date=meeting_date,
+            on_window=lambda done, total, _n: on_progress("extract", done, total))
     print(f"  Raw triples extracted: {len(raw_triples)}")
 
     # Any speaker the naming step could not identify is still a bare
@@ -93,6 +104,11 @@ def process_meeting(
     resolved_triples = resolver.resolve_triples(raw_triples)
     print(f"  After resolution: {len(resolved_triples)} triples "
           f"(deduped {len(raw_triples) - len(resolved_triples)})")
+    if on_progress is not None:
+        on_progress("resolve", len(resolved_triples), len(raw_triples))
+
+    if graph is None:
+        return resolved_triples
 
     # Step 4: Insert into graph
     print(f"\n[4/4] Inserting into knowledge graph...")
@@ -105,6 +121,66 @@ def process_meeting(
           f"{stats.get('total_relations', '?')} relations")
 
     return resolved_triples
+
+
+def run_meeting(
+    transcript: MeetingTranscript,
+    extractor,
+    resolver: EntityResolver,
+    graph,
+    *,
+    speaker_map=None,
+    resolve_names: bool = False,
+    roster=None,
+    llm_model: str = "",
+    api_key: str = "",
+    api_base: str = "",
+    window_size: int = 15,
+    overlap: int = 5,
+    drop_placeholders: bool = True,
+    meeting_date: str = "",
+    triples_path=None,
+    on_progress=None,
+) -> List[Triple]:
+    """
+    One meeting, the same way for the CLI and the upload job (Gate 1's
+    run_meeting): name the speakers, process_meeting, save the triples JSON.
+
+    - speaker_map: a {label: name} mapping a person confirmed. Applied as
+      given; no naming call is made.
+    - resolve_names: otherwise, the CLI's one-call naming (resolve_speakers).
+    - graph=None: stop after resolution and return the triples unwritten.
+    - triples_path: where to save the triples JSON, if anywhere.
+    """
+    if speaker_map:
+        renamed = apply_speaker_names(transcript, speaker_map)
+        print(f"\n[0/4] Speaker names confirmed by a person: {len(speaker_map)} labels, "
+              f"{renamed} utterances renamed")
+    elif resolve_names:
+        print(f"\n[0/4] Resolving speaker names for {transcript.meeting_id}...")
+        resolve_speakers(
+            transcript,
+            model=llm_model,
+            api_key=api_key,
+            base_url=api_base,
+            roster=roster,
+        )
+
+    triples = process_meeting(
+        transcript=transcript,
+        extractor=extractor,
+        resolver=resolver,
+        graph=graph,
+        window_size=window_size,
+        overlap=overlap,
+        drop_placeholders=drop_placeholders,
+        meeting_date=meeting_date,
+        on_progress=on_progress,
+    )
+
+    if triples_path is not None:
+        save_triples_json(triples, str(triples_path))
+    return triples
 
 
 def save_triples_json(triples: List[Triple], output_path: str):
@@ -355,35 +431,21 @@ def main():
             continue
 
         # Name the speakers before chunking, so the extractor prompt
-        # carries real names rather than diarization labels.
-        if args.resolve_speakers:
-            print(f"\n[0/4] Resolving speaker names for {transcript.meeting_id}...")
-            resolve_speakers(
-                transcript,
-                model=args.llm_model,
-                api_key=args.api_key or os.getenv("OPENAI_API_KEY", ""),
-                base_url=args.api_base or os.getenv("OPENAI_BASE_URL", ""),
-                roster=rosters.get(transcript.meeting_id),
-            )
-
-        # Process through pipeline
-        triples = process_meeting(
-            transcript=transcript,
-            extractor=extractor,
-            resolver=resolver,
-            graph=graph,
+        # carries real names rather than diarization labels; then process
+        # and save. Same function as the upload job (run_meeting).
+        triples = run_meeting(
+            transcript, extractor, resolver, graph,
+            resolve_names=args.resolve_speakers,
+            roster=rosters.get(transcript.meeting_id),
+            llm_model=args.llm_model,
+            api_key=args.api_key or os.getenv("OPENAI_API_KEY", ""),
+            api_base=args.api_base or os.getenv("OPENAI_BASE_URL", ""),
             window_size=args.window_size,
             overlap=args.overlap,
             drop_placeholders=args.drop_placeholders,
             meeting_date=meeting_dates.get(transcript.meeting_id, ""),
+            triples_path=os.path.join(args.output_dir, f"triples_{transcript.meeting_id}.json"),
         )
-
-        # Save triples for this meeting
-        meeting_output = os.path.join(
-            args.output_dir,
-            f"triples_{transcript.meeting_id}.json"
-        )
-        save_triples_json(triples, meeting_output)
         all_triples[transcript.meeting_id] = triples
 
     # Final summary
