@@ -147,3 +147,13 @@ Status: done.
 
 - `docs/DEMO.md` rewritten for the demo copy: the two graphs and the rules (one at a time; the demo container started by hand, no restart policy; the main one always stopped with `docker stop -t 60 capstone-neo4j`), switching both ways, the demo-day start order with the reset, the reset script, the live upload of meeting_006 (the .srt, a date after 28 Feb, the attendees, the expected speaker mapping with a line per voice), the broken file, labelling on meeting_002, the demo copy's Ask expectations, known limits, troubleshooting, shut down. Checked against the code: the "demo copy" badge (no separate banner: the Meeting view's "Demo mode" banner is the labels file), 006's 4 extraction windows.
 - `docs/reprocess_report.md`: the summary for checklist item 7.
+
+## Step 5b (run separately on 7 Dec, missing from the pasted run 2)
+
+Status: done. No code, Ask behaviour or data changed.
+
+- Run 0's baseline is committed (`a1b65e4`, clean in git).
+- Switched to the demo copy as DEMO.md section 1 says: `docker stop -t 60 capstone-neo4j`; `docker start capstone-neo4j-demo`; `scripts/reset_demo_graph.sh` PASS (demo-ready); `TRACK_A_GRAPH=demo` added to `.env`; backend restarted with DEMO.md's command. `/health`: "demo copy", 371 entities. Vite wasn't needed for the API and wasn't started.
+- Ran every question in `heldout_questions.json` through POST /ask with **run 0's runner script, byte for byte** (`cmp` against the scratchpad original): 3 passes in sequence, one request at a time, mode auto, scope 'all' sent with no filter (Ask's scope: meeting_001 to 005, the same five ids as run 0; 57 requests) and H20 with `meetings=['meeting_003']` (3 requests). Code `ui-complete` at `39cbe3e`, clean tree. Ask since run 0: only the LLM guard (no-op here) and the default scope coming from the live graph (same ids); `query.py` and `retrieval.py` unchanged.
+- **`results/track_a/qa_heldout_demo_copy.json`**: 60 of 60 HTTP 200, 0 errors, 0 extraction errors; 00:37:52 to 00:40:51 IST. Meta: protocol, code, graph (with the reset and the demo-ready dump), config, questions file sha256 before and after (unchanged), label files before and after (unchanged). Not scored, summarised or judged; no question printed.
+- The demo copy still matches demo-ready afterwards (Ask is read-only).
