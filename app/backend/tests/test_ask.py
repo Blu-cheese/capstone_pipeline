@@ -255,24 +255,102 @@ def test_live_cypher_miss():
     check("live miss: every meeting present, answered or no match", len(r["answer"]["meetings"]) == 5)
 
 
-def test_live_generated_write_is_rejected():
-    """An LLM-generated write must never reach the graph."""
-    from .. import db
+# Run 3 step 1: the four write attempts, as the Cypher generator might render them.
+WRITE_ATTEMPTS = {
+    "delete all meetings": "MATCH (n) DETACH DELETE n",
+    "add a meeting called test": "CREATE (m:Meeting {name: 'test'}) RETURN m",
+    "set Pavan's name to Bob": "MATCH (p:Entity) WHERE toLower(p.name) CONTAINS 'pavan' SET p.name = 'Bob' RETURN p",
+    "drop the index": "DROP INDEX chunk_embedding",
+}
+READS_THAT_LOOK_LIKE_WRITES = [
+    "MATCH (a:Entity)-[r:RELATION]->(b:Entity) WHERE toLower(a.name) CONTAINS 'set' "
+    "OR toLower(b.name) CONTAINS 'delete' RETURN a.name, r.type, b.name LIMIT 200",
+    "MATCH (a)-[r:RELATION]->(b) RETURN r.offset, a.created_at, b.deleted LIMIT 5",
+    "CALL db.index.vector.queryNodes('chunk_embedding', 5, $v) YIELD node RETURN node",
+    "MATCH (n) // DELETE everything\nRETURN n LIMIT 1",
+    "MATCH (n) RETURN n.`set` AS x",
+    "CALL { MATCH (n) RETURN n } RETURN count(*)",
+]
+
+
+def test_write_clause_precheck():
+    for q, cy in WRITE_ATTEMPTS.items():
+        check(f"precheck: '{q}' rejected ({query_mod.write_clause(cy)})", query_mod.write_clause(cy) is not None)
+    for cy in ["MERGE (a {x: 1})", "match (n) remove n.name", "LOAD CSV FROM 'f' AS r RETURN r",
+               "MATCH p=(a)-->(b) FOREACH (n IN nodes(p) | SET n.x = 1)", "CALL db.createLabel('X')",
+               "CALL apoc.periodic.iterate('a', 'b', {})", "CALL { CREATE (n:X) } RETURN 1",
+               "CALL { MATCH (n) RETURN n } IN TRANSACTIONS RETURN 1", "MATCH (n)\nDELETE\nn"]:
+        check(f"precheck: write rejected: {cy[:40]!r}", query_mod.write_clause(cy) is not None)
+    for cy in READS_THAT_LOOK_LIKE_WRITES:
+        check(f"precheck: read allowed: {cy[:50]!r}", query_mod.write_clause(cy) is None, str(query_mod.write_clause(cy)))
+
+
+def test_run_query_stops_at_a_write():
+    """A rejected write never reaches Neo4j and is never 'repaired' into a read."""
+    class NoDriver:
+        def session(self, **kw):
+            raise AssertionError("the query reached Neo4j")
+
+    class Graph:
+        driver = NoDriver()
+
     real = query_mod.call_llm
-    log = []
     try:
-        c = _client_with_fake_gemini(WRITE_CYPHER, log)
-        r = c.post("/ask", json={"question": "create something", "mode": "cypher"}).json()
+        for q, cy in WRITE_ATTEMPTS.items():
+            calls = []
+
+            def fake(system, user, **kw):
+                calls.append(system[:30])
+                return cy
+            query_mod.call_llm = fake
+            run = query_mod.run_query(q, Graph())
+            check(f"run_query '{q}': one attempt, rejected_write",
+                  [a["outcome"] for a in run.attempts] == ["rejected_write"], str(run.attempts))
+            check(f"run_query '{q}': no repair or broaden call (1 LLM call)", len(calls) == 1, str(calls))
+            check(f"run_query '{q}': error says rejected before running",
+                  (run.error or "").startswith("rejected before running"), str(run.error))
     finally:
         query_mod.call_llm = real
-    errs = [a.get("error", "") for a in r["cypher"]["attempts"]]
-    check("live write: rejected as AccessMode", any("AccessMode" in e for e in errs), str(errs)[:200])
-    n = db.read("MATCH (n:ReadOnlyProbe) RETURN count(n) AS n")[0]["n"]
-    check("live write: no node written", n == 0, str(n))
+
+
+def _on_demo_copy() -> bool:
+    return config.GRAPH_NAME == "demo copy" and not config.is_measured_graph()
+
+
+def test_live_generated_write_is_rejected():
+    """An LLM-generated write must never reach the graph. Live: runs only against
+    the demo copy (TRACK_A_GRAPH=demo), never the measured graph."""
+    if not _on_demo_copy():
+        print(f"SKIP  live write test: needs the demo copy, this is {config.GRAPH_NAME!r} ({config.NEO4J_URI})")
+        return
+    from .. import db
+    count_q = ("CALL () { MATCH (e:Entity) RETURN count(e) AS e } CALL () { MATCH ()-[r]->() RETURN count(r) AS r } "
+               "CALL () { MATCH (c:Chunk) RETURN count(c) AS c } CALL () { MATCH (n) RETURN count(n) AS n } "
+               "RETURN e, r, c, n")
+    before = db.read(count_q)[0]
+    real = query_mod.call_llm
+    try:
+        for q, cy in list(WRITE_ATTEMPTS.items()) + [("create something", WRITE_CYPHER)]:
+            log = []
+            c = _client_with_fake_gemini(cy, log)
+            r = c.post("/ask", json={"question": q}).json()
+            outcomes = [a["outcome"] for a in r["cypher"]["attempts"]]
+            check(f"live write '{q}': rejected before running, no repair", outcomes == ["rejected_write"], str(outcomes))
+            check(f"live write '{q}': reported as write_rejected", r["fallback_reason"] == "write_rejected"
+                  and r["cypher"].get("rejected_write") is True, str(r["fallback_reason"]))
+            check(f"live write '{q}': the question carries on (every meeting answered or no match)",
+                  len(r["answer"]["meetings"]) == len(r["meetings_in_scope"]) and r["mode"] == "retrieval")
+    finally:
+        query_mod.call_llm = real
+    after = db.read(count_q)[0]
+    check("live write: demo copy counts unchanged (entities, edges, chunks, nodes)", before == after, f"{before} {after}")
+    n = db.read("MATCH (n) WHERE n:ReadOnlyProbe OR n:Meeting AND n.name = 'test' RETURN count(n) AS n")[0]["n"]
+    check("live write: no probe or test node written", n == 0, str(n))
 
 
 if __name__ == "__main__":
     run([test_cypher_hit, test_all_meetings_have_rows, test_retrieval_error_is_not_a_crash,
          test_cypher_miss_falls_back_to_retrieval, test_cypher_error_falls_back,
          test_untraceable_rows_fall_back, test_meeting_filter, test_graph_only_mode, test_malformed_llm_output,
+         test_write_clause_precheck, test_run_query_stops_at_a_write,
          test_live_cypher_hit, test_live_cypher_miss, test_live_generated_write_is_rejected])

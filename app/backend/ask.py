@@ -271,7 +271,9 @@ def ask(question: str, meeting_ids: Optional[List[str]] = None, mode: str = "aut
                 "sources": [_citation(t.meeting_id, t.utterance_index, t.chunk_ids) for t in ts[:3]
                             if t.meeting_id in scope]})
         if run.error:
-            resp["fallback_reason"] = "cypher_error"
+            rejected = any(a.get("outcome") == "rejected_write" for a in (run.attempts or []))
+            resp["cypher"]["rejected_write"] = rejected
+            resp["fallback_reason"] = "write_rejected" if rejected else "cypher_error"
         elif not rows:
             resp["fallback_reason"] = "zero_rows"
         elif not cited:

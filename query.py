@@ -15,6 +15,7 @@ Usage:
 import argparse
 import json
 import os
+import re
 import sys
 from dataclasses import dataclass, field
 from typing import List, Dict, Optional
@@ -407,16 +408,47 @@ def repair_cypher(question: str, broken_query: str, error: str, **llm_kwargs) ->
     return response
 
 
+# Write clauses a generated query may never contain (Track A run 3, step 1).
+# Checked BEFORE the query reaches Neo4j; the read transaction below stays as
+# the second line of defence. Admin commands (ALTER, GRANT, ...) included.
+_WRITE_WORDS = ("CREATE", "MERGE", "DELETE", "DETACH", "SET", "REMOVE", "DROP", "FOREACH",
+                "ALTER", "GRANT", "REVOKE", "DENY", "RENAME")
+_WRITE_RE = re.compile(r"\b(" + "|".join(_WRITE_WORDS) + r")\b|\bLOAD\s+CSV\b|\bIN\s+TRANSACTIONS\b|"
+                       r"\bPERIODIC\s+COMMIT\b", re.IGNORECASE)
+# CALL of a procedure: only these read-only ones are allowed. CALL { ... }
+# subqueries are fine (any write inside them is caught by _WRITE_RE).
+_READ_PROCEDURES = {"db.labels", "db.relationshiptypes", "db.propertykeys", "db.schema.visualization",
+                    "db.index.vector.querynodes", "db.index.fulltext.querynodes", "dbms.components"}
+_CALL_RE = re.compile(r"\bCALL\s+([A-Za-z_][\w.]*)", re.IGNORECASE)
+_LITERAL_RE = re.compile(r"'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"|`[^`]*`|//[^\n]*|/\*.*?\*/", re.DOTALL)
+
+
+def write_clause(cypher: str) -> Optional[str]:
+    """The first write clause in a Cypher query, or None if it reads only.
+    String literals, backticked names and comments are blanked first, so a
+    query that searches for the word 'set' or reads r.offset is not flagged."""
+    text = _LITERAL_RE.sub(" ", cypher or "")
+    m = _WRITE_RE.search(text)
+    if m:
+        return " ".join(m.group(0).upper().split())
+    for proc in _CALL_RE.findall(text):
+        if proc.lower() not in _READ_PROCEDURES:
+            return f"CALL {proc}"
+    return None
+
+
 def run_cypher(graph: KnowledgeGraph, query: str) -> List[Dict]:
     """
     Execute a generated Cypher query against Neo4j and return results.
 
-    READ-ONLY. The query text comes from an LLM, and the graph holds frozen
-    paper numbers, so it runs in a READ session inside a managed read
-    transaction: the server rejects any write clause (CREATE, MERGE, SET,
-    DELETE, ...) and the rejection comes back as an error row, which the
-    repair loop treats like any other failed query.
+    READ-ONLY, twice over. A query with a write clause (write_clause) is
+    rejected before it reaches Neo4j and comes back as an error row. Anything
+    else runs in a READ session inside a managed read transaction, where the
+    server would also reject a write.
     """
+    bad = write_clause(query)
+    if bad:
+        return [{"error": f"rejected before running: write clause {bad}", "rejected_write": True}]
     try:
         from neo4j import READ_ACCESS
         with graph.driver.session(default_access_mode=READ_ACCESS) as session:
@@ -565,6 +597,12 @@ def run_query(question: str, graph, verbose: bool = False, **llm_kwargs) -> Quer
             print(f"\n[Cypher] {cypher}\n")
 
         results = run_cypher(graph, cypher)
+
+        if results and results[0].get("rejected_write"):
+            # A write is never repaired into something else: the graph stage
+            # ends here with no rows, and the question carries on without them.
+            attempts.append({"cypher": cypher, "outcome": "rejected_write", "error": results[0]["error"]})
+            break
 
         if results and "error" in results[0]:
             error = results[0]["error"]
