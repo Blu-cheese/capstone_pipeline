@@ -195,8 +195,11 @@ class Runner:
         with self.lock:
             return next((j for j in self.jobs.values() if j.status in ACTIVE), None)
 
-    def recent(self, n: int = 5) -> List[Job]:
-        return sorted(self.jobs.values(), key=lambda j: -j.created_at)[:n]
+    def recent(self, n: int = 5, graph: Optional[str] = None) -> List[Job]:
+        """The n newest jobs; with `graph`, only jobs run on that graph (a job run on the
+        demo copy must not show while the backend is on the measured graph, or back)."""
+        js = [j for j in self.jobs.values() if graph is None or j.graph == graph]
+        return sorted(js, key=lambda j: -j.created_at)[:n]
 
     # ----------------------------------------------------------- submit
     def submit(self, *, meeting_id: str, kind: str, filename: str, data: bytes, model: str,

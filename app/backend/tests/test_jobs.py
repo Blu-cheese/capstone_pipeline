@@ -222,6 +222,11 @@ def test_cancel_while_waiting():
     check("nothing extracted or written", f.calls["extractor"] == 0 and f.calls["write"] == 0)
     check("cancelling again: 409", c.post(f"/jobs/{jid}/cancel").status_code == 409)
     check("/jobs/current still shows a job that just ended", (c.get("/jobs/current").json()["job"] or {}).get("job_id") == jid)
+    jobs._runner.get(jid).graph = "demo copy" if config.GRAPH_NAME != "demo copy" else "measured"
+    check("/jobs/current hides a job run on the other graph", c.get("/jobs/current").json()["job"] is None)
+    check("/meetings lists no job run on the other graph",
+          jid not in [x["job_id"] for x in c.get("/meetings").json()["jobs"]])
+    jobs._runner.get(jid).graph = config.GRAPH_NAME
     jobs._runner.get(jid).finished_at -= 3600
     check("/jobs/current hides a job that ended over 30 minutes ago", c.get("/jobs/current").json()["job"] is None)
     r = _upload(c, meeting_id="after_cancel")

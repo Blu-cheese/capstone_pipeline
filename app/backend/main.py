@@ -60,7 +60,7 @@ def health():
 @app.get("/meetings")
 def meetings_list():
     out = read_api.meeting_list()
-    out["jobs"] = [j.to_dict() for j in jobs.runner().recent(5)]
+    out["jobs"] = [j.to_dict() for j in jobs.runner().recent(5, config.GRAPH_NAME)]
     return out
 
 
@@ -114,13 +114,14 @@ JOB_SHOWN_AFTER_END_S = 30 * 60
 
 @app.get("/jobs/current")
 def job_current():
-    """The active job, else one that ended in the last 30 minutes, else none: an
-    old failed test job must not sit in the tracker during a demo."""
+    """The active job, else one on this graph that ended in the last 30 minutes, else
+    none: an old failed test job, or a job run on the other graph, must not sit in
+    the tracker during a demo."""
     import time
     r = jobs.runner()
     j = r.active()
     if j is None:
-        last = next(iter(r.recent(1)), None)
+        last = next(iter(r.recent(1, config.GRAPH_NAME)), None)
         if last is not None and last.finished_at and time.time() - last.finished_at < JOB_SHOWN_AFTER_END_S:
             j = last
     return {"job": j.to_dict() if j else None}
