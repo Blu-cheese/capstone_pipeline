@@ -96,9 +96,11 @@ def default_deps() -> AskDeps:
     kg.driver = db.get_driver()
 
     def run_query(q):
+        config.llm_guard("Cypher generation")
         return query_mod.run_query(q, kg, verbose=False, model=config.LLM_MODEL)
 
     def llm(system, user):
+        config.llm_guard("answer")
         return query_mod.call_llm(
             system, user, model=config.LLM_MODEL, max_tokens=2000, temperature=config.ANSWER_TEMPERATURE,
             response_format={"type": "json_schema",

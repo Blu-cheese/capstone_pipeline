@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import cytoscape, { type Core } from "cytoscape";
-import { api, FROZEN_MEETINGS, type EntityResp, type GraphResp } from "../api";
+import { api, type EntityResp, type GraphResp } from "../api";
 import { errorKind, StatePanel } from "../components/Layout";
 import { useHealth } from "../components/health";
 
@@ -33,10 +33,12 @@ function Glyph({ shape }: { shape: string }) {
 export function GraphPage() {
   const { status, refresh } = useHealth();
   const [params, setParams] = useSearchParams();
-  const [meetings, setMeetings] = useState<string[]>(() => {
+  // null = every meeting in the live graph (the list comes from the backend).
+  const [meetings, setMeetings] = useState<string[] | null>(() => {
     const m = params.get("meetings");
-    return m ? m.split(",").filter((x) => FROZEN_MEETINGS.includes(x)) : FROZEN_MEETINGS;
+    return m ? m.split(",").filter(Boolean) : null;
   });
+  const [available, setAvailable] = useState<string[]>([]);
   const [types, setTypes] = useState<string[] | null>(null);           // null = all types
   const [hideDiscussed, setHideDiscussed] = useState(true);
   const [data, setData] = useState<GraphResp | null>(null);
@@ -53,13 +55,14 @@ export function GraphPage() {
   // Fetch the graph whenever a filter changes.
   useEffect(() => {
     if (status !== "ok" && status !== "empty") return;
-    if (!meetings.length) { setData(null); return; }
+    if (meetings && !meetings.length) { setData(null); return; }
     setError(null);
     api
-      .graph({ meetings, types: types ?? undefined, hideDiscussed })
+      .graph({ meetings: meetings ?? undefined, types: types ?? undefined, hideDiscussed })
       .then((g) => {
         setData(g);
         if (!allTypes.length) setAllTypes(g.available.types);
+        setAvailable(g.available.meetings);
       })
       .catch(setError);
   }, [status, meetings, types, hideDiscussed]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -149,10 +152,10 @@ export function GraphPage() {
     return c;
   }, [data]);
 
-  if (status === "backend_down" || status === "neo4j_down" || status === "loading") {
+  if ((status === "backend_down" || status === "neo4j_down" || status === "loading") && !data) {
     return <StatePanel kind={status} onRetry={refresh} />;
   }
-  const kind = error ? errorKind(error) : null;
+  const kind = error && !data ? errorKind(error) : null;
   if (kind) return <StatePanel kind={kind} onRetry={() => { setError(null); refresh(); }} detail={(error as Error).message} />;
 
   const shownTypes = types ?? allTypes;
@@ -185,9 +188,10 @@ export function GraphPage() {
         </label>
         <fieldset className="group">
           <legend>Meetings</legend>
-          {FROZEN_MEETINGS.map((m) => (
+          {available.map((m) => (
             <label key={m} className="cb">
-              <input type="checkbox" checked={meetings.includes(m)} onChange={() => setMeetings(toggle(meetings, m))} />
+              <input type="checkbox" checked={(meetings ?? available).includes(m)}
+                     onChange={() => setMeetings(toggle(meetings ?? available, m))} />
               {m}
             </label>
           ))}
@@ -206,7 +210,7 @@ export function GraphPage() {
         </fieldset>
         <label className="cb" style={{ paddingTop: 12, borderTop: "1px solid var(--line)" }}>
           <input type="checkbox" checked={hideDiscussed} onChange={(e) => setHideDiscussed(e.target.checked)} />
-          Hide "discussed" edges
+          Hide <span className="mono">discussed</span> edges
         </label>
         {hideDiscussed && data && (
           <span className="xsmall muted" style={{ marginTop: -12 }}>{data.counts.hidden_discussed} discussed edges hidden</span>
@@ -226,11 +230,11 @@ export function GraphPage() {
         {data?.capped && <div className="banner" style={{ borderRadius: 0 }}>{data.cap_notice}</div>}
         <div className="canvas">
           <div className="cy" ref={boxRef} />
-          {(status === "empty" || (data && !data.nodes.length) || !meetings.length) && (
+          {(status === "empty" || (data && !data.nodes.length) || (meetings && !meetings.length)) && (
             <div className="overlay">
               {status === "empty"
                 ? "The graph is empty: no meetings have been processed yet."
-                : !meetings.length ? "Select at least one meeting." : "No entities match these filters."}
+                : meetings && !meetings.length ? "Select at least one meeting." : "No entities match these filters."}
             </div>
           )}
         </div>

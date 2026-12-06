@@ -96,3 +96,38 @@ Label files unchanged (sha256 `d5615186…938e` for both). Memory pressure staye
 **Finding:** `MockLLMExtractor` reads `window.speaker_ids` in set order, so its triples vary with `PYTHONHASHSEED`. Pre-existing; not touched.
 
 **Tests:** new `app/backend/tests/test_jobs.py`, 90 checks, all fakes (naming, diarizer, MockLLMExtractor, embedder, graph writer), jobs and folders in a temp dir: a full transcript job, a job that fails at parse (no naming call, no extractor, no write), pause and resume, rejected mappings (attendee twice, missing voice, unknown name), cancel while waiting and during extraction, the replace guard (all 5 frozen ids refused on measured; existing id needs replace), upload validation, an audio job through the fake diarizer, restart recovery, models / health / options, the Flash request body (captured, no network), each `/ask` mode, feedback, and the shared triple statement.
+
+## Phase 4: frontend (2026-12-06), done
+
+Screen by screen against section 3; screenshots of every screen and state in `docs/screenshots/final/` (13 PNGs, 1280 px). Typecheck and build pass (the build goes to a scratch folder; the only warning is the existing chunk-size one).
+
+- **Header** (all screens): a badge naming the live graph from `/health` ("Graph: measured", amber for "demo copy"), next to the Neo4j indicator. Backend down and Neo4j down now show a banner under the header (naming `localhost:8000`, retrying every 10 s, Retry button) and **the page keeps what it last loaded**; the full-page state panel is only used when nothing has loaded yet.
+- **Meetings** (`01_meetings`, `01b_…_extracting`, `01c_…_waiting`): Audio / Diarized transcript switch that changes the drop zone; drop zone (drag or click); meeting name; date; attendee chips (Enter or comma adds, × removes); model list from `/models` (Llama greyed out with its reason); replace checkbox; Process. Live tracker polls `GET /jobs/{id}` every 2 s: the 6 stages with status, counter ("window 7 of 14", turns and voices), elapsed time, "Review now" while paused, warnings, ParseError details, "Nothing was written to the graph." on failure, Cancel job. Right column: search, stat cards (meetings, entities, relations, `discussed` share), the measured-graph line, the table with a Model column and status chips (In graph, Reprocessed, Waiting for you, Processing, Failed).
+- **Confirm speakers** (`02_confirm_speakers`, new, `/jobs/:id/speakers`): one card per voice with turn count, two sample lines and timestamps, warnings ("Named by elimination", "Named after someone they address" with the quoted line), an attendee dropdown plus "Not an attendee" preset to the proposal, and where the proposal came from. An attendee chosen twice is flagged on the card and blocks "Confirm and extract"; the server rejects it too. Cancel job.
+- **Meeting view** (`03_meeting`): the meeting's own model and source ("Reprocessed" / "Uploaded" chip); the demo-labels banner ("Demo mode: clicks go to the demo labels file. The 30 measured labels are locked.") while `.env` points labels at `demo_labels.jsonl`; "In sample" chips; Correct / Wrong / Unsure and the error type disabled, with a note, for meetings that aren't one of the 5 measured ones.
+- **Graph** (`04_graph`): the meeting filter lists the live graph's meetings (was the hard-coded 5); hide `discussed` on by default with the hidden count; node panel unchanged (aliases, meetings, edges, Ask about, source chunks).
+- **Ask** (`05_ask`): scope lists the live graph's meetings; "Mode (debug)" = Auto / Graph only / Transcript only, wired to `/ask`; mode badge; per-meeting lines with citation chips; "No match in …" with reasons; collapsible Generated Cypher; "Was this answer useful? Yes / No" to `/ask/feedback`; side panel of retrieved chunks with similarity.
+- **States**: `06a` backend down (page kept), `06b` Neo4j down (page kept), `06c` empty graph, `06d` the 500-node cap notice, `06e` Ask with nothing found ("No answer in these meetings … Nothing is made up"), `06f` job failed at parse.
+
+**The broken transcript, through the UI:** `demo/broken_transcript.txt` uploaded as `broken_demo` on the :8001 backend failed at Parse ("only 2 of 3 lines (67%) parsed as a labelled speaker turn, need at least 90%"); Confirm speakers, Extract, Resolve and Write show "not run"; `nothing_written` true; no LLM call (backend log has none, and see below). It was the only upload of the run.
+
+**How the screenshots were taken, without LLM calls**
+
+- **:8001 backend** (`ui-complete` code, measured graph read-only) started with **`TRACK_A_NO_LLM=1`**, a new switch (`config.llm_guard`) that makes the naming call, the extractor and `/ask`'s Cypher and answer calls refuse. Checked: all four raise `LLMDisabled`. Adithya's :8000 backend was not touched.
+- Vite on :5173 with `API_TARGET=http://127.0.0.1:8001` (it listens on `[::1]`, so the script uses `localhost`).
+- `app/frontend/scripts/screenshot_final.mjs` (new; the old `screenshot.mjs` is unchanged). The Ask answer is the saved real response `results/track_a/gpu_answer_now.json` served by Playwright (decision 4). The waiting and extracting jobs are JSON the real `jobs.Runner` produced with fakes, on meeting_003's transcript with its frozen (swapped) map and the real `speaker_warnings`, so the Confirm screen shows the case it exists for. Empty graph, cap notice, Neo4j down and nothing-found are served responses; backend down aborts `/api`.
+
+**Decisions**
+
+- **Decision:** the elimination warning's text no longer repeats its title.
+- **Decision:** once speakers are confirmed, the tracker stops showing the naming warnings (they were about the proposal, which a person has now checked).
+- **Decision:** the table shows short model names ("Flash-Lite", "3.8 Flash"), full id on hover, so the Status column fits at 1280 px.
+- **Decision:** the first screenshot run hit a stopped Vite and left `*_FAILED.png` files; they were my own outputs from this run and were moved to the scratchpad, not deleted.
+
+**Differences from section 3** (also in the Phase 6 report)
+
+- `docs/wireframes_final/` doesn't exist, so the screens were not compared with the design canvas; only with the section 3 text.
+- Meeting view: the transcript is a list of turns with window chips and the selected window highlighted, not separate chunk cards (windows overlap by 5 turns, so cards would repeat turns). Clicking a window or a turn filters the triples to it, as specified.
+- Graph: entity types are checkboxes with counts (the spec says a dropdown); "Show source transcript chunks" sits in the node panel, per entity.
+- Ask: each meeting's lines are grouped rows inside one answer card rather than one card per meeting.
+- The audio player and recent questions are Phase 5.

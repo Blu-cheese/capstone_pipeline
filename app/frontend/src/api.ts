@@ -5,19 +5,23 @@ export type ErrorKind = "backend_down" | "neo4j_down" | "http";
 export class ApiError extends Error {
   kind: ErrorKind;
   status: number;
-  constructor(kind: ErrorKind, status: number, message: string) {
+  code: string;
+  constructor(kind: ErrorKind, status: number, message: string, code = "") {
     super(message);
     this.kind = kind;
     this.status = status;
+    this.code = code;
   }
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
+  const isForm = typeof FormData !== "undefined" && init?.body instanceof FormData;
   try {
     res = await fetch(`/api${path}`, {
       ...init,
-      headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+      // A FormData upload sets its own multipart Content-Type.
+      headers: isForm ? { ...(init?.headers ?? {}) } : { "Content-Type": "application/json", ...(init?.headers ?? {}) },
     });
   } catch {
     throw new ApiError("backend_down", 0, "The backend could not be reached.");
@@ -37,8 +41,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     if (body === null && res.status >= 500) {
       throw new ApiError("backend_down", res.status, "The backend could not be reached.");
     }
-    const detail = typeof body?.detail === "string" ? body.detail : JSON.stringify(body?.detail ?? text);
-    throw new ApiError("http", res.status, detail || `HTTP ${res.status}`);
+    // Job and upload errors come as {detail: {message, code}}; validation errors as a list.
+    const d = body?.detail;
+    const detail = typeof d === "string" ? d
+      : d && typeof d === "object" && "message" in d ? String(d.message)
+      : Array.isArray(d) ? d.map((x: any) => x?.msg ?? JSON.stringify(x)).join("; ")
+      : JSON.stringify(d ?? text);
+    const code = d && typeof d === "object" && "code" in d ? String(d.code) : "";
+    throw new ApiError("http", res.status, detail || `HTTP ${res.status}`, code);
   }
   if (body === null) throw new ApiError("backend_down", res.status, "The backend sent no data.");
   return body as T;
@@ -48,6 +58,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export interface Health {
   backend: string;
+  graph_name?: string;          // "measured" | "demo copy"
   neo4j: { reachable: boolean; version: string | null };
   graph?: { entities: number; chunks: number } | null;
 }
@@ -63,7 +74,9 @@ export interface MeetingRow {
   relations: number;
   entities: number;
   chunks: number;
-  status: string;
+  status: string;               // "In graph" | "Reprocessed" | "Not in graph"
+  source?: "frozen" | "folder";
+  frozen?: boolean;
 }
 
 export interface PipelineStage {
@@ -74,7 +87,11 @@ export interface PipelineStage {
 
 export interface MeetingsResp {
   meetings: MeetingRow[];
-  summary: { meetings: number; entities: number; relations: number; speakers: number };
+  summary: { meetings: number; entities: number; relations: number; speakers: number;
+             discussed?: number; discussed_share?: number | null };
+  graph_name?: string;
+  measured?: { entities: number; relations: number; precision_pct: number; text: string };
+  jobs?: Job[];
   pipeline: {
     label: string;
     stages: PipelineStage[];
@@ -135,6 +152,9 @@ export interface MeetingDetail {
   date: string | null;
   duration: string;
   model: string;
+  source?: "frozen" | "folder";
+  labellable?: boolean;
+  has_audio?: boolean;
   speakers: string[];
   stats: {
     speaker_turns: number;
@@ -223,6 +243,7 @@ export type AskMode = "cypher+chunks" | "retrieval" | "mixed" | "cypher";
 
 export interface AskResp {
   question: string;
+  mode_requested?: string;
   meetings_in_scope: string[];
   mode: AskMode;
   fallback_reason: string | null;
@@ -256,7 +277,65 @@ export interface AskResp {
 export interface LabelOptions {
   judgements: string[];
   error_types: { id: string; label: string }[];
+  demo_mode?: boolean;
+  labels_file?: string;
 }
+
+// ------------------------------------------------------------ upload jobs
+
+export type StageName = "diarize" | "parse" | "confirm_speakers" | "extract" | "resolve" | "write";
+export type StageStatus = "pending" | "running" | "waiting" | "done" | "skipped" | "failed" | "cancelled" | "not_run";
+
+export interface JobWarning { label: string | null; name?: string; kind: string; message: string;
+                              evidence?: { start: number; text: string; addressed?: string }[] }
+
+export interface JobStage {
+  status: StageStatus;
+  counter: { done: number; total: number | null; unit: string; voices?: number } | null;
+  started_at: number | null;
+  finished_at: number | null;
+  elapsed_s: number | null;
+  warnings: JobWarning[];
+  error: null | { message?: string; failures?: { check: string; message: string }[]; [k: string]: unknown };
+}
+
+export interface SpeakerCard {
+  label: string;
+  turns: number;
+  samples: { timestamp: string; start: number; text: string }[];
+  proposed: string | null;
+  source: "model" | "elimination" | null;
+  warnings: JobWarning[];
+}
+
+export interface Job {
+  job_id: string;
+  meeting_id: string;
+  kind: "audio" | "transcript";
+  filename: string;
+  model: string;
+  date: string;
+  attendees: string[];
+  replace: boolean;
+  graph: string;
+  status: "queued" | "running" | "waiting" | "done" | "failed" | "cancelled";
+  created_at: number;
+  finished_at: number | null;
+  elapsed_s: number;
+  stages: Record<StageName, JobStage>;
+  stage_order: StageName[];
+  current_stage: StageName | null;
+  speakers: SpeakerCard[];
+  confirmed: Record<string, string> | null;
+  error: null | { stage: string | null; message: string; parse?: { message?: string } };
+  result: null | { written?: boolean; triples?: number; chunks?: number; relations?: number };
+  nothing_written: boolean;
+}
+
+export interface ModelInfo { id: string; label: string; note: string | null; default: boolean;
+                             available: boolean; unavailable_reason: string | null }
+
+export const NOT_ATTENDEE = "__not_attendee__";
 
 // ---------------------------------------------------------------- calls
 
@@ -275,8 +354,27 @@ export const api = {
   ask: (question: string, meetings: string[] | null, mode: string) =>
     request<AskResp>("/ask", { method: "POST", body: JSON.stringify({ question, meetings, mode }) }),
   labelOptions: () => request<LabelOptions>("/labels/options"),
+  models: () => request<{ models: ModelInfo[] }>("/models"),
+  upload: (form: FormData) => request<Job>("/meetings", { method: "POST", body: form }),
+  job: (id: string) => request<Job>(`/jobs/${encodeURIComponent(id)}`),
+  jobCurrent: () => request<{ job: Job | null }>("/jobs/current"),
+  confirmSpeakers: (id: string, mapping: Record<string, string>) =>
+    request<Job>(`/jobs/${encodeURIComponent(id)}/speakers`, { method: "POST", body: JSON.stringify({ mapping }) }),
+  cancelJob: (id: string) => request<Job>(`/jobs/${encodeURIComponent(id)}/cancel`, { method: "POST" }),
+  askFeedback: (b: { question: string; useful: boolean; mode: string | null; meetings: string[] | null; lines_returned: number }) =>
+    request<{ ok: boolean }>("/ask/feedback", { method: "POST", body: JSON.stringify(b) }),
+  audioUrl: (id: string) => `/api/meetings/${encodeURIComponent(id)}/audio`,
   addLabel: (b: { triple_id: string; judgement: string; annotator: string; error_type: string | null }) =>
     request<TripleLabel & { in_sample: boolean }>("/labels", { method: "POST", body: JSON.stringify(b) }),
 };
 
 export const FROZEN_MEETINGS = ["meeting_001", "meeting_002", "meeting_003", "meeting_004", "meeting_005"];
+
+export const STAGE_LABELS: Record<StageName, string> = {
+  diarize: "Diarize",
+  parse: "Parse",
+  confirm_speakers: "Confirm speakers",
+  extract: "Extract",
+  resolve: "Resolve",
+  write: "Write",
+};

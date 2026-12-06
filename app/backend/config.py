@@ -105,6 +105,21 @@ DIARIZE_SCRIPT = REPO.parent / "whisper-diarization" / "diarize.py"
 DIARIZE_ARGS = ["--device", "cpu", "--no-stem", "--whisper-model", "medium.en", "--batch-size", "8"]
 DIARIZE_TIMEOUT_S = 3600
 
+# --- Safety switch: TRACK_A_NO_LLM=1 makes every LLM call in the backend refuse
+# (speaker naming, extraction, /ask's Cypher and answer calls). Used for UI work
+# that must not reach Gemini (run 1); retrieval (MiniLM, local) still works.
+NO_LLM = os.getenv("TRACK_A_NO_LLM", "").strip() not in ("", "0", "false", "no")
+
+
+class LLMDisabled(RuntimeError):
+    pass
+
+
+def llm_guard(what: str) -> None:
+    if NO_LLM:
+        raise LLMDisabled(f"LLM calls are switched off on this backend (TRACK_A_NO_LLM): {what}")
+
+
 # --- Ask feedback ("Was this answer useful?"): its own append-only file, never
 # mixed with the held-out QA results. Gitignored.
 ASK_FEEDBACK = RESULTS / "ask_feedback.jsonl"

@@ -64,13 +64,18 @@ def default_deps() -> Deps:
 
     def propose(transcript, attendees):
         from preprocessing.speaker_naming import resolve_speakers
+        config.llm_guard("speaker naming")
         info: Dict = {}
         with contextlib.redirect_stdout(io.StringIO()):
             mapping = resolve_speakers(transcript, model=config.LLM_MODEL, roster=attendees,
                                        info=info, apply=False)
         return mapping, info.get("sources", {}), info.get("warnings", [])
 
-    return Deps(diarize=ingest.diarize, propose=propose, make_extractor=ingest.make_extractor,
+    def make_extractor(model_id):
+        config.llm_guard("extraction")
+        return ingest.make_extractor(model_id)
+
+    return Deps(diarize=ingest.diarize, propose=propose, make_extractor=make_extractor,
                 existing_meetings=ingest.existing_meetings, existing_entities=ingest.existing_entities,
                 embed=embeddings.embed, embed_model=embeddings.MODEL_NAME, write=ingest.write_meeting,
                 models=ingest.models)

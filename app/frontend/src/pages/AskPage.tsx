@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { api, FROZEN_MEETINGS, type AskMode, type AskResp } from "../api";
+import { api, type AskMode, type AskResp } from "../api";
 import { errorKind, StatePanel } from "../components/Layout";
 import { useHealth } from "../components/health";
 
@@ -31,11 +31,19 @@ export function AskPage() {
   const [result, setResult] = useState<AskResp | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [tab, setTab] = useState<"chunks" | "facts">("chunks");
+  const [meetingIds, setMeetingIds] = useState<string[]>([]);
+  const [feedback, setFeedback] = useState<"yes" | "no" | "error" | null>(null);
 
   useEffect(() => {
     setQuestion(params.get("q") ?? "");
     setScope(params.get("meeting") ?? "");
   }, [params]);
+
+  // The scope list is every meeting in the live graph.
+  useEffect(() => {
+    if (status !== "ok") return;
+    api.meetings().then((m) => setMeetingIds(m.meetings.map((x) => x.meeting_id))).catch(() => {});
+  }, [status]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -47,6 +55,7 @@ export function AskPage() {
       .then((r) => {
         setResult(r);
         setTab("chunks");
+        setFeedback(null);
       })
       .catch(setError)
       .finally(() => setLoading(false));
@@ -63,13 +72,20 @@ export function AskPage() {
     [result],
   );
 
-  if (status === "backend_down" || status === "neo4j_down" || status === "loading") {
+  if ((status === "backend_down" || status === "neo4j_down" || status === "loading") && !result) {
     return <StatePanel kind={status} onRetry={refresh} />;
   }
   const kind = error ? errorKind(error) : null;
-  if (kind === "backend_down" || kind === "neo4j_down") {
+  if ((kind === "backend_down" || kind === "neo4j_down") && !result) {
     return <StatePanel kind={kind} onRetry={() => { setError(null); refresh(); }} />;
   }
+  const sendFeedback = (useful: boolean) => {
+    if (!result) return;
+    api.askFeedback({ question: result.question, useful, mode: result.mode, meetings: scope ? [scope] : null,
+                      lines_returned: result.answer.lines_returned })
+      .then(() => setFeedback(useful ? "yes" : "no"))
+      .catch(() => setFeedback("error"));
+  };
   const empty = status === "empty";
   const answered = result?.answer.meetings.filter((m) => m.status === "answered") ?? [];
   const noMatch = result?.answer.meetings.filter((m) => m.status === "no_match") ?? [];
@@ -96,15 +112,15 @@ export function AskPage() {
             <label htmlFor="scope" className="small muted">Scope</label>
             <select id="scope" value={scope} onChange={(e) => setScope(e.target.value)} disabled={empty}>
               <option value="">All meetings</option>
-              {FROZEN_MEETINGS.map((m) => (
+              {meetingIds.map((m) => (
                 <option key={m} value={m}>{m}</option>
               ))}
             </select>
-            <label htmlFor="mode" className="small muted">Mode</label>
+            <label htmlFor="mode" className="small muted">Mode (debug)</label>
             <select id="mode" value={mode} onChange={(e) => setMode(e.target.value)} disabled={empty}>
-              <option value="auto">Auto (Cypher, then retrieval)</option>
-              <option value="cypher">Graph only (Cypher)</option>
-              <option value="retrieval">Transcript retrieval only</option>
+              <option value="auto">Auto</option>
+              <option value="graph">Graph only (Cypher)</option>
+              <option value="transcript">Transcript only (retrieval)</option>
             </select>
             <button type="submit" className="btn btn-primary" style={{ marginLeft: "auto" }}
                     disabled={empty || loading || question.trim().length < 3}>
@@ -141,7 +157,12 @@ export function AskPage() {
               </span>
             </div>
             <h2 style={{ fontSize: 18 }}>Answer by meeting</h2>
-            {answered.length === 0 && <p className="muted">No meeting answered this question.</p>}
+            {answered.length === 0 && (
+              <div className="banner info">
+                No answer in these meetings ({result.meetings_in_scope.join(", ")}). Nothing is made up: every line must cite an
+                utterance, and none did.
+              </div>
+            )}
             {answered.map((m) => (
               <div key={m.meeting_id} className="answer-meeting">
                 {m.lines.map((l, i) => (
@@ -160,7 +181,7 @@ export function AskPage() {
             {noMatch.length > 0 && (
               <div className="small muted">
                 <p style={{ margin: "0 0 4px" }}>
-                  <strong>{noMatch.map((m) => m.meeting_id).join(", ")}</strong>: no match. Shown explicitly so a silent miss is visible.
+                  No match in <strong>{noMatch.map((m) => m.meeting_id).join(", ")}</strong>. Listed so a silent miss is visible.
                 </p>
                 <ul style={{ margin: 0, paddingLeft: 18 }}>
                   {noMatch.map((m) => (
@@ -177,6 +198,16 @@ export function AskPage() {
               </p>
             )}
             {result.retrieval_error && <div className="banner bad">Transcript retrieval failed: {result.retrieval_error}</div>}
+            <div className="feedback" role="group" aria-label="Was this answer useful?">
+              Was this answer useful?
+              <button type="button" className={`btn-small ${feedback === "yes" ? "on" : ""}`} disabled={!!feedback && feedback !== "error"}
+                      onClick={() => sendFeedback(true)}>Yes</button>
+              <button type="button" className={`btn-small ${feedback === "no" ? "on" : ""}`} disabled={!!feedback && feedback !== "error"}
+                      onClick={() => sendFeedback(false)}>No</button>
+              {feedback === "yes" || feedback === "no"
+                ? <span className="saved">Thanks, logged (kept apart from the QA results).</span>
+                : feedback === "error" ? <span className="err">Could not log it.</span> : null}
+            </div>
             {result.cypher && (
               <details className="cypher">
                 <summary>

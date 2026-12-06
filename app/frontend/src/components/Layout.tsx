@@ -12,8 +12,9 @@ const INDICATOR: Record<HealthStatus, { text: string; tone: string }> = {
 };
 
 export function Layout() {
-  const { status } = useHealth();
+  const { status, health, refresh } = useHealth();
   const ind = INDICATOR[status];
+  const graphName = health?.graph_name;
   return (
     <div className="app">
       <header className="topbar">
@@ -33,12 +34,32 @@ export function Layout() {
               Ask
             </NavLink>
           </nav>
+          {graphName && (
+            <span className={`graph-badge ${graphName === "demo copy" ? "demo" : ""}`}
+                  title={graphName === "demo copy"
+                    ? "The demo copy: a second Neo4j restored from a dump. Uploads and reprocessed meetings live here."
+                    : "The measured graph: the 362 entities and 469 relations the report and paper cite."}>
+              Graph: {graphName}
+            </span>
+          )}
           <div className={`indicator mono tone-${ind.tone}`} title="From GET /health, checked every 10 s">
             <span className="dot" />
             {ind.text}
           </div>
         </div>
       </header>
+      {status === "backend_down" && (
+        <div className="topbanner bad" role="alert">
+          <span>The backend at <code>localhost:8000</code> is not reachable. Retrying every 10 s; the page keeps what it last loaded.</span>
+          <button type="button" className="btn-small" onClick={refresh}>Retry</button>
+        </div>
+      )}
+      {status === "neo4j_down" && (
+        <div className="topbanner bad" role="alert">
+          <span>Neo4j is not reachable (<code>docker start capstone-neo4j</code>). Retrying every 10 s; the page keeps what it last loaded.</span>
+          <button type="button" className="btn-small" onClick={refresh}>Retry</button>
+        </div>
+      )}
       <Outlet />
     </div>
   );

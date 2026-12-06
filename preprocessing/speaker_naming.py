@@ -378,8 +378,8 @@ def speaker_warnings(transcript: MeetingTranscript, mapping: Dict[str, str],
         if sources.get(label) == "elimination":
             out.append({
                 "label": label, "name": name, "kind": "named_by_elimination",
-                "message": ("named by elimination: the model gave no usable name for this "
-                            "voice, so it got the only attendee left. Check it."),
+                "message": ("the model gave no usable name for this voice, so it got the only "
+                            "attendee left. Check it."),
                 "evidence": [],
             })
         hits = []

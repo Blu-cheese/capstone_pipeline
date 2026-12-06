@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { api, ApiError, type LabelOptions, type MeetingDetail, type Triple } from "../api";
+import { api, ApiError, FROZEN_MEETINGS as FROZEN, type LabelOptions, type MeetingDetail, type Triple } from "../api";
 import { errorKind, StatePanel } from "../components/Layout";
 import { useHealth } from "../components/health";
 
@@ -83,10 +83,10 @@ export function MeetingPage() {
       && (!chunkFilter || t.chunk_ids.includes(chunkFilter)),
   );
 
-  if (status === "backend_down" || status === "neo4j_down" || status === "loading") {
+  if ((status === "backend_down" || status === "neo4j_down" || status === "loading") && !data) {
     return <StatePanel kind={status} onRetry={refresh} />;
   }
-  const kind = error ? errorKind(error) : null;
+  const kind = error && !data ? errorKind(error) : null;
   if (kind) {
     const notFound = error instanceof ApiError && error.status === 404;
     return <StatePanel kind={kind} onRetry={() => { setError(null); refresh(); }}
@@ -96,7 +96,9 @@ export function MeetingPage() {
     return <main className="page"><section className="card state-panel"><h1>Loading {id}…</h1></section></main>;
   }
 
+  const labellable = data.labellable !== false;
   const label = (t: Triple, judgement: string) => {
+    if (!labellable) return;
     if (!annotator.trim()) {
       setNotice({ ...notice, [t.triple_id]: { ok: false, text: "Enter your name (annotator) above first." } });
       return;
@@ -127,7 +129,9 @@ export function MeetingPage() {
           <Link to="/" className="small">← All meetings</Link>
           <h1 style={{ fontSize: 24 }}>{data.meeting_id}</h1>
           <div className="small muted">
-            {data.date} · {data.duration} · {data.speakers.length} speakers ({data.speakers.join(", ")}) · Gemini 2.5 Flash-Lite
+            {data.date ?? "no date"} · {data.duration} · {data.speakers.length} speakers ({data.speakers.join(", ")}) ·{" "}
+            <span className="mono">{data.model || "unknown model"}</span>
+            {data.source === "folder" && <span className="chip accent" style={{ marginLeft: 8 }}>{FROZEN.includes(data.meeting_id) ? "Reprocessed" : "Uploaded"}</span>}
           </div>
         </div>
         <Link className="btn btn-secondary" to={`/graph?meetings=${data.meeting_id}`}>Open in graph</Link>
@@ -135,6 +139,11 @@ export function MeetingPage() {
       </div>
 
       {status === "empty" && <div className="banner">The graph is empty: this transcript is on disk, but its triples are not in Neo4j.</div>}
+      {options?.demo_mode && (
+        <div className="banner warnbox" role="status">
+          Demo mode: clicks go to the demo labels file. The 30 measured labels are locked.
+        </div>
+      )}
 
       <div className="stats">
         <div className="card stat"><div className="k">Speaker turns</div><div className="v">{data.stats.speaker_turns}</div></div>
@@ -220,7 +229,7 @@ export function MeetingPage() {
                   <span className="ent">{t.subject}</span>
                   <span className="rel">— {t.relation} →</span>
                   <span className="ent">{t.object}</span>
-                  {t.in_sample && <span className="chip accent" title="In the fixed 30-triple labelling sample">Sample</span>}
+                  {t.in_sample && <span className="chip accent" title="In the fixed 30-triple labelling sample">In sample</span>}
                 </div>
                 <div className="meta">
                   <span className="grow">from {t.timestamp} · {t.speaker} · {t.chunk_ids.map((c) => c.split(":")[1]).join(", ")}</span>
@@ -230,11 +239,12 @@ export function MeetingPage() {
                     Labelled: {t.labels.map((l) => `${l.annotator}: ${l.judgement}${l.error_type ? ` (${typeLabel(l.error_type)})` : ""}`).join(" · ")}
                   </div>
                 )}
-                <div className="actions" onClick={(e) => e.stopPropagation()}>
-                  <button type="button" className="btn-small" onClick={() => label(t, "correct")}>Correct</button>
-                  <button type="button" className="btn-small" onClick={() => label(t, "wrong")}>Wrong</button>
-                  <button type="button" className="btn-small" onClick={() => label(t, "unsure")}>Unsure</button>
-                  <select aria-label="Error type" value={errorTypes[t.triple_id] ?? ""} style={{ width: 190 }}
+                <div className="actions" onClick={(e) => e.stopPropagation()}
+                     title={labellable ? undefined : "Labels apply to the 5 measured meetings only"}>
+                  <button type="button" className="btn-small" disabled={!labellable} onClick={() => label(t, "correct")}>Correct</button>
+                  <button type="button" className="btn-small" disabled={!labellable} onClick={() => label(t, "wrong")}>Wrong</button>
+                  <button type="button" className="btn-small" disabled={!labellable} onClick={() => label(t, "unsure")}>Unsure</button>
+                  <select aria-label="Error type" disabled={!labellable} value={errorTypes[t.triple_id] ?? ""} style={{ width: 190 }}
                           onChange={(e) => setErrorTypes({ ...errorTypes, [t.triple_id]: e.target.value })}>
                     <option value="">Error type (optional)</option>
                     {options?.error_types.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
@@ -248,6 +258,7 @@ export function MeetingPage() {
             {triples.length === 0 && <div className="pad small muted">No triples match these filters.</div>}
           </div>
           <div className="card-foot">
+            {!labellable && <strong>Labelling is off for this meeting: labels apply to the 5 measured meetings only. </strong>}
             Correct / Wrong / Unsure builds the hand-labelled sample for pipeline precision. Sample triples are marked; labels on
             other triples are stored but excluded from the metric. Pick an error type before Wrong or Unsure.
           </div>
