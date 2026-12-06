@@ -1,0 +1,55 @@
+{
+  "_note": "Counts of the demo copy as dumped to demo-ready (run 2, step 6). scripts/reset_demo_graph.sh checks the restored graph against these.",
+  "totals": {
+    "entities": 371,
+    "relations": 476,
+    "discussed": 161,
+    "chunks": 59,
+    "mentions": 602,
+    "isolated": 0,
+    "meeting_nodes": 5,
+    "appears_in": 244
+  },
+  "per_meeting": {
+    "meeting_001": {
+      "relations": 47,
+      "chunks": 9,
+      "mentions": 70,
+      "discussed": 6
+    },
+    "meeting_002": {
+      "relations": 96,
+      "chunks": 11,
+      "mentions": 120,
+      "discussed": 31
+    },
+    "meeting_003": {
+      "relations": 133,
+      "chunks": 14,
+      "mentions": 162,
+      "discussed": 58
+    },
+    "meeting_004": {
+      "relations": 104,
+      "chunks": 12,
+      "mentions": 123,
+      "discussed": 32
+    },
+    "meeting_005": {
+      "relations": 96,
+      "chunks": 13,
+      "mentions": 127,
+      "discussed": 34
+    }
+  },
+  "vector_index": {
+    "name": "chunk_embedding",
+    "state": "ONLINE"
+  },
+  "dump": {
+    "path": "~/capstone_dumps/neo4j_demo_ready_20261206.dump",
+    "bytes": 1321900,
+    "sha256": "f3421f284b3fb3c13d55d1302bdfb2c3b2a0d231ee1258c8b57e3d0c939d5c92",
+    "taken": "2026-12-06 18:12 UTC, offline (capstone-neo4j-demo stopped with -t 60), neo4j-admin database dump, container's own image by ID"
+  }
+}

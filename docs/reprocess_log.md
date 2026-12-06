@@ -106,3 +106,12 @@ Status: done.
   - 004: "We had planned 2.2 lakhs for phase 2.", citing Pavan 01:20 (`meeting_004#u025`, transcript "2.2 locks again"); script `script_04:43`. This is the nice-to-have that failed all 4 runs of the old check.
   - The GPU check's own scorer (`gpu_check.score`): pass; both nice-to-haves true; no "004 2.2 lakhs approved" claim. The measured answer's extra 002 line "GPU prices have gone up significantly" (no amount) is not in this one.
 - Not run: step 5b (held-out QA on the demo copy). It's in the committed plan but not in the pasted run 2, so `heldout_questions.json` stayed closed.
+
+## Step 6: demo-ready dump and the reset script
+
+Status: done.
+
+- Counts saved first: `results/track_a/reprocess/demo_ready_counts.json` (totals, per meeting, vector index, and the dump's path, size and sha256).
+- Dump, offline: `docker stop -t 60 capstone-neo4j-demo` (exit 0), `neo4j-admin database dump neo4j` with `--volumes-from capstone-neo4j-demo` and the container's own image by ID (`--pull never`), 51 files; container started again, reachable in about 6 s. **`~/capstone_dumps/neo4j_demo_ready_20261206.dump`**, 1,321,900 bytes, sha256 `f3421f284b3fb3c13d55d1302bdfb2c3b2a0d231ee1258c8b57e3d0c939d5c92`. Outside the repo, next to the run 1 dump (unchanged).
+- **`scripts/reset_demo_graph.sh`**: refuses if `capstone-neo4j` (measured) is running, if the demo container doesn't exist, or if the dump's sha256 isn't demo-ready's. Takes the image and the /data volume from the demo container itself, stops it with `-t 60`, loads the dump from stdin with `--overwrite-destination=true`, starts it, then `app/backend/scripts/demo_graph_counts.py` (read-only, refuses unless on the demo copy) waits for Neo4j and the vector index and checks every total and per-meeting count against demo-ready. Finally it calls the :8000 backend's `/health` twice: right after a Neo4j restart the backend's pooled connections are stale and the first `/health` says "unreachable" once (seen on the first trial; the next call was fine).
+- Tried it twice: 23.6 s each; every count PASS (371 entities, 476 relations, discussed 161, 59 chunks, 602 MENTIONED_IN, 0 isolated, each meeting's relations, chunks, mentions and discussed), vector index ONLINE, backend reachable. Also checked the refusal: pointed at the measured dump, it refused on the sha256 before touching anything (exit 2).
