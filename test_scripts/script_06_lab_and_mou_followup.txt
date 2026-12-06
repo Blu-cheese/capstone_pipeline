@@ -1,0 +1,21 @@
+Jayashree: Good morning. Pavan, Meera, Ramesh, thank you for joining. This is a short one, three items.
+Pavan: Morning, Jayashree.
+Meera: Good morning, ma'am.
+Ramesh: Morning.
+Jayashree: First, the GPU purchase. Pavan?
+Pavan: The purchase order went out on Monday. Two workstations at 95,000 each, so 1.9 lakhs in total. Dell has confirmed delivery by the 18th.
+Jayashree: Good. That closes the lab upgrade. Pavan, please get both machines installed and tested before the 22nd.
+Pavan: Will do.
+Jayashree: Second, the API credits. Meera, did the 30,000 come through?
+Meera: Yes. Accounts released it yesterday. I have set up shared team accounts for the 60 students, so it covers the full semester.
+Jayashree: Then the language model module can start next week as planned.
+Meera: It can. I will send the access guide to the students by Friday.
+Jayashree: Third, the Infosys agreement. Ramesh?
+Ramesh: The revised draft arrived on Tuesday. The recruitment clause now says non-exclusive, and legal has cleared it.
+Jayashree: So nothing stops us from signing.
+Ramesh: Nothing. I suggest we sign at the April meeting, as we agreed.
+Jayashree: Agreed. Ramesh, bring the final copy to that meeting. And the joint lab launch?
+Ramesh: Infosys wants to move it to June, after their budget cycle.
+Jayashree: Fine, we postpone the launch to June. Anything else?
+Meera: One thing. The capstone teams are asking whether the December 22nd deadline still holds.
+Jayashree: It holds. Dr. Tetna has already updated the handbook. Thank you, everyone.
