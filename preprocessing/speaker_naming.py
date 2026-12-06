@@ -145,6 +145,7 @@ def infer_speaker_names(
     api_key: str = "",
     base_url: str = "",
     roster: Optional[List[str]] = None,
+    sources: Optional[Dict[str, str]] = None,
 ) -> Dict[str, str]:
     """
     Ask the LLM which real name belongs to each speaker label.
@@ -154,7 +155,12 @@ def infer_speaker_names(
     only confidently-resolved speakers. Unresolvable ones are omitted, and
     on any API or parse failure this returns {} so the caller proceeds
     with raw IDs rather than crashing a pipeline run.
+
+    If `sources` is a dict, it is filled with where each returned name came
+    from: "model" or "elimination". Bookkeeping only; the mapping is the same
+    with or without it.
     """
+    sources = {} if sources is None else sources
     labels = sorted({u.speaker_id for u in transcript.utterances})
     if not labels:
         return {}
@@ -212,6 +218,7 @@ def infer_speaker_names(
                 continue
             name = canonical
         mapping[label] = name
+        sources[label] = "model"
 
     # No two labels may be the same person. When the model doubles up, keep
     # the label with more utterances — it has more evidence behind it — and
@@ -234,6 +241,7 @@ def infer_speaker_names(
                       f"{loser}; keeping {winner} ({utt_counts.get(winner, 0)} "
                       f"utterances), leaving {loser} unresolved")
                 mapping.pop(loser, None)
+                sources.pop(loser, None)
 
     # Closed-set completion. When the label count matches the roster exactly
     # and only one of each is left over, the assignment is forced — there is
@@ -246,6 +254,7 @@ def infer_speaker_names(
         if len(unassigned_labels) == 1 and len(unassigned_names) == 1:
             label, name = unassigned_labels[0], unassigned_names[0]
             mapping[label] = name
+            sources[label] = "elimination"
             print(f"  Assigned {label} -> {name} by elimination "
                   f"(only remaining attendee for the only remaining label)")
 
@@ -271,8 +280,15 @@ def resolve_speakers(
     api_key: str = "",
     base_url: str = "",
     roster: Optional[List[str]] = None,
+    info: Optional[Dict] = None,
+    apply: bool = True,
 ) -> Dict[str, str]:
-    """Infer names and apply them. Returns the mapping used."""
+    """Infer names and (unless apply=False) apply them. Returns the mapping.
+
+    If `info` is a dict it receives "sources" ({label: "model" | "elimination"})
+    and "warnings" (see speaker_warnings), computed on the original labels
+    before any renaming. apply=False leaves the transcript untouched, for a
+    person to confirm the mapping first (the upload path's confirm step)."""
     labels = sorted({u.speaker_id for u in transcript.utterances})
 
     # Fewer labels than attendees means diarization merged two people into
@@ -285,9 +301,16 @@ def resolve_speakers(
                   f"attendees — diarization merged speakers, so attribution "
                   f"for the merged label covers more than one person")
 
+    sources: Dict[str, str] = {}
     mapping = infer_speaker_names(transcript, model=model, api_key=api_key,
-                                  base_url=base_url, roster=roster)
-    renamed = apply_speaker_names(transcript, mapping)
+                                  base_url=base_url, roster=roster, sources=sources)
+    warnings = speaker_warnings(transcript, mapping, sources)
+    if info is not None:
+        info["sources"] = dict(sources)
+        info["warnings"] = warnings
+    for w in warnings:
+        print(f"  [WARN] {w['label']} -> {w['name']}: {w['message']}")
+    renamed = apply_speaker_names(transcript, mapping) if apply else 0
 
     resolved = [f"{k} -> {v}" for k, v in sorted(mapping.items())]
     unresolved = [l for l in labels if l not in mapping]
@@ -299,6 +322,80 @@ def resolve_speakers(
         print(f"    unresolved (kept as-is): {', '.join(unresolved)}")
 
     return mapping
+
+
+# ---------------------------------------------------------------- warnings
+# Two ways a proposed name has gone wrong before (meetings 003 and 005, see
+# docs/track_a_finish_plan.md section 4). Both are warnings for a person to
+# check; neither changes the mapping.
+#
+# 1. Named by elimination. The model gave this voice no usable name and it got
+#    the only attendee left. Elimination is only right if every other
+#    assignment is, so one model error becomes two (003: Kumar <-> Keshavan).
+# 2. Named after someone they address. A speaker who says "Jaishree, status?"
+#    is not Jaishree, but the model sometimes attaches a spoken name to the
+#    person speaking it (005: the chair was named Jayashree).
+
+_SENT = r"(?:^|[.!?]\s+)"
+_NAME = r"([A-Z][a-z']+(?:\s+[A-Z][a-z']+)?)"
+_VOCATIVE = [
+    re.compile(_SENT + _NAME + r"\s*,"),            # "Pavan, start with the lab."
+    re.compile(r",\s*" + _NAME + r"\s*[.?!]"),      # "Thank you, Pavan."
+    re.compile(_SENT + r"([A-Z][a-z']+)\?"),        # "First item. Pavan?"
+]
+
+
+def addressed_names(text: str) -> List[str]:
+    """Capitalised words used as a form of address in one utterance."""
+    out = []
+    for pat in _VOCATIVE:
+        out.extend(m.group(1) for m in pat.finditer(text or ""))
+    return out
+
+
+def _same_name(spoken: str, name: str) -> bool:
+    """True if `spoken` is `name` as ASR might spell it ("Jai Sri", "Jaishree"
+    for Jayashree): same letters, or the same Soundex code."""
+    from preprocessing.entity_resolution import soundex
+    a = re.sub(r"[^a-z]", "", spoken.lower())
+    b = re.sub(r"[^a-z]", "", name.lower())
+    if len(a) < 3 or len(b) < 3:
+        return False
+    return a == b or soundex(a) == soundex(b)
+
+
+def speaker_warnings(transcript: MeetingTranscript, mapping: Dict[str, str],
+                     sources: Optional[Dict[str, str]] = None) -> List[Dict]:
+    """Warnings on a proposed {label: name} mapping, computed from the
+    transcript's own lines under their original labels. No LLM call."""
+    sources = sources or {}
+    by_label: Dict[str, list] = {}
+    for u in transcript.utterances:
+        by_label.setdefault(u.speaker_id, []).append(u)
+    out = []
+    for label in sorted(mapping):
+        name = mapping[label]
+        if sources.get(label) == "elimination":
+            out.append({
+                "label": label, "name": name, "kind": "named_by_elimination",
+                "message": ("named by elimination: the model gave no usable name for this "
+                            "voice, so it got the only attendee left. Check it."),
+                "evidence": [],
+            })
+        hits = []
+        for u in by_label.get(label, []):
+            spoken = [w for w in addressed_names(u.text) if _same_name(w, name)]
+            if spoken:
+                hits.append({"start": u.start_time, "text": u.text, "addressed": spoken[0]})
+        if hits:
+            out.append({
+                "label": label, "name": name, "kind": "named_after_addressee",
+                "message": (f"named {name}, but this voice addresses "
+                            f"{hits[0]['addressed']!r} in its own lines, so it is probably "
+                            f"someone else talking to {name}."),
+                "evidence": hits[:3],
+            })
+    return out
 
 
 def drop_placeholder_triples(triples: List[Triple]) -> List[Triple]:

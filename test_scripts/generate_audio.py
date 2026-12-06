@@ -58,7 +58,42 @@ VOICE_MAP = {
     "SPEAKER_03": "en-AU-NatashaNeural",
 }
 
-DEFAULT_VOICE = "en-US-AriaNeural"
+# There is no default voice. A character missing from VOICE_MAP used to fall
+# back to en-US-AriaNeural, which is Priya's voice; put the two in one meeting
+# and diarization merges them into one speaker. Now it is an error, raised for
+# the whole script before any audio is generated.
+
+
+class UnknownCharacterError(ValueError):
+    """A script character has no entry in VOICE_MAP."""
+
+
+def voice_for(speaker: str) -> str:
+    """The Edge-TTS voice for a script character. Raises UnknownCharacterError."""
+    try:
+        return VOICE_MAP[speaker]
+    except KeyError:
+        raise UnknownCharacterError(
+            f"script character {speaker!r} has no voice in VOICE_MAP. Add a distinct "
+            f"voice for it (see the table in VOICE_MAP) before generating audio.") from None
+
+
+def check_voices(lines) -> dict:
+    """Map every speaker in a parsed script to its voice, or raise for all the
+    unknown ones at once. Also refuses two characters sharing one voice."""
+    speakers = sorted({speaker for speaker, _ in lines})
+    unknown = [s for s in speakers if s not in VOICE_MAP]
+    if unknown:
+        raise UnknownCharacterError(
+            f"script characters with no voice in VOICE_MAP: {', '.join(unknown)}. "
+            f"Add a distinct voice for each before generating audio.")
+    voices = {s: VOICE_MAP[s] for s in speakers}
+    shared = {v: [s for s in speakers if voices[s] == v] for v in set(voices.values())}
+    clash = {v: ss for v, ss in shared.items() if len(ss) > 1}
+    if clash:
+        raise UnknownCharacterError(
+            f"characters in one script share a voice, so diarization would merge them: {clash}")
+    return voices
 
 
 def parse_script(path: str):
@@ -118,9 +153,9 @@ async def generate_line(speaker: str, text: str, idx: int, out_dir: str,
     file; both previously caused the line to be dropped silently, which
     cost meeting_003 ~22% and meeting_005 ~36% of their scripts.
     """
+    voice = voice_for(speaker)          # before the import: an unknown character fails first
     import edge_tts
 
-    voice = VOICE_MAP.get(speaker, DEFAULT_VOICE)
     filename = os.path.join(out_dir, f"temp_{idx:03d}_{speaker}.mp3")
 
     last_error = None
@@ -191,6 +226,13 @@ async def main(script_path: str, output_path: str):
         speakers[speaker] = speakers.get(speaker, 0) + 1
     print(f"Speakers: {dict(sorted(speakers.items(), key=lambda x: -x[1]))}")
 
+    # Every character needs its own voice before any audio is made.
+    try:
+        check_voices(lines)
+    except UnknownCharacterError as e:
+        print(f"ERROR: {e}")
+        sys.exit(2)
+
     # Setup output directory
     out_dir = os.path.dirname(output_path) or "."
     os.makedirs(out_dir, exist_ok=True)
@@ -204,7 +246,7 @@ async def main(script_path: str, output_path: str):
     failures = []
 
     for i, (speaker, text) in enumerate(lines):
-        voice = VOICE_MAP.get(speaker, DEFAULT_VOICE)
+        voice = voice_for(speaker)
         preview = text[:60] + ("..." if len(text) > 60 else "")
         print(f"  [{i+1}/{len(lines)}] {speaker} ({voice}): {preview}")
 

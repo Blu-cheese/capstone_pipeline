@@ -9,7 +9,7 @@ import re
 import subprocess
 import sys
 
-FILES = ["test_parser_checks", "test_frozen_stats", "test_ask", "test_labels", "test_api"]
+FILES = ["test_parser_checks", "test_frozen_stats", "test_guards", "test_ask", "test_labels", "test_api"]
 
 
 def main():

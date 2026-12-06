@@ -12,11 +12,12 @@ created by pipeline code. They are recorded under excluded_from_paper_numbers
 and never counted.
 """
 import json
+import os
 import re
 import subprocess
 import sys
 from datetime import datetime, timezone
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from . import config, db
 
@@ -27,29 +28,33 @@ APP_REL_TYPES = {"MENTIONED_IN"}
 
 QUERIES = {
     "version": "CALL dbms.components() YIELD name, versions, edition RETURN versions[0] AS v, edition AS e",
-    "entities": "MATCH (e:Entity) RETURN count(e) AS c",
-    "relations": "MATCH (:Entity)-[r:RELATION]->(:Entity) RETURN count(r) AS c",
-    "rel_by_meeting": "MATCH (:Entity)-[r:RELATION]->(:Entity) RETURN r.source_meeting AS m, count(*) AS c ORDER BY m",
-    "rel_type_overall": "MATCH (:Entity)-[r:RELATION]->(:Entity) RETURN r.type AS t, count(*) AS c ORDER BY c DESC, t",
-    "rel_type_by_meeting": "MATCH (:Entity)-[r:RELATION]->(:Entity) RETURN r.source_meeting AS m, r.type AS t, count(*) AS c ORDER BY m, c DESC, t",
-    "entities_by_meeting": "MATCH (e:Entity)-[r:RELATION]-(:Entity) RETURN r.source_meeting AS m, count(DISTINCT e) AS c ORDER BY m",
-    "new_entities_by_meeting": "MATCH (e:Entity) RETURN e.first_meeting AS m, count(*) AS c ORDER BY m",
-    "entity_type": "MATCH (e:Entity) RETURN e.type AS t, count(*) AS c ORDER BY c DESC, t",
-    "multi_meeting_entities": "MATCH (e:Entity)-[r:RELATION]-() WITH e, count(DISTINCT r.source_meeting) AS n WHERE n > 1 RETURN n, count(*) AS c ORDER BY n DESC",
-    "speaker_placeholders": "MATCH (e:Entity) WHERE e.name =~ '(?i)speaker.*' RETURN count(e) AS c",
-    "isolated_entities": "MATCH (e:Entity) WHERE NOT (e)-[:RELATION]-() RETURN count(e) AS c",
-    "meeting_dates": "MATCH (:Entity)-[r:RELATION]->(:Entity) RETURN r.source_meeting AS m, collect(DISTINCT r.meeting_date) AS d ORDER BY m",
-    "ingested_at_range": "MATCH ()-[r:RELATION]->() RETURN min(r.ingested_at) AS lo, max(r.ingested_at) AS hi",
+    "entities": "MATCH (e:Entity) WHERE e.first_meeting IN $f RETURN count(e) AS c",
+    "relations": "MATCH (:Entity)-[r:RELATION]->(:Entity) WHERE r.source_meeting IN $f RETURN count(r) AS c",
+    "rel_by_meeting": "MATCH (:Entity)-[r:RELATION]->(:Entity) WHERE r.source_meeting IN $f RETURN r.source_meeting AS m, count(*) AS c ORDER BY m",
+    "rel_type_overall": "MATCH (:Entity)-[r:RELATION]->(:Entity) WHERE r.source_meeting IN $f RETURN r.type AS t, count(*) AS c ORDER BY c DESC, t",
+    "rel_type_by_meeting": "MATCH (:Entity)-[r:RELATION]->(:Entity) WHERE r.source_meeting IN $f RETURN r.source_meeting AS m, r.type AS t, count(*) AS c ORDER BY m, c DESC, t",
+    "entities_by_meeting": "MATCH (e:Entity)-[r:RELATION]-(:Entity) WHERE r.source_meeting IN $f RETURN r.source_meeting AS m, count(DISTINCT e) AS c ORDER BY m",
+    "new_entities_by_meeting": "MATCH (e:Entity) WHERE e.first_meeting IN $f RETURN e.first_meeting AS m, count(*) AS c ORDER BY m",
+    "entity_type": "MATCH (e:Entity) WHERE e.first_meeting IN $f RETURN e.type AS t, count(*) AS c ORDER BY c DESC, t",
+    "multi_meeting_entities": "MATCH (e:Entity)-[r:RELATION]-() WHERE r.source_meeting IN $f WITH e, count(DISTINCT r.source_meeting) AS n WHERE n > 1 RETURN n, count(*) AS c ORDER BY n DESC",
+    "speaker_placeholders": "MATCH (e:Entity) WHERE e.first_meeting IN $f AND e.name =~ '(?i)speaker.*' RETURN count(e) AS c",
+    "isolated_entities": "MATCH (e:Entity) WHERE e.first_meeting IN $f AND NOT (e)-[:RELATION]-() RETURN count(e) AS c",
+    "meeting_dates": "MATCH (:Entity)-[r:RELATION]->(:Entity) WHERE r.source_meeting IN $f RETURN r.source_meeting AS m, collect(DISTINCT r.meeting_date) AS d ORDER BY m",
+    "ingested_at_range": "MATCH ()-[r:RELATION]->() WHERE r.source_meeting IN $f RETURN min(r.ingested_at) AS lo, max(r.ingested_at) AS hi",
     "other_labels": "MATCH (n) WHERE NOT n:Entity UNWIND labels(n) AS l RETURN l, count(*) AS c ORDER BY l",
     "other_rel_types": "MATCH ()-[r]->() WHERE type(r) <> 'RELATION' RETURN type(r) AS t, count(*) AS c ORDER BY t",
 }
 
 
 def _structural_checks() -> Dict:
-    """Re-run the 8 checks in benchmarks/report_graph.py (read-only) against the live graph."""
+    """Re-run the 8 checks in benchmarks/report_graph.py (read-only) against the live graph.
+    The connection goes to the subprocess through its environment, never its
+    arguments, so the password does not appear in the process list."""
+    env = {**os.environ, "NEO4J_URI": config.NEO4J_URI, "NEO4J_USER": config.NEO4J_USER,
+           "NEO4J_PASSWORD": config.NEO4J_PASSWORD}
     rg = subprocess.run(
-        [sys.executable, "benchmarks/report_graph.py", "--neo4j-password", config.NEO4J_PASSWORD],
-        capture_output=True, text=True, cwd=config.REPO)
+        [sys.executable, "benchmarks/report_graph.py"],
+        capture_output=True, text=True, cwd=config.REPO, env=env)
     checks = re.findall(r"^\s+(PASS|FAIL)\s+(.+?)\s{2}\(", rg.stdout, re.M)
     tally = re.search(r"(\d+) passed, (\d+) failed", rg.stdout)
     return {
@@ -60,8 +65,13 @@ def _structural_checks() -> Dict:
     }
 
 
-def compute_stats(run_checks: bool = True) -> Dict:
-    r = {k: db.read(q) for k, q in QUERIES.items()}
+def compute_stats(run_checks: bool = True, meetings: Optional[List[str]] = None) -> Dict:
+    """Paper numbers for the frozen meetings only: every :RELATION query is
+    filtered to r.source_meeting IN $f and every :Entity query to
+    e.first_meeting IN $f, so a sixth meeting (or a reprocessed one on the
+    demo copy) cannot move them. `meetings` overrides $f for tests."""
+    f = list(config.FROZEN_MEETINGS if meetings is None else meetings)
+    r = {k: db.read(q, f=f) for k, q in QUERIES.items()}
     n_rel = r["relations"][0]["c"]
     overall_types = {x["t"]: x["c"] for x in r["rel_type_overall"]}
 

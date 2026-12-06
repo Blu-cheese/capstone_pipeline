@@ -149,25 +149,69 @@ def build_extractor(args):
         raise ValueError(f"Unknown extractor: {args.extractor}")
 
 
+class Neo4jUnavailable(SystemExit):
+    """Neo4j was asked for and could not be reached. Exits non-zero.
+
+    There used to be a silent fallback to a flat-file graph here, which exited
+    0 with nothing written to Neo4j. A flat-file run must be asked for with
+    --no-neo4j."""
+
+    def __init__(self, uri: str):
+        super().__init__(
+            f"[FATAL] Could not connect to Neo4j at {uri}. Nothing was written. "
+            f"Start the container (docker start capstone-neo4j) and check NEO4J_URI / "
+            f"NEO4J_PASSWORD in .env, or pass --no-neo4j for a flat-file run.")
+        self.uri = uri
+
+
 def build_graph(args):
-    """Build the appropriate graph backend."""
+    """Build the appropriate graph backend. Fails loudly if Neo4j is unreachable."""
     if args.no_neo4j:
         graph = FlatFileGraph(output_dir=args.output_dir)
+        graph.connect()
     else:
         graph = KnowledgeGraph(
             uri=args.neo4j_uri,
             user=args.neo4j_user,
             password=args.neo4j_password,
         )
-
-    if not graph.connect():
-        if not args.no_neo4j:
-            print("[WARN] Neo4j connection failed. Falling back to flat file graph.")
-            graph = FlatFileGraph(output_dir=args.output_dir)
-            graph.connect()
+        if not graph.connect():
+            raise Neo4jUnavailable(args.neo4j_uri)
 
     graph.setup_constraints()
     return graph
+
+
+def _is_measured_uri(uri: str) -> bool:
+    """The measured (frozen) graph lives on bolt port 7687 (capstone-neo4j)."""
+    from urllib.parse import urlparse
+    try:
+        return (urlparse(uri).port or 7687) == 7687
+    except ValueError:
+        return True
+
+
+def check_run_allowed(args, meeting_ids) -> None:
+    """Guards that keep a CLI run away from the frozen graph's numbers.
+
+    - Output never goes to output/ (or any other frozen input): new and
+      reprocessed meetings get their own folder.
+    - Against the measured graph (bolt 7687): no --clear-graph, and none of
+      the 5 frozen meeting ids may be written. Reprocessing them happens on
+      the demo copy only.
+    """
+    from app.backend import config as track_a, guards
+    guards.check_output_path(args.output_dir)
+    if args.no_neo4j:
+        return
+    if _is_measured_uri(args.neo4j_uri):
+        if args.clear_graph:
+            raise SystemExit("[FATAL] --clear-graph refused: the URI is the measured graph "
+                             f"({args.neo4j_uri}).")
+        frozen = sorted(set(m for m in meeting_ids if m) & set(track_a.FROZEN_MEETINGS))
+        if frozen:
+            raise SystemExit(f"[FATAL] {', '.join(frozen)} are frozen meetings and the URI is the "
+                             f"measured graph ({args.neo4j_uri}). Reprocess them on the demo copy.")
 
 
 def main():
@@ -216,9 +260,12 @@ def main():
     # Graph
     parser.add_argument("--no-neo4j", action="store_true",
                         help="Use flat file graph instead of Neo4j")
-    parser.add_argument("--neo4j-uri", default="bolt://localhost:7687")
-    parser.add_argument("--neo4j-user", default="neo4j")
-    parser.add_argument("--neo4j-password", default="password")
+    parser.add_argument("--neo4j-uri", default=os.getenv("NEO4J_URI", "bolt://localhost:7687"))
+    parser.add_argument("--neo4j-user", default=os.getenv("NEO4J_USER", "neo4j"))
+    # Deprecated: set NEO4J_PASSWORD in .env or the environment; an argument
+    # shows in the process list.
+    parser.add_argument("--neo4j-password", default=os.getenv("NEO4J_PASSWORD", "capstone123"),
+                        help=argparse.SUPPRESS)
 
     # Speaker naming. Diarization emits anonymous SPEAKER_n labels, which
     # the extractor otherwise turns into PERSON entities — 43% of triples
@@ -243,12 +290,20 @@ def main():
     parser.add_argument("--overlap", type=int, default=5)
 
     # Output
-    parser.add_argument("--output-dir", default="./output",
-                        help="Directory for output files")
+    # output/ holds the frozen graph's triples, coverage and adherence files
+    # (the paper numbers); a run never writes there. Default: a fresh folder.
+    parser.add_argument("--output-dir", default=None,
+                        help="Directory for output files (default: "
+                             "results/track_a/cli_runs/<UTC time>/; never output/)")
     parser.add_argument("--clear-graph", action="store_true",
-                        help="Clear the graph before processing")
+                        help="Clear the graph before processing (refused on the measured graph)")
 
     args = parser.parse_args()
+    if args.output_dir is None:
+        from datetime import datetime, timezone
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        args.output_dir = os.path.join("results", "track_a", "cli_runs", stamp)
+    check_run_allowed(args, args.meeting_id or [])
     os.makedirs(args.output_dir, exist_ok=True)
 
     # Rosters feed two things: the closed set for speaker naming, and the
@@ -293,6 +348,8 @@ def main():
     for filepath, mid in zip(args.input, meeting_ids):
         # Parse transcript
         transcript = parse_transcript(filepath, meeting_id=mid or "")
+        # The id may come from the file name; check it before anything is written.
+        check_run_allowed(args, [transcript.meeting_id])
         if not transcript.utterances:
             print(f"[WARN] No utterances found in {filepath}. Skipping.")
             continue

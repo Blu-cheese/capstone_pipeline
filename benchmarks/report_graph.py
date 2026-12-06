@@ -2,8 +2,15 @@
 """
 Knowledge-graph benchmark and verification. Run from capstone_pipeline:
 
-    venv/bin/python benchmarks/report_graph.py --neo4j-password capstone123
+    venv/bin/python benchmarks/report_graph.py
     venv/bin/python benchmarks/report_graph.py --offline   # no Neo4j needed
+
+The connection comes from NEO4J_URI / NEO4J_USER / NEO4J_PASSWORD in the
+environment or capstone_pipeline/.env. Don't pass the password as an
+argument: it would show in the process list.
+
+Only the 5 frozen meetings are read (MEETINGS below), so a sixth meeting in
+the same database cannot move these numbers or checks.
 
 Prints the numbers behind the §9.1 deliverable and re-checks, from the live
 graph, every property the Aug 30 fixes were supposed to establish. Each check
@@ -16,6 +23,7 @@ run on a fresh clone with no database.
 
 import argparse
 import json
+import os
 import sys
 from collections import Counter
 from pathlib import Path
@@ -52,25 +60,29 @@ def load_offline():
     return rels
 
 
-def load_neo4j(uri, user, password):
-    from neo4j import GraphDatabase
+def load_neo4j(uri, user, password, meetings=None):
+    """Read the frozen meetings' edges in a READ session."""
+    from neo4j import GraphDatabase, READ_ACCESS
     drv = GraphDatabase.driver(uri, auth=(user, password))
-    with drv.session() as s:
-        rows = s.run("""
+    with drv.session(default_access_mode=READ_ACCESS) as s:
+        rows = s.execute_read(lambda tx: tx.run("""
             MATCH (a:Entity)-[r:RELATION]->(b:Entity)
+            WHERE r.source_meeting IN $ms
             RETURN a.name AS subject, a.type AS subject_type,
                    r.type AS relation, b.name AS object, b.type AS object_type,
                    r.source_meeting AS source_meeting, r.confidence AS confidence
-        """).data()
+        """, ms=list(MEETINGS if meetings is None else meetings)).data())
     drv.close()
     return rows
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--neo4j-uri", default="bolt://localhost:7687")
-    ap.add_argument("--neo4j-user", default="neo4j")
-    ap.add_argument("--neo4j-password", default="capstone123")
+    ap.add_argument("--neo4j-uri", default=os.getenv("NEO4J_URI", "bolt://localhost:7687"))
+    ap.add_argument("--neo4j-user", default=os.getenv("NEO4J_USER", "neo4j"))
+    # Deprecated: set NEO4J_PASSWORD in the environment or .env instead.
+    ap.add_argument("--neo4j-password", default=os.getenv("NEO4J_PASSWORD", "capstone123"),
+                    help=argparse.SUPPRESS)
     ap.add_argument("--offline", action="store_true",
                     help="Read output/triples_*.json instead of Neo4j")
     args = ap.parse_args()
@@ -144,7 +156,7 @@ def main():
     roster_path = REPO / "data" / "rosters.json"
     if roster_path.exists():
         rosters = json.loads(roster_path.read_text(encoding="utf-8"))
-        everyone = sorted({n for v in rosters.values() for n in v})
+        everyone = sorted({n for m in MEETINGS for n in rosters.get(m, [])})
         present = [n for n in everyone if n in entities]
         check("every roster attendee exists as a node",
               len(present) == len(everyone),

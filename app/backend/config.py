@@ -4,14 +4,46 @@ writes is named here, so nothing else hardcodes a path.
 """
 import os
 from pathlib import Path
+from urllib.parse import urlparse
+
+from utils.env import load_env
+
+load_env()   # capstone_pipeline/.env; real environment variables still win
 
 REPO = Path(__file__).resolve().parents[2]          # capstone_pipeline/
 RESULTS = REPO / "results" / "track_a"
 
-# --- Neo4j (container capstone-neo4j; password as in PIPELINE_FIXES_AUG30.md)
-NEO4J_URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
+# --- Which graph is live (TRACK_A_UI_FINAL.md decision 2). "measured" is the
+# frozen graph the paper cites (container capstone-neo4j, bolt 7687). "demo copy"
+# is a second container restored from a dump (capstone-neo4j-demo, bolt 7688),
+# the only place reprocessed or uploaded meetings may be written. One .env line
+# switches: TRACK_A_GRAPH=demo (anything else, or unset, means measured).
+GRAPHS = {
+    "measured": {"name": "measured", "uri": "bolt://localhost:7687", "container": "capstone-neo4j"},
+    "demo": {"name": "demo copy", "uri": "bolt://localhost:7688", "container": "capstone-neo4j-demo"},
+}
+MEASURED_BOLT_PORT = 7687
+_GRAPH_KEY = "demo" if os.getenv("TRACK_A_GRAPH", "measured").strip().lower() in ("demo", "demo copy") else "measured"
+GRAPH_NAME = GRAPHS[_GRAPH_KEY]["name"]
+
+# --- Neo4j. The password is read from the environment / .env, never passed on a
+# command line (Adithya, run 1 Phase 0). NEO4J_URI, if set, overrides the graph's URI.
+NEO4J_URI = os.getenv("NEO4J_URI", GRAPHS[_GRAPH_KEY]["uri"])
 NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
 NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "capstone123")
+
+
+def is_measured_graph(uri: str = None, name: str = None) -> bool:
+    """True if writes could reach the measured graph: the name says "measured",
+    or the URI points at the measured container's bolt port. Both must say
+    "demo copy" before a frozen meeting id may be replaced."""
+    uri = NEO4J_URI if uri is None else uri
+    name = GRAPH_NAME if name is None else name
+    try:
+        port = urlparse(uri).port or 7687
+    except ValueError:
+        return True
+    return name != "demo copy" or port == MEASURED_BOLT_PORT
 
 # --- Frozen graph (TRACK_A_UI_SPEC.md §0)
 FROZEN_STATS = RESULTS / "graph_stats_frozen.json"
@@ -28,6 +60,12 @@ MEETING_DATES = REPO / "data" / "meeting_dates.json"
 ADHERENCE = REPO / "output" / "adherence_constrained.json"
 COVERAGE = REPO / "output" / "coverage.json"
 SPEAKER_MAPS = RESULTS / "speaker_maps.json"         # derived once from the triples' window_text
+
+# --- New and reprocessed meetings: their own folder each, never output/.
+# Nothing the frozen numbers come from (output/, data/rosters.json,
+# data/meeting_dates.json, speaker_maps.json) is written for them.
+MEETINGS_DIR = RESULTS / "meetings"                  # meetings/<meeting_id>/...
+FROZEN_OUTPUT_PATHS = [TRIPLES_DIR, TRANSCRIPTS_DIR, ROSTERS, MEETING_DATES, SPEAKER_MAPS, FROZEN_STATS]
 
 # --- Windowing: must match the run that built the frozen graph
 WINDOW_SIZE = 15
