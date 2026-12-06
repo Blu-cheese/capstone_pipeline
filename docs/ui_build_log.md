@@ -131,3 +131,22 @@ Screen by screen against section 3; screenshots of every screen and state in `do
 - Graph: entity types are checkboxes with counts (the spec says a dropdown); "Show source transcript chunks" sits in the node panel, per entity.
 - Ask: each meeting's lines are grouped rows inside one answer card rather than one card per meeting.
 - The audio player and recent questions are Phase 5.
+
+## Phase 5: extras (2026-12-06), done
+
+- **Audio player** (`32e69dc`): on the Meeting view when the meeting has audio on this machine (`GET /meetings/{id}/audio`, range requests work, 206; 404 for an unknown meeting). Clicking a transcript turn plays from that turn. A reprocessed frozen meeting falls back to the frozen MP3 (same transcript, same timings).
+- **Recent questions** (see the commit after `32e69dc`): the last 8 Ask questions in the side panel, kept in this browser's localStorage only (reads and writes wrapped in try/catch), click to reuse, "clear".
+- **Search on the Meetings screen:** already there before this run (meeting, date and speaker search); skipped, as the phase says.
+
+## Phase 6: report (2026-12-06), done
+
+Final run on `ui-complete` at `4dd6166`, one suite at a time: every safe suite passed (the table is in `docs/ui_build_report.md`); frontend typecheck and build pass; `export_frozen_stats --check` 362 / 469, 8/8, per meeting 47 / 96 / 132 / 104 / 90; `report_graph.py` 8 passed, 362 / 469; label files unchanged. Memory pressure 1 to 2, never red.
+
+Two late fixes, found while writing the risks, both tested:
+
+- **Decision:** `GET /jobs/current` returns the active job, or one that ended in the last 30 minutes, else nothing. Otherwise today's failed `broken_demo` test job (left in the gitignored `results/track_a/jobs/`; no deletions in this run) would have shown in the tracker and table during the demo. `test_jobs` 92 passed (2 new checks), `test_api` 25 passed.
+- **Decision:** Vite listens on `127.0.0.1` (`server.host`). It had bound only `[::1]`, so `DEMO.md`'s `http://127.0.0.1:5173` would not have connected. Checked: `127.0.0.1:5173` answers 200; typecheck and build pass.
+
+Servers I started were stopped (the :8001 backend and Vite). Adithya's :8000 backend (pid 29766) was never touched and is still on the Dec 4 code; it needs a restart from `ui-complete` before the new UI is used (report, risk 1).
+
+Report: `docs/ui_build_report.md`. Run 1 stops here.

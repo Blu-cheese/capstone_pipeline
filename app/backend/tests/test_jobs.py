@@ -221,6 +221,9 @@ def test_cancel_while_waiting():
           j["status"])
     check("nothing extracted or written", f.calls["extractor"] == 0 and f.calls["write"] == 0)
     check("cancelling again: 409", c.post(f"/jobs/{jid}/cancel").status_code == 409)
+    check("/jobs/current still shows a job that just ended", (c.get("/jobs/current").json()["job"] or {}).get("job_id") == jid)
+    jobs._runner.get(jid).finished_at -= 3600
+    check("/jobs/current hides a job that ended over 30 minutes ago", c.get("/jobs/current").json()["job"] is None)
     r = _upload(c, meeting_id="after_cancel")
     check("a new upload is accepted after cancel", r.status_code == 202, r.text[:200])
     c.post(f"/jobs/{r.json()['job_id']}/cancel")

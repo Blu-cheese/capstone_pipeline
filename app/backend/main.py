@@ -109,10 +109,20 @@ async def meeting_upload(file: UploadFile = File(...), meeting_id: str = Form(..
     return job.to_dict()
 
 
+JOB_SHOWN_AFTER_END_S = 30 * 60
+
+
 @app.get("/jobs/current")
 def job_current():
+    """The active job, else one that ended in the last 30 minutes, else none: an
+    old failed test job must not sit in the tracker during a demo."""
+    import time
     r = jobs.runner()
-    j = r.active() or next(iter(r.recent(1)), None)
+    j = r.active()
+    if j is None:
+        last = next(iter(r.recent(1)), None)
+        if last is not None and last.finished_at and time.time() - last.finished_at < JOB_SHOWN_AFTER_END_S:
+            j = last
     return {"job": j.to_dict() if j else None}
 
 
