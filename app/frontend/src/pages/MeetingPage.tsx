@@ -29,6 +29,12 @@ export function MeetingPage() {
   const [errorTypes, setErrorTypes] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState<Record<string, { ok: boolean; text: string }>>({});
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Clicking a turn also moves the audio to it (when this meeting has audio).
+  const seek = (seconds: number) => {
+    const a = audioRef.current;
+    if (a) { a.currentTime = Math.max(0, seconds - 0.3); }
+  };
   const triRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -139,6 +145,13 @@ export function MeetingPage() {
       </div>
 
       {status === "empty" && <div className="banner">The graph is empty: this transcript is on disk, but its triples are not in Neo4j.</div>}
+      {data.has_audio && (
+        <section className="card pad row" style={{ gap: 12 }} aria-label="Meeting audio">
+          <span className="small" style={{ fontWeight: 600 }}>Audio</span>
+          <audio ref={audioRef} controls preload="metadata" src={api.audioUrl(data.meeting_id)} style={{ flex: "1 1 320px" }} />
+          <span className="xsmall muted">Click a turn in the transcript to play from there.</span>
+        </section>
+      )}
       {options?.demo_mode && (
         <div className="banner warnbox" role="status">
           Demo mode: clicks go to the demo labels file. The 30 measured labels are locked.
@@ -184,7 +197,7 @@ export function MeetingPage() {
               return (
                 <div key={u.index} data-utt={u.index}
                      className={`turn ${inChunk ? "hl" : ""} ${srcUtt === u.index ? "src" : ""}`}
-                     onClick={() => { setSelected(null); setFocusUtt(u.index); setChunkFilter(u.chunk_ids[0] ?? null); }}>
+                     onClick={() => { setSelected(null); setFocusUtt(u.index); setChunkFilter(u.chunk_ids[0] ?? null); seek(u.start); }}>
                   <div className="ts">{u.timestamp}</div>
                   <div className="stack grow" style={{ gap: 2 }}>
                     <div className="who">{u.speaker}</div>
