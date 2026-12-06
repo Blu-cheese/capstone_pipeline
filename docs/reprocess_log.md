@@ -140,3 +140,10 @@ Status: done.
 - **Entity dates on the measured graph:** first_meeting / last_meeting agree with the relations for all 362 entities (0 off), so step 5's repair rule is the measured graph's own meaning.
 - **Every suite on the measured setup:** backend `test_parser_checks` 39, `test_frozen_stats` 16, `test_guards` 61, `test_jobs` 94 (92 + 2 new), `test_labels` 29, `test_api` 25, `test_ask` 46 (11 of 12 functions; the live write probe skipped, as before); pipeline `test_parsers` 39, `test_pipeline_fixes` 87, `test_labeller` 59, `test_track_a_guards` 54 (53 + its voice check now also covers script 06), `test_harness` 16, `test_conditions` 116, `test_final_packet` 120, `test_fkd` 59. 0 failures.
 - **Fix found by the screenshot:** the tracker showed the meeting_005 reprocess job (run on the demo copy) while the app was on the measured graph: `/jobs/current` showed any job that ended in the last 30 minutes, whichever graph it ran on. `Runner.recent()` now takes the graph, and `/jobs/current` and `/meetings` only show jobs run on the live graph (the job record already stored it). 2 new checks in `test_jobs`. After a restart: `/jobs/current` null on measured; `/meetings` lists only the two run 1 `broken_demo` jobs (measured).
+
+## Step 9: DEMO.md and the report
+
+Status: done.
+
+- `docs/DEMO.md` rewritten for the demo copy: the two graphs and the rules (one at a time; the demo container started by hand, no restart policy; the main one always stopped with `docker stop -t 60 capstone-neo4j`), switching both ways, the demo-day start order with the reset, the reset script, the live upload of meeting_006 (the .srt, a date after 28 Feb, the attendees, the expected speaker mapping with a line per voice), the broken file, labelling on meeting_002, the demo copy's Ask expectations, known limits, troubleshooting, shut down. Checked against the code: the "demo copy" badge (no separate banner: the Meeting view's "Demo mode" banner is the labels file), 006's 4 extraction windows.
+- `docs/reprocess_report.md`: the summary for checklist item 7.
