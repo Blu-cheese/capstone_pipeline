@@ -1,0 +1,45 @@
+{
+  "meeting_id": "meeting_003",
+  "date": "2026-01-27",
+  "model": "gemini-2.5-flash-lite",
+  "attendees": [
+    "Jayashree",
+    "Keshavan",
+    "Kumar",
+    "Priya"
+  ],
+  "graph": "demo copy",
+  "job_id": "4794f2cbe22a",
+  "written_at": "2026-12-06T18:06:29+00:00",
+  "transcript_file": "transcript.srt",
+  "replaced": false,
+  "kind": "transcript",
+  "speaker_map": {
+    "SPEAKER_0": "Jayashree",
+    "SPEAKER_1": "Keshavan",
+    "SPEAKER_2": "Priya",
+    "SPEAKER_3": "Kumar"
+  },
+  "result": {
+    "written": true,
+    "relations": 133,
+    "chunks": 14,
+    "cited_links": 133,
+    "triples": 133
+  },
+  "coverage": {
+    "windows_total": 14,
+    "windows_extracted": 14,
+    "windows_failed": 0,
+    "windows_empty": 0,
+    "coverage_pct": 100.0
+  },
+  "stage_elapsed_s": {
+    "diarize": null,
+    "parse": 0.0,
+    "confirm_speakers": 2.0,
+    "extract": 40.8,
+    "resolve": 0.0,
+    "write": null
+  }
+}
