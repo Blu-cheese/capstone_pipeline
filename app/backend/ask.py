@@ -87,7 +87,7 @@ Then, for EACH meeting listed under "Meetings searched", in that order, return o
 - "meeting": the meeting id.
 - "notes": quote, in double quotes and exactly as written, the few words (at most 12) in THIS meeting's material that name the asked subject, another name for it, or a part of it. Write "none" if no words in this meeting's material name it. Words that only match the kind of fact asked for (a price, a date, a budget, a deadline, a person, a room) do not count: a price of something else is not a price of the subject.
 - "on_subject": true only if "notes" quotes such words.
-- "statements": only if on_subject is true, the lines that answer the question from this meeting's material, at most 8, the most informative first; otherwise an empty list.
+- "statements": only if on_subject is true, the lines that answer the question from this meeting's material, at most 5 (at most 20 across all meetings), the most informative first; otherwise an empty list.
 
 RULES for statements:
 1. Use only the provided material. Never use outside knowledge and never guess.

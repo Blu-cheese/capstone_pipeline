@@ -146,9 +146,11 @@ SIMILARITY_FLOOR = 0.30
 ASK_TOP_K_PER_MEETING = 3
 ASK_TOP_K_OVERALL = 8
 # Seconds. Topic check, Cypher and retrieval run in parallel from the start;
-# the answer call follows. Worst case about 9 + 10 = 19 s. llm_call bounds each
+# the answer call follows. Worst case about 9 + 12 = 21 s. llm_call bounds each
 # HTTP call to Gemini inside the Cypher stage (generate, repair, broaden).
-ASK_TIMEOUTS_S = {"topic": 6, "cypher": 9, "retrieval": 8, "answer": 10, "llm_call": 6}
+# answer was 10 s until the bank's broad person questions ("What did Jaishree
+# approve?") timed out at 10-11 s (results/track_a/panel_bank/after_v4.json).
+ASK_TIMEOUTS_S = {"topic": 6, "cypher": 9, "retrieval": 8, "answer": 12, "llm_call": 6}
 # Names as speech recognition wrote them -> the merged names the graph and the
 # speaker maps use (run 3: the transcripts have Pawan, Jaishree, Jai Sri, Mira;
 # the graph has "Qumar" for Kumar and "Dr. Tetna" for Chetana). Applied to the
