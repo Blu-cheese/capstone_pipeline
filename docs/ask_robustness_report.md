@@ -100,6 +100,8 @@ Each rewording got 003 and 005 out (the model itself said "none"; the amount rul
 
 The story runs 12 → 14 weeks and December 8 → December 22 (001), then the new deadline (002), then the board's change restated in 003, 004 and 005. meeting_006's script ends on whether the December 22nd deadline still holds ("It holds."), so P18 should gain a sixth meeting after the live upload (expected, not checked). `docs/DEMO.md`'s Ask section is updated to this.
 
+**Later (run 4, Dec 8): not quite identical every time.** 12 runs on the demo copy, same code. 11 gave these 11 lines. One browser run got a slightly different Cypher query (54 rows, not 52) and 16 lines: same story, all 5 meetings, every line cited. Details in `docs/freeze_log.md`, step 4.
+
 ## The 10 answers I'm least sure of (for Adithya to read; not judged here)
 
 Ranked by stated signals only (lines kept where none were expected, the gate overruling the model, evidence that only quotes a figure, speaker questions in the reprocessed meetings, vague questions with many lines, big changes in which meetings answered). Full data: `results/track_a/panel_bank/compare.json` → `least_sure`.

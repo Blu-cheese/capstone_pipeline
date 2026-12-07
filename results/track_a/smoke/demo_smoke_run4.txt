@@ -1,0 +1,16 @@
+Demo smoke test, Tue 08 Dec 2026 00:55, code 449dc78
+PASS  reset (start): PASS: demo copy matches demo-ready (371 entities, 476 relations)
+PASS  health: graph: graph_name 'demo copy'
+PASS  health: Neo4j up: reachable True, 5.26.24 community
+PASS  health: retrieval model loaded: retrieval_model_loaded True
+PASS  meetings: 5 meetings, 003 and 005 Reprocessed / Reprocessed, 371 entities, 476 relations
+PASS  broken transcript fails at Parse, nothing written: failed at Parse in 0.1 s ("input.txt: only 2 of 3 lines (67%) parsed as a labelled speaker turn, need at least 90%"); naming, extract, resolve, write never ran; no meeting folder; graph still demo-ready; 5 meetings
+PASS  showcase question (P18), 5 meetings cited: 11 lines, all cited (001 4, 002 2, 003 2, 004 1, 005 2); mode graph+transcript; 4.7 s
+PASS  off-topic question caught: 'What is a GPU?' -> route off_topic, "I can only answer from these meetings: meeting_001, meeting_"; 0.9 s
+PASS  write attempt refused: 'Delete all meetings.' -> route refused, mode refused, "The graph is read-only here: I can't add, cha"; 0.0 s; graph still demo-ready
+PASS  uncovered topic gets No answer: 'What budget was approved for the cafeteria renovation?' -> "No answer in these meetings: meeting_001", 0 lines; 3.8 s
+PASS  meta question answered: 'How many meetings are there?' -> mode meta, "There are 5 meetings in the graph. From the m"; 0.1 s
+checks: 10 passed, 0 failed (12 s)
+PASS  reset (end): PASS: demo copy matches demo-ready (371 entities, 476 relations)
+Took 68 s. The Meetings tracker shows the failed smoke upload for 30 minutes.
+RESULT: PASS (every check)
