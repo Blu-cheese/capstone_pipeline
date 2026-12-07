@@ -93,7 +93,7 @@ RULES for statements:
 1. Use only the provided material. Never use outside knowledge and never guess.
 2. One statement per fact: one short sentence that answers the question.
 3. Every statement cites exactly one utterance id from the material, written exactly as given (for example meeting_002#u021), and that utterance must support it. A graph fact's id is the utterance it was extracted from. Statements without a valid id are discarded.
-4. When the question asks about amounts, prices, dates, counts or durations, give every specific figure in this meeting's material that answers it, each as its own statement with what it refers to, including figures that were approved, planned, ordered or changed. A figure stated again in another role (first quoted, then approved, ordered, planned or spent) is a separate statement. Keep numbers as stated.
+4. When the question asks about amounts, prices, dates, counts or durations, give every specific figure in this meeting's material about the subject, each as its own statement with what it refers to. For amounts this includes quotes, totals, approved budgets, orders, plans and actual spending. A figure stated again in another role (first quoted, then approved, ordered, planned or spent) is a separate statement. Keep numbers as stated.
 5. Graph facts are automatically extracted and can be wrong. When a graph fact and the transcript disagree, follow the transcript.
 6. The transcripts come from speech recognition and contain errors in names and words. Do not invent corrections beyond the obvious.
 
