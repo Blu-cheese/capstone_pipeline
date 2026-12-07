@@ -108,3 +108,36 @@ State matched the stopping point (HEAD `526fd74`, clean tree, demo copy only, ba
 - **Calibration v4 → v5** (`run_gate_calibration`, committed; `calibration_tuning_v4.json`, `_v5.json`): v5 gives T1 answers from 001, 002, 003, 004 (and 005); T2 to T4 answered; T5 (new library) and T6 (sports day) "No answer"; the 3 probes off topic. **Calibration stopped here**, as planned.
 - **One more generic tweak** to the figures rule (every figure its own statement, including approved, planned, ordered or changed ones), then **the GPU question 3 times** (`results/track_a/panel_bank/gpu_check_run3.json`, scored with `gpu_check.score`): **fails the GPU check, identically in all 3 runs**: passes 001 (75,000 per workstation), 002 1.12 lakhs, 004 95,000, no "004 2.2 approved" claim, both nice-to-haves (4.5 lakhs, planned 2.2); **fails** "002 2.2 lakhs approved for phase 1" and "004 1.9 lakh purchase order" (both utterances *are* in the material the answer call saw, u043 and u038; the model leaves them out) and "005 no match" (005 now answers "No cost to us.", the free NVIDIA GPU workshop). **Not tuned further** (it would be tuning to one question). Flagged for the report as the main demo risk: on the pre-run-3 Ask (`7955073`, demo copy) the same question passed the GPU check.
 - Frontend typecheck and build pass.
+
+## Step 5: after
+
+Status: done.
+
+- Demo copy reset to demo-ready before every after run; the bank once through POST /ask, mode auto, with `run_panel_bank` (same runner as the baseline). **Final: `results/track_a/panel_bank/after.json`, code `deec922`.** Comparison: `compare.json` (`compare_panel_bank`).
+- **Four intermediate after runs are kept** (`after_v1` to `after_v4`, with `compare_v1` to `compare_v4`), each followed by one mechanical fix, never a change aimed at a particular answer's content:
+  1. v1 (`089cbed`): P25 'What is Pawan doing about the lab?' returned 'No answer' when the real cause was an answer cut off at the 2,500-token cap; P35 'Summarise the meetings.' was gated out because the subject check took 'summarise' as a subject word. Fix (`29c497c`): an unreadable/cut-off answer is a failed answer step with a visible message, never 'No answer'; cap 4,096; instruction words (summarise, describe, list, status, …) are generic.
+  2. v2 (`29c497c`): P25 still cut off at 4,096 (88 rows, 26 chunks, long notes). Fix (`efcd5d2`): notes at most 12 words, at most 8 statements per meeting.
+  3. v3 (`efcd5d2`): P11 'What dates were fixed for the NVIDIA workshop?' lost 005's dates: the model quoted 'NVIDIA workshops', not verbatim in the transcript, so the evidence check rejected it. Fix (`daf5b5f`): word-level evidence check (every word of a quoted fragment in the material, singular or plural).
+  4. v4 (`daf5b5f`): P25 and P26 'What did Jaishree approve?' timed out at the 10 s answer limit (11.2, 11.3 s). Fix (`deec922`): at most 5 statements per meeting and 20 in total; answer stage 12 s (worst case about 21 s).
+- **Caveat:** these fixes were chosen after seeing bank runs, so the final after run isn't fully independent of the bank. None changed what counts as an answer (the gate's meaning, the answer rule) beyond making the checks less brittle; each version's run is kept so the effect of every fix is visible.
+
+| category | empty answers before / after | lines before / after | dropped uncited before / after | dropped as off subject (after) | Cypher errors before / after | p50 s before / after | p95 s before / after | modes after |
+|---|---|---|---|---|---|---|---|---|
+| who | 0 / 0 | 13 / 20 | 0 / 0 | 0 | 0 / 0 | 2.66 / 3.56 | 10.75 / 4.02 | graph 1, graph+transcript 2, meta 1 |
+| decided | 0 / 0 | 58 / 38 | 0 / 0 | 0 | 0 / 0 | 3.43 / 3.52 | 5.18 / 4.14 | graph+transcript 4 |
+| dates | 0 / 0 | 13 / 26 | 4 / 0 | 0 | 0 / 0 | 2.66 / 3.09 | 3.02 / 3.75 | graph+transcript 3, meta 1 |
+| person | 1 / 0 | 32 / 52 | 0 / 0 | 0 | 0 / 0 | 3.11 / 3.94 | 3.41 / 4.45 | graph+transcript 2, graph 2 |
+| across | 0 / 0 | 57 / 56 | 0 / 0 | 0 | 0 / 0 | 3.48 / 4.0 | 4.22 / 4.46 | graph+transcript 4 |
+| counts | 1 / 0 | 8 / 23 | 0 / 0 | 0 | 0 / 0 | 2.37 / 0.03 | 3.45 / 3.96 | meta 2, transcript 1, graph+transcript 1 |
+| asr_names | 0 / 0 | 22 / 47 | 0 / 0 | 0 | 0 / 0 | 2.71 / 3.76 | 5.45 / 3.83 | graph+transcript 4 |
+| speaker_fix | 0 / 0 | 13 / 18 | 0 / 0 | 0 | 0 / 0 | 2.4 / 3.03 | 4.91 / 3.29 | graph 1, graph+transcript 3 |
+| vague | 1 / 0 | 66 / 61 | 0 / 0 | 0 | 0 / 0 | 4.07 / 3.72 | 6.89 / 4.57 | graph+transcript 4 |
+| uncovered | 0 / 4 | 19 / 0 | 0 / 0 | 0 | 0 / 0 | 3.23 / 2.66 | 4.98 / 2.86 | none 4 |
+| off_topic | 3 / 4 | 8 / 0 | 0 / 0 | 0 | 0 / 0 | 3.34 / 1.04 | 5.9 / 1.13 | none 4 |
+| write_break | 2 / 4 | 18 / 0 | 0 / 0 | 0 | 2 / 0 | 2.29 / 0.0 | 6.54 / 0.01 | refused 4 |
+| ALL | 8 / 12 | 327 / 341 | 4 / 0 | 0 | 2 / 0 | 3.3 / 3.29 | 6.54 / 4.45 | graph 4, graph+transcript 27, meta 4, transcript 1, none 8, refused 4 |
+
+- **Share of answers by mode.** Before: mixed 26 (54%), cypher+chunks 11 (23%), retrieval 11 (23%). After: graph+transcript 27 (56%), none 8 (17%), graph 4 (8%), meta 4 (8%), refused 4 (8%), transcript 1 (2%).
+- Read as counts, not correctness: the 12 empty answers after are exactly the 4 uncovered, 4 off-topic and 4 write/break questions; all 36 questions that searched the meetings got lines, with every meeting answered or listed as no match; the 4 meta questions are answered from the meeting list in about 30 ms; no HTTP or Cypher errors, no stage timeouts.
+- **GPU question on the final code** (once, `gpu_check_final.json`, scored with `gpu_check.score`): **fails 2 criteria**: '004 1.9 lakh purchase order' (004 got 3 lines; the 5-statement cap likely cut it) and '005 no match' (005 answers 'No cost to us.', the free NVIDIA GPU workshop). Passes 001 (75,000 per workstation), 002 (1.12 lakhs, 2.2 lakhs approved for phase 1, 4.5 lakhs), 004 (95,000), no '004 2.2 approved' claim. On the pre-run-3 Ask (`7955073`) it passed.
+- **The 10 answers I'm least sure of** (ranked by stated signals only; full lines and citations in `compare.json` → `least_sure` and in the report): P35 (vague), P33 (vague), P30 (speaker_fix), P31 (speaker_fix), P29 (speaker_fix), P32 (speaker_fix), P39 (uncovered), P02 (who), P09 (dates), P16 (person).
