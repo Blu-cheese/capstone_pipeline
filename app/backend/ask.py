@@ -153,7 +153,7 @@ def default_deps() -> AskDeps:
     def llm(system, user):
         config.llm_guard("answer")
         return query_mod.call_llm(
-            system, user, model=config.LLM_MODEL, max_tokens=2500, temperature=config.ANSWER_TEMPERATURE,
+            system, user, model=config.LLM_MODEL, max_tokens=4096, temperature=config.ANSWER_TEMPERATURE,
             timeout=t["answer"], max_retries=2,
             response_format={"type": "json_schema",
                              "json_schema": {"name": "cited_answer", "strict": True, "schema": ANSWER_SCHEMA}})
@@ -308,9 +308,11 @@ def _render_by_meeting(scope: List[str], cited: List[Tuple[Dict, List[meetings.T
     return "\n".join(out).rstrip(), owners, norm
 
 
-def _parse_answer(text: str) -> List[Dict]:
-    """The model's per-meeting objects ({"meetings": [...]}). Any other shape
-    gives nothing, so no line can skip the relevance gate."""
+def _parse_answer(text: str) -> Optional[List[Dict]]:
+    """The model's per-meeting objects ({"meetings": [...]}), or None when the
+    reply can't be read (cut off at the token limit, or another shape): the
+    caller reports a failed answer step, never "No answer". Nothing can skip
+    the relevance gate."""
     try:
         data = json.loads(text)
     except (json.JSONDecodeError, TypeError):
@@ -319,11 +321,9 @@ def _parse_answer(text: str) -> List[Dict]:
             data = json.loads(text[a:b + 1]) if a >= 0 and b > a else {}
         except json.JSONDecodeError:
             data = {}
-    if not isinstance(data, dict):
-        return []
-    if isinstance(data.get("meetings"), list):
-        return [x for x in data["meetings"] if isinstance(x, dict)]
-    return []
+    if not isinstance(data, dict) or not isinstance(data.get("meetings"), list):
+        return None
+    return [x for x in data["meetings"] if isinstance(x, dict)]
 
 
 # ------------------------------------------------------------ relevance gate
@@ -340,7 +340,9 @@ def _norm(text: str) -> str:
 _GENERIC = set("""budget budgets cost costs price prices amount amounts money lakh lakhs rupee rupees deadline
 deadlines date dates time day days lab labs website websites plan plans decision decisions decided meeting meetings
 thing things item items new old the and for with about what who when where how much many any this that these
-those from into was were are has have had will would should could""".split())
+those from into was were are has have had will would should could
+summarise summarize summary overview describe explain tell list show give update status happening going know
+latest everything anything something""".split())
 
 
 def _stem(w: str) -> str:
@@ -574,8 +576,12 @@ def ask(question: str, meeting_ids: Optional[List[str]] = None, mode: str = "aut
         timing["answer_ms"] = int(1000 * (time.time() - ta))
         answer_status = st
         resp["stages"]["answer"] = {"status": st, "error": err}
+        parsed = _parse_answer(raw) if st == "ok" else None
+        if st == "ok" and parsed is None:
+            st = answer_status = "error"
+            err = "the answer couldn't be read (cut off or malformed)"
+            resp["stages"]["answer"] = {"status": st, "error": err}
         if st == "ok":
-            parsed = _parse_answer(raw)
             try:
                 resp["answer"]["asked_subject"] = json.loads(raw).get("asked_subject")
             except (json.JSONDecodeError, TypeError, AttributeError):
@@ -609,7 +615,8 @@ def ask(question: str, meeting_ids: Optional[List[str]] = None, mode: str = "aut
                     lines_out[m_id].append({"text": text, "source": "graph" if ref in row_refs else "transcript",
                                             "citation": _citation(m_id, int(mm.group(2)), allowed[ref])})
         else:
-            resp["message"] = (f"The answer step {'timed out after %d s' % to['answer'] if st == 'timeout' else 'failed'}. "
+            resp["message"] = (f"The answer step {'timed out after %d s' % to['answer'] if st == 'timeout' else 'failed'}"
+                               f"{' (' + err + ')' if st == 'error' and err else ''}. "
                                "Nothing was made up; the material found is listed on the right. Ask again.")
 
     # ---- 4. Every meeting in scope: answered or no match, with a reason

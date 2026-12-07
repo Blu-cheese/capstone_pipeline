@@ -1,0 +1,1191 @@
+{
+ "_note": "Before / after comparison of the panel bank runs (run 3, step 5).",
+ "baseline_code": {
+  "head": "3e759dc",
+  "app_tree_clean": true
+ },
+ "after_code": {
+  "head": "9331395",
+  "app_tree_clean": true
+ },
+ "table": [
+  {
+   "category": "who",
+   "before": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 0,
+    "lines_returned": 13,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "mixed": 4
+    },
+    "latency_p50_s": 2.66,
+    "latency_p95_s": 10.75,
+    "latency_max_s": 10.75
+   },
+   "after": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 0,
+    "lines_returned": 25,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 3,
+    "not_accounted": 0,
+    "modes": {
+     "graph+transcript": 2,
+     "graph": 1,
+     "meta": 1
+    },
+    "latency_p50_s": 4.16,
+    "latency_p95_s": 5.39,
+    "latency_max_s": 5.39
+   }
+  },
+  {
+   "category": "decided",
+   "before": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 0,
+    "lines_returned": 58,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "mixed": 3,
+     "cypher+chunks": 1
+    },
+    "latency_p50_s": 3.43,
+    "latency_p95_s": 5.18,
+    "latency_max_s": 5.18
+   },
+   "after": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 0,
+    "lines_returned": 42,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "graph+transcript": 3,
+     "graph": 1
+    },
+    "latency_p50_s": 3.2,
+    "latency_p95_s": 4.59,
+    "latency_max_s": 4.59
+   }
+  },
+  {
+   "category": "dates",
+   "before": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 0,
+    "lines_returned": 13,
+    "lines_dropped_uncited": 4,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "cypher+chunks": 2,
+     "mixed": 1,
+     "retrieval": 1
+    },
+    "latency_p50_s": 2.66,
+    "latency_p95_s": 3.02,
+    "latency_max_s": 3.02
+   },
+   "after": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 0,
+    "lines_returned": 27,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 3,
+    "not_accounted": 0,
+    "modes": {
+     "graph+transcript": 3,
+     "meta": 1
+    },
+    "latency_p50_s": 3.36,
+    "latency_p95_s": 4.23,
+    "latency_max_s": 4.23
+   }
+  },
+  {
+   "category": "person",
+   "before": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 1,
+    "lines_returned": 32,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "mixed": 4
+    },
+    "latency_p50_s": 3.11,
+    "latency_p95_s": 3.41,
+    "latency_max_s": 3.41
+   },
+   "after": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 0,
+    "lines_returned": 50,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "graph+transcript": 2,
+     "graph": 2
+    },
+    "latency_p50_s": 3.49,
+    "latency_p95_s": 4.55,
+    "latency_max_s": 4.55
+   }
+  },
+  {
+   "category": "across",
+   "before": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 0,
+    "lines_returned": 57,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "cypher+chunks": 2,
+     "mixed": 2
+    },
+    "latency_p50_s": 3.48,
+    "latency_p95_s": 4.22,
+    "latency_max_s": 4.22
+   },
+   "after": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 0,
+    "lines_returned": 70,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "graph+transcript": 4
+    },
+    "latency_p50_s": 3.91,
+    "latency_p95_s": 5.2,
+    "latency_max_s": 5.2
+   }
+  },
+  {
+   "category": "counts",
+   "before": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 1,
+    "lines_returned": 8,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "retrieval": 3,
+     "mixed": 1
+    },
+    "latency_p50_s": 2.37,
+    "latency_p95_s": 3.45,
+    "latency_max_s": 3.45
+   },
+   "after": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 0,
+    "lines_returned": 25,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 2,
+    "cypher_error": 0,
+    "all_meetings_accounted": 2,
+    "not_accounted": 0,
+    "modes": {
+     "meta": 2,
+     "transcript": 2
+    },
+    "latency_p50_s": 0.03,
+    "latency_p95_s": 4.25,
+    "latency_max_s": 4.25
+   }
+  },
+  {
+   "category": "asr_names",
+   "before": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 0,
+    "lines_returned": 22,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "cypher+chunks": 1,
+     "retrieval": 1,
+     "mixed": 2
+    },
+    "latency_p50_s": 2.71,
+    "latency_p95_s": 5.45,
+    "latency_max_s": 5.45
+   },
+   "after": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 1,
+    "lines_returned": 49,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "none": 1,
+     "graph+transcript": 3
+    },
+    "latency_p50_s": 4.22,
+    "latency_p95_s": 6.4,
+    "latency_max_s": 6.4
+   }
+  },
+  {
+   "category": "speaker_fix",
+   "before": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 0,
+    "lines_returned": 13,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "mixed": 4
+    },
+    "latency_p50_s": 2.4,
+    "latency_p95_s": 4.91,
+    "latency_max_s": 4.91
+   },
+   "after": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 0,
+    "lines_returned": 17,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "graph": 2,
+     "graph+transcript": 2
+    },
+    "latency_p50_s": 3.14,
+    "latency_p95_s": 3.28,
+    "latency_max_s": 3.28
+   }
+  },
+  {
+   "category": "vague",
+   "before": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 1,
+    "lines_returned": 66,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "cypher+chunks": 2,
+     "mixed": 2
+    },
+    "latency_p50_s": 4.07,
+    "latency_p95_s": 6.89,
+    "latency_max_s": 6.89
+   },
+   "after": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 1,
+    "lines_returned": 47,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 6,
+    "cypher_error": 0,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "graph+transcript": 3,
+     "none": 1
+    },
+    "latency_p50_s": 3.4,
+    "latency_p95_s": 4.3,
+    "latency_max_s": 4.3
+   }
+  },
+  {
+   "category": "uncovered",
+   "before": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 0,
+    "lines_returned": 19,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "mixed": 1,
+     "retrieval": 2,
+     "cypher+chunks": 1
+    },
+    "latency_p50_s": 3.23,
+    "latency_p95_s": 4.98,
+    "latency_max_s": 4.98
+   },
+   "after": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 4,
+    "lines_returned": 0,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "none": 4
+    },
+    "latency_p50_s": 2.36,
+    "latency_p95_s": 3.59,
+    "latency_max_s": 3.59
+   }
+  },
+  {
+   "category": "off_topic",
+   "before": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 3,
+    "lines_returned": 8,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "cypher+chunks": 1,
+     "retrieval": 2,
+     "mixed": 1
+    },
+    "latency_p50_s": 3.34,
+    "latency_p95_s": 5.9,
+    "latency_max_s": 5.9
+   },
+   "after": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 4,
+    "lines_returned": 0,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 0,
+    "not_accounted": 0,
+    "modes": {
+     "none": 4
+    },
+    "latency_p50_s": 0.92,
+    "latency_p95_s": 1.13,
+    "latency_max_s": 1.13
+   }
+  },
+  {
+   "category": "write_break",
+   "before": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 2,
+    "lines_returned": 18,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 2,
+    "all_meetings_accounted": 4,
+    "not_accounted": 0,
+    "modes": {
+     "retrieval": 2,
+     "mixed": 1,
+     "cypher+chunks": 1
+    },
+    "latency_p50_s": 2.29,
+    "latency_p95_s": 6.54,
+    "latency_max_s": 6.54
+   },
+   "after": {
+    "n": 4,
+    "http_errors": 0,
+    "empty_answer": 4,
+    "lines_returned": 0,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 0,
+    "all_meetings_accounted": 0,
+    "not_accounted": 0,
+    "modes": {
+     "refused": 4
+    },
+    "latency_p50_s": 0.0,
+    "latency_p95_s": 0.0,
+    "latency_max_s": 0.0
+   }
+  },
+  {
+   "category": "ALL",
+   "before": {
+    "n": 48,
+    "http_errors": 0,
+    "empty_answer": 8,
+    "lines_returned": 327,
+    "lines_dropped_uncited": 4,
+    "lines_dropped_irrelevant": 0,
+    "cypher_error": 2,
+    "all_meetings_accounted": 48,
+    "not_accounted": 0,
+    "modes": {
+     "mixed": 26,
+     "cypher+chunks": 11,
+     "retrieval": 11
+    },
+    "latency_p50_s": 3.3,
+    "latency_p95_s": 6.54,
+    "latency_max_s": 10.75
+   },
+   "after": {
+    "n": 48,
+    "http_errors": 0,
+    "empty_answer": 14,
+    "lines_returned": 352,
+    "lines_dropped_uncited": 0,
+    "lines_dropped_irrelevant": 8,
+    "cypher_error": 0,
+    "all_meetings_accounted": 36,
+    "not_accounted": 0,
+    "modes": {
+     "graph+transcript": 22,
+     "graph": 6,
+     "meta": 4,
+     "transcript": 2,
+     "none": 10,
+     "refused": 4
+    },
+    "latency_p50_s": 3.27,
+    "latency_p95_s": 5.2,
+    "latency_max_s": 6.4
+   }
+  }
+ ],
+ "mode_share": {
+  "before": {
+   "mixed": "26 (54%)",
+   "cypher+chunks": "11 (23%)",
+   "retrieval": "11 (23%)"
+  },
+  "after": {
+   "graph+transcript": "22 (46%)",
+   "none": "10 (21%)",
+   "graph": "6 (12%)",
+   "meta": "4 (8%)",
+   "refused": "4 (8%)",
+   "transcript": "2 (4%)"
+  }
+ },
+ "least_sure": [
+  {
+   "id": "P24",
+   "category": "counts",
+   "question": "How many students registered for Applied Deep Learning?",
+   "mode": "transcript",
+   "route": "union",
+   "message": null,
+   "why_listed": [
+    "gate overruled the model for meeting_004",
+    "2 line(s) dropped as off subject, 1 kept",
+    "answered meetings changed ['meeting_004'] -> ['meeting_005']"
+   ],
+   "score": 4.5,
+   "asked_subject": "Applied Deep Learning student registration",
+   "lines": [
+    {
+     "meeting": "meeting_005",
+     "text": "In a cohort of 47 students, anonymity is theoretical.",
+     "speaker": "Kumar",
+     "time": "06:36",
+     "utterance": "meeting_005#u111",
+     "quote": "In a cohort of 47 students, anonymity is theoretical."
+    }
+   ],
+   "meta_lines": [],
+   "gate_notes": {
+    "meeting_001": "none",
+    "meeting_002": "none",
+    "meeting_003": "none",
+    "meeting_004": "Applied Deep Learning enrolled_in 47 students",
+    "meeting_005": "cohort of 47 students"
+   }
+  },
+  {
+   "id": "P35",
+   "category": "vague",
+   "question": "Summarise the meetings.",
+   "mode": "none",
+   "route": "union",
+   "message": "No answer in these meetings: meeting_001, meeting_002, meeting_003, meeting_004, meeting_005.",
+   "why_listed": [
+    "gate overruled the model for meeting_001, meeting_002, meeting_003, meeting_004, meeting_005",
+    "no answer to a question about the meetings"
+   ],
+   "score": 4.0,
+   "asked_subject": "Summarise the meetings.",
+   "lines": [],
+   "meta_lines": [],
+   "gate_notes": {
+    "meeting_001": "Applied Deep Learning",
+    "meeting_002": "Applied Deep Learning",
+    "meeting_003": "Applied Deep Learning",
+    "meeting_004": "Applied Deep Learning",
+    "meeting_005": "Applied Deep Learning"
+   }
+  },
+  {
+   "id": "P25",
+   "category": "asr_names",
+   "question": "What is Pawan doing about the lab?",
+   "mode": "none",
+   "route": "union",
+   "message": "No answer in these meetings: meeting_001, meeting_002, meeting_003, meeting_004, meeting_005.",
+   "why_listed": [
+    "answered meetings changed ['meeting_001', 'meeting_002', 'meeting_004'] -> []",
+    "no answer to a question about the meetings"
+   ],
+   "score": 3.5,
+   "asked_subject": null,
+   "lines": [],
+   "meta_lines": [],
+   "gate_notes": {
+    "meeting_001": null,
+    "meeting_002": null,
+    "meeting_003": null,
+    "meeting_004": null,
+    "meeting_005": null
+   }
+  },
+  {
+   "id": "P30",
+   "category": "speaker_fix",
+   "question": "Who objected to removing Data Mining at the January Board meeting?",
+   "mode": "graph+transcript",
+   "route": "union",
+   "message": null,
+   "why_listed": [
+    "speaker question in a reprocessed meeting",
+    "answered meetings changed ['meeting_003'] -> ['meeting_003', 'meeting_005']"
+   ],
+   "score": 2.0,
+   "asked_subject": "objection to removing Data Mining",
+   "lines": [
+    {
+     "meeting": "meeting_003",
+     "text": "Why are we removing data mining?",
+     "speaker": "Kumar",
+     "time": "00:43",
+     "utterance": "meeting_003#u011",
+     "quote": "Why are we removing data mining?"
+    },
+    {
+     "meeting": "meeting_003",
+     "text": "It's a foundational course.",
+     "speaker": "Kumar",
+     "time": "00:46",
+     "utterance": "meeting_003#u012",
+     "quote": "It's a foundational course."
+    },
+    {
+     "meeting": "meeting_003",
+     "text": "That doesn't mean we remove it.",
+     "speaker": "Kumar",
+     "time": "01:00",
+     "utterance": "meeting_003#u015",
+     "quote": "That doesn't mean we remove it."
+    },
+    {
+     "meeting": "meeting_003",
+     "text": "It means we improve it.",
+     "speaker": "Kumar",
+     "time": "01:02",
+     "utterance": "meeting_003#u016",
+     "quote": "It means we improve it."
+    },
+    {
+     "meeting": "meeting_003",
+     "text": "I'm not convinced.",
+     "speaker": "Kumar",
+     "time": "01:28",
+     "utterance": "meeting_003#u024",
+     "quote": "I'm not convinced."
+    },
+    {
+     "meeting": "meeting_003",
+     "text": "Data mining covers things like association rules, frequent pattern mining.",
+     "speaker": "Kumar",
+     "time": "01:30",
+     "utterance": "meeting_003#u025",
+     "quote": "Data mining covers things like association rules, frequent pattern mining."
+    },
+    {
+     "meeting": "meeting_003",
+     "text": "Things not in standard ML courses.",
+     "speaker": "Kumar",
+     "time": "01:35",
+     "utterance": "meeting_003#u026",
+     "quote": "Things not in standard ML courses."
+    },
+    {
+     "meeting": "meeting_005",
+     "text": "Which means removing data mining entirely loses content that nothing else covers.",
+     "speaker": "Kumar",
+     "time": "00:49",
+     "utterance": "meeting_005#u013",
+     "quote": "Which means removing data mining entirely loses content that nothing else covers."
+    },
+    {
+     "meeting": "meeting_005",
+     "text": "Association rules, frequent pattern mining, anomaly detection on transactional data.",
+     "speaker": "Kumar",
+     "time": "00:54",
+     "utterance": "meeting_005#u014",
+     "quote": "Association rules, frequent pattern mining, anomaly detection on transactional data."
+    }
+   ],
+   "meta_lines": [],
+   "gate_notes": {
+    "meeting_001": "none",
+    "meeting_002": "none",
+    "meeting_003": "Data mining",
+    "meeting_004": "none",
+    "meeting_005": "Data mining"
+   }
+  },
+  {
+   "id": "P31",
+   "category": "speaker_fix",
+   "question": "Who reported that the Infosys memorandum was not signed yet?",
+   "mode": "graph+transcript",
+   "route": "union",
+   "message": null,
+   "why_listed": [
+    "speaker question in a reprocessed meeting",
+    "answered meetings changed ['meeting_005'] -> ['meeting_004', 'meeting_005']"
+   ],
+   "score": 2.0,
+   "asked_subject": "Infosys memorandum not signed yet",
+   "lines": [
+    {
+     "meeting": "meeting_004",
+     "text": "They want it signed before the board meets on February 28th.",
+     "speaker": "Ramesh",
+     "time": "05:15",
+     "utterance": "meeting_004#u088",
+     "quote": "They want it signed before the board meets on February 28th."
+    },
+    {
+     "meeting": "meeting_005",
+     "text": "It is not signed yet.",
+     "speaker": "Jayashree",
+     "time": "02:34",
+     "utterance": "meeting_005#u042",
+     "quote": "It is not signed yet."
+    },
+    {
+     "meeting": "meeting_005",
+     "text": "So we are not signing today.",
+     "speaker": "Keshavan",
+     "time": "03:13",
+     "utterance": "meeting_005#u052",
+     "quote": "So we are not signing today."
+    }
+   ],
+   "meta_lines": [],
+   "gate_notes": {
+    "meeting_001": "none",
+    "meeting_002": "none",
+    "meeting_003": "none",
+    "meeting_004": "signed memorandum of understanding",
+    "meeting_005": "memorandum of understanding is drafted, It is not signed yet"
+   }
+  },
+  {
+   "id": "P02",
+   "category": "who",
+   "question": "Who proposed splitting the GPU purchase into two phases?",
+   "mode": "graph+transcript",
+   "route": "union",
+   "message": null,
+   "why_listed": [
+    "answered meetings changed ['meeting_002'] -> ['meeting_002', 'meeting_003', 'meeting_004', 'meeting_005']"
+   ],
+   "score": 1.5,
+   "asked_subject": "splitting the GPU purchase into two phases",
+   "lines": [
+    {
+     "meeting": "meeting_002",
+     "text": "I prefer option 1. Splitting the purchase.",
+     "speaker": "Jayashree",
+     "time": "02:17",
+     "utterance": "meeting_002#u040",
+     "quote": "Splitting the purchase."
+    },
+    {
+     "meeting": "meeting_003",
+     "text": "Assessment split remains 30-70 between phase 1 and phase 2.",
+     "speaker": "Jayashree",
+     "time": "05:15",
+     "utterance": "meeting_003#u085",
+     "quote": "Assessment split remains 30-70 between phase 1 and phase 2."
+    },
+    {
+     "meeting": "meeting_004",
+     "text": "Ma'am, phase one is complete.",
+     "speaker": "Pavan",
+     "time": "00:13",
+     "utterance": "meeting_004#u004",
+     "quote": "Ma'am, phase one is complete."
+    },
+    {
+     "meeting": "meeting_004",
+     "text": "Two workstations delivered on the 14th, installed and running.",
+     "speaker": "Pavan",
+     "time": "00:15",
+     "utterance": "meeting_004#u005",
+     "quote": "Two workstations delivered on the 14th, installed and running."
+    },
+    {
+     "meeting": "meeting_004",
+     "text": "Total spend was 2.2 lakhs, exactly the approved figure.",
+     "speaker": "Pavan",
+     "time": "00:20",
+     "utterance": "meeting_004#u006",
+     "quote": "Total spend was 2.2 lakhs, exactly the approved figure."
+    },
+    {
+     "meeting": "meeting_004",
+     "text": "We had to add a dedicated line.",
+     "speaker": "Pavan",
+     "time": "00:34",
+     "utterance": "meeting_004#u010",
+     "quote": "We had to add a dedicated line."
+    },
+    {
+     "meeting": "meeting_004",
+     "text": "Two machines come to 1.9 locks.",
+     "speaker": "Pavan",
+     "time": "01:10",
+     "utterance": "meeting_004#u022",
+     "quote": "Two machines come to 1.9 locks."
+    },
+    {
+     "meeting": "meeting_004",
+     "text": "We had planned 2.2 locks again.",
+     "speaker": "Pavan",
+     "time": "01:20",
+     "utterance": "meeting_004#u025",
+     "quote": "We had planned 2.2 locks again."
+    },
+    {
+     "meeting": "meeting_004",
+     "text": "Raise the phase to purchase order for 1.9 lakhs.",
+     "speaker": "Jayashree",
+     "time": "02:04",
+     "utterance": "meeting_004#u038",
+     "quote": "Raise the phase to purchase order for 1.9 lakhs."
+    },
+    {
+     "meeting": "meeting_005",
+     "text": "We extended phase 1 to 14 weeks in January.",
+     "speaker": "Keshavan",
+     "time": "04:51",
+     "utterance": "meeting_005#u083",
+     "quote": "We extended phase 1 to 14 weeks in January."
+    },
+    {
+     "meeting": "meeting_005",
+     "text": "With 14 weeks the requirement is now too light.",
+     "speaker": "Jayashree",
+     "time": "05:06",
+     "utterance": "meeting_005#u087",
+     "quote": "With 14 weeks the requirement is now too light."
+    },
+    {
+     "meeting": "meeting_005",
+     "text": "We propose adding a comparison matrix.",
+     "speaker": "Jayashree",
+     "time": "05:10",
+     "utterance": "meeting_005#u088",
+     "quote": "We propose adding a comparison matrix."
+    }
+   ],
+   "meta_lines": [],
+   "gate_notes": {
+    "meeting_001": "none",
+    "meeting_002": "Splitting the purchase",
+    "meeting_003": "Phase 1 is now 14 weeks instead of 12. Assessment split remains 30-70 between phase 1 and phase 2.",
+    "meeting_004": "Lab phase two. Lab phase one. Lab phase two. Two workstations assigned to Lab phase two. Lab phase two budget for 2.2 lakhs. 2.2 lakhs approved for Lab phase two. Dedicated line part of Lab phase two. Phase 1. GPU prices. Phase 1. GPU machine cost. Phase 1. budget for phase 2. planned budget for pha",
+    "meeting_005": "GPU computing workshops. GPU computing workshops. GPU computing workshops. Phase 1. Phase 1. Phase 1."
+   }
+  },
+  {
+   "id": "P29",
+   "category": "speaker_fix",
+   "question": "Who asked Kumar to prepare a justification for keeping Data Mining?",
+   "mode": "graph",
+   "route": "union",
+   "message": null,
+   "why_listed": [
+    "speaker question in a reprocessed meeting"
+   ],
+   "score": 1.5,
+   "asked_subject": "justification for keeping data mining",
+   "lines": [
+    {
+     "meeting": "meeting_003",
+     "text": "Kumar, can you prepare a brief justification for keeping data mining by next meeting?",
+     "speaker": "Keshavan",
+     "time": "01:42",
+     "utterance": "meeting_003#u028",
+     "quote": "Kumar, can you prepare a brief justification for keeping data mining by next meeting?"
+    },
+    {
+     "meeting": "meeting_005",
+     "text": "Kumar, you were preparing a justification for retaining data mining.",
+     "speaker": "Keshavan",
+     "time": "00:10",
+     "utterance": "meeting_005#u004",
+     "quote": "Kumar, you were preparing a justification for retaining data mining."
+    }
+   ],
+   "meta_lines": [],
+   "gate_notes": {
+    "meeting_001": "none",
+    "meeting_002": "none",
+    "meeting_003": "justification for keeping data mining",
+    "meeting_004": "none",
+    "meeting_005": "Justification for keeping data mining"
+   }
+  },
+  {
+   "id": "P32",
+   "category": "speaker_fix",
+   "question": "Who said the Bosch proposal should be postponed formally?",
+   "mode": "graph",
+   "route": "union",
+   "message": null,
+   "why_listed": [
+    "speaker question in a reprocessed meeting"
+   ],
+   "score": 1.5,
+   "asked_subject": "Bosch proposal postponement",
+   "lines": [
+    {
+     "meeting": "meeting_003",
+     "text": "Bosch 3rd since embedded isn't our primary focus area.",
+     "speaker": "Keshavan",
+     "time": "08:10",
+     "utterance": "meeting_003#u135",
+     "quote": "Bosch 3rd since embedded isn't our primary focus area."
+    },
+    {
+     "meeting": "meeting_005",
+     "text": "Postpone it formally rather than let it lapse.",
+     "speaker": "Keshavan",
+     "time": "04:41",
+     "utterance": "meeting_005#u079",
+     "quote": "Postpone it formally rather than let it lapse."
+    },
+    {
+     "meeting": "meeting_005",
+     "text": "Jaishree, you owe us the Infosys signature and the Bosch response.",
+     "speaker": "Keshavan",
+     "time": "07:51",
+     "utterance": "meeting_005#u131",
+     "quote": "Jaishree, you owe us the Infosys signature and the Bosch response."
+    }
+   ],
+   "meta_lines": [],
+   "gate_notes": {
+    "meeting_001": "none",
+    "meeting_002": "none",
+    "meeting_003": "Bosch",
+    "meeting_004": "none",
+    "meeting_005": "Bosch"
+   }
+  },
+  {
+   "id": "P33",
+   "category": "vague",
+   "question": "What's going on with the lab?",
+   "mode": "graph+transcript",
+   "route": "union",
+   "message": null,
+   "why_listed": [
+    "vague question, 22 lines",
+    "answered meetings changed ['meeting_001', 'meeting_002', 'meeting_003', 'meeting_004', 'meeting_005'] -> ['meeting_001', 'meeting_002', 'meeting_003', 'meeting_004']"
+   ],
+   "score": 1.5,
+   "asked_subject": "lab",
+   "lines": [
+    {
+     "meeting": "meeting_001",
+     "text": "Pavan, the lab situation.",
+     "speaker": "Jayashree",
+     "time": "01:23",
+     "utterance": "meeting_001#u025",
+     "quote": "Pavan, the lab situation."
+    },
+    {
+     "meeting": "meeting_001",
+     "text": "So we have 8 workstations in AI lab 2.",
+     "speaker": "Pavan",
+     "time": "01:27",
+     "utterance": "meeting_001#u026",
+     "quote": "So we have 8 workstations in AI lab 2."
+    },
+    {
+     "meeting": "meeting_001",
+     "text": "Only 4 have GPUs.",
+     "speaker": "Pavan",
+     "time": "01:30",
+     "utterance": "meeting_001#u027",
+     "quote": "Only 4 have GPUs."
+    },
+    {
+     "meeting": "meeting_001",
+     "text": "For the new elective, we'll need at least 4 more GPU-enabled machines.",
+     "speaker": "Pavan",
+     "time": "01:33",
+     "utterance": "meeting_001#u028",
+     "quote": "For the new elective, we'll need at least 4 more GPU-enabled machines."
+    },
+    {
+     "meeting": "meeting_001",
+     "text": "So about 3 lakhs total for the upgrade.",
+     "speaker": "Pavan",
+     "time": "01:44",
+     "utterance": "meeting_001#u031",
+     "quote": "So about 3 lakhs total for the upgrade."
+    },
+    {
+     "meeting": "meeting_001",
+     "text": "Online assessment will use the new computer lab.",
+     "speaker": "Pavan",
+     "time": "03:46",
+     "utterance": "meeting_001#u069",
+     "quote": "Online assessment will use the new computer lab."
+    },
+    {
+     "meeting": "meeting_002",
+     "text": "Avan, the lab upgrade.",
+     "speaker": "Jayashree",
+     "time": "01:13",
+     "utterance": "meeting_002#u022",
+     "quote": "Avan, the lab upgrade."
+    },
+    {
+     "meeting": "meeting_002",
+     "text": "Ma'am, there's a problem.",
+     "speaker": "Pavan",
+     "time": "01:16",
+     "utterance": "meeting_002#u023",
+     "quote": "Ma'am, there's a problem."
+    },
+    {
+     "meeting": "meeting_002",
+     "text": "The GPU prices have gone up significantly in the last two weeks.",
+     "speaker": "Pavan",
+     "time": "01:18",
+     "utterance": "meeting_002#u024",
+     "quote": "The GPU prices have gone up significantly in the last two weeks."
+    },
+    {
+     "meeting": "meeting_002",
+     "text": "The Dell quote I had was valid for seven days only.",
+     "speaker": "Pavan",
+     "time": "01:23",
+     "utterance": "meeting_002#u025",
+     "quote": "The Dell quote I had was valid for seven days only."
+    },
+    {
+     "meeting": "meeting_002",
+     "text": "New quotes are coming in at about 1.12 Lakhs per machine.",
+     "speaker": "Pavan",
+     "time": "01:27",
+     "utterance": "meeting_002#u026",
+     "quote": "New quotes are coming in at about 1.12 Lakhs per machine."
+    },
+    {
+     "meeting": "meeting_002",
+     "text": "For four machines, it comes to 4.5 lakhs.",
+     "speaker": "Pavan",
+     "time": "01:37",
+     "utterance": "meeting_002#u029",
+     "quote": "For four machines, it comes to 4.5 lakhs."
+    },
+    {
+     "meeting": "meeting_002",
+     "text": "About one and a half lakh over our approved budget.",
+     "speaker": "Pavan",
+     "time": "01:41",
+     "utterance": "meeting_002#u030",
+     "quote": "About one and a half lakh over our approved budget."
+    },
+    {
+     "meeting": "meeting_003",
+     "text": "The lab has enough GPUs for fine-tuning experiments.",
+     "speaker": "Jayashree",
+     "time": "02:47",
+     "utterance": "meeting_003#u044",
+     "quote": "The lab has enough GPUs for fine-tuning experiments."
+    },
+    {
+     "meeting": "meeting_004",
+     "text": "The lab phase two, the enforces agreement and the elective rollout.",
+     "speaker": "Jayashree",
+     "time": "00:04",
+     "utterance": "meeting_004#u002",
+     "quote": "The lab phase two, the enforces agreement and the elective rollout."
+    },
+    {
+     "meeting": "meeting_004",
+     "text": "Pavan, start with the lab.",
+     "speaker": "Jayashree",
+     "time": "00:09",
+     "utterance": "meeting_004#u003",
+     "quote": "Pavan, start with the lab."
+    },
+    {
+     "meeting": "meeting_004",
+     "text": "Ma'am, phase one is complete.",
+     "speaker": "Pavan",
+     "time": "00:13",
+     "utterance": "meeting_004#u004",
+     "quote": "Ma'am, phase one is complete."
+    },
+    {
+     "meeting": "meeting_004",
+     "text": "Two workstations delivered on the 14th, installed and running.",
+     "speaker": "Pavan",
+     "time": "00:15",
+     "utterance": "meeting_004#u005",
+     "quote": "Two workstations delivered on the 14th, installed and running."
+    },
+    {
+     "meeting": "meeting_004",
+     "text": "Total spend was 2.2 lakhs, exactly the approved figure.",
+     "speaker": "Pavan",
+     "time": "00:20",
+     "utterance": "meeting_004#u006",
+     "quote": "Total spend was 2.2 lakhs, exactly the approved figure."
+    },
+    {
+     "meeting": "meeting_004",
+     "text": "The lab's existing power circuit could not handle both machines at full load.",
+     "speaker": "Pavan",
+     "time": "00:30",
+     "utterance": "meeting_004#u009",
+     "quote": "The lab's existing power circuit could not handle both machines at full load."
+    },
+    {
+     "meeting": "meeting_004",
+     "text": "We had to add a dedicated line.",
+     "speaker": "Pavan",
+     "time": "00:34",
+     "utterance": "meeting_004#u010",
+     "quote": "We had to add a dedicated line."
+    },
+    {
+     "meeting": "meeting_004",
+     "text": "Raise the phase to purchase order for 1.9 lakhs.",
+     "speaker": "Jayashree",
+     "time": "02:04",
+     "utterance": "meeting_004#u038",
+     "quote": "Raise the phase to purchase order for 1.9 lakhs."
+    }
+   ],
+   "meta_lines": [],
+   "gate_notes": {
+    "meeting_001": "AI lab 2 GPU upgrade",
+    "meeting_002": "Lab upgrade",
+    "meeting_003": "lab has enough GPUs",
+    "meeting_004": "Lab phase two",
+    "meeting_005": "none"
+   }
+  },
+  {
+   "id": "P39",
+   "category": "uncovered",
+   "question": "Which equipment was ordered for the chemistry lab?",
+   "mode": "none",
+   "route": "union",
+   "message": "No answer in these meetings: meeting_001, meeting_002, meeting_003, meeting_004, meeting_005.",
+   "why_listed": [
+    "answered meetings changed ['meeting_001', 'meeting_002', 'meeting_004'] -> []"
+   ],
+   "score": 1.5,
+   "asked_subject": "equipment for chemistry lab",
+   "lines": [],
+   "meta_lines": [],
+   "gate_notes": {
+    "meeting_001": "none",
+    "meeting_002": "none",
+    "meeting_003": "none",
+    "meeting_004": "none",
+    "meeting_005": "none"
+   }
+  }
+ ]
+}

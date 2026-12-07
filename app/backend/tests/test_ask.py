@@ -255,7 +255,8 @@ def test_uncovered_topic_is_no_answer():
     mat = _norm("meeting_001#u028 Pavan: we'll need at least 4 more GPU-enabled machines. Dell at 75,000 per workstation.")
     check("gate: subject words found anywhere in the meeting's material (GPU prices -> 'GPU-enabled')",
           _subject_in(mat, "GPU prices") and not _subject_in(mat, "new library cost")
-          and not _subject_in(mat, "cafeteria renovation budget") and _subject_in(mat, "the budget"))
+          and not _subject_in(mat, "cafeteria renovation budget") and _subject_in(mat, "the budget")
+          and _subject_in(mat, "Summarise the meetings."))
 
 
 def test_retrieval_error():
@@ -304,8 +305,13 @@ def test_malformed_answer():
     for bad in ["not json at all", '{"lines": [{"meeting": "meeting_004", "text": "x", "cite": "meeting_004#u010"}]}', "[]"]:
         d, _ = deps(HIT_ROWS, ranked=RANK_004, llm=lambda u, b=bad: b)
         r = ask_mod.ask("What GPU prices were mentioned?", deps=d)
-        check(f"malformed answer {bad[:20]!r}: no crash, no lines, 'No answer' message",
-              r["answer"]["lines_returned"] == 0 and r["message"].startswith("No answer in these meetings"))
+        check(f"malformed answer {bad[:20]!r}: no crash, no lines, a visible failed-answer message (not 'No answer')",
+              r["answer"]["lines_returned"] == 0 and r["stages"]["answer"]["status"] == "error"
+              and r["message"].startswith("The answer step failed"), str(r["message"]))
+    d, _ = deps(HIT_ROWS, ranked=RANK_004, llm=lambda u: fake_answer(u)[:-40])
+    r = ask_mod.ask("What GPU prices were mentioned?", deps=d)
+    check("cut-off answer (token limit): reported as a failed answer step", r["stages"]["answer"]["status"] == "error"
+          and "cut off" in r["message"], str(r["message"]))
 
 
 def test_router_on_the_bank():

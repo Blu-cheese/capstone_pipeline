@@ -84,6 +84,8 @@ def main():
     print("mode share after: ", mode_share["after"])
     ranked = []
     for qid, a in a_rows.items():
+        if a.get("route") in ("refused", "meta", "off_topic"):
+            continue                       # no answer lines to read: the router answered or refused
         sc, why = unsure_score(b_rows.get(qid, {}), a)
         if sc > 0:
             ranked.append((sc, qid, why))
