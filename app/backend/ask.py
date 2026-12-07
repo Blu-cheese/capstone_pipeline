@@ -85,9 +85,9 @@ ANSWER_SYSTEM_PROMPT = """You answer questions about college staff meetings usin
 First write "asked_subject": the specific thing the question asks about, in a few words. It is the thing itself, not the kind of fact wanted: for "how much did X cost" or "when is X due", the subject is X.
 Then, for EACH meeting listed under "Meetings searched", in that order, return one object:
 - "meeting": the meeting id.
-- "notes": quote, in double quotes and exactly as written, the words in THIS meeting's material that name the asked subject, another name for it, or a part of it. Write "none" if no words in this meeting's material name it. Words that only match the kind of fact asked for (a price, a date, a budget, a deadline, a person, a room) do not count: a price of something else is not a price of the subject.
+- "notes": quote, in double quotes and exactly as written, the few words (at most 12) in THIS meeting's material that name the asked subject, another name for it, or a part of it. Write "none" if no words in this meeting's material name it. Words that only match the kind of fact asked for (a price, a date, a budget, a deadline, a person, a room) do not count: a price of something else is not a price of the subject.
 - "on_subject": true only if "notes" quotes such words.
-- "statements": only if on_subject is true, the lines that answer the question from this meeting's material; otherwise an empty list.
+- "statements": only if on_subject is true, the lines that answer the question from this meeting's material, at most 8, the most informative first; otherwise an empty list.
 
 RULES for statements:
 1. Use only the provided material. Never use outside knowledge and never guess.
