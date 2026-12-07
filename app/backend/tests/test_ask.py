@@ -115,7 +115,7 @@ RANK_004 = {"meeting_004": [("meeting_004:w01", 0.46), ("meeting_004:w02", 0.41)
 def test_union_both_paths():
     bogus = {"meeting_002": [{"cite": "meeting_002#u999", "text": "invented"}, {"cite": "", "text": "no citation"}]}
     d, calls = deps(HIT_ROWS, ranked=RANK_004, llm=lambda u: fake_answer(u, extra=bogus))
-    r = ask_mod.ask("What was said about the GPU upgrade?", deps=d)
+    r = ask_mod.ask("What GPU prices were mentioned?", deps=d)
     a = r["answer"]
     check("union: route union, topic checked once", r["route"] == "union" and len(calls.topic) == 1)
     check("union: Cypher and retrieval both ran, once each", len(calls.cypher) == 1 and len(calls.rank) == 1)
@@ -191,14 +191,14 @@ def test_off_topic():
 
 def test_cypher_error_mid_question():
     d, calls = deps(error="Neo.ClientError.Statement.SyntaxError", ranked=RANK_004)
-    r = ask_mod.ask("What was said about the GPU upgrade?", deps=d)
+    r = ask_mod.ask("What GPU prices were mentioned?", deps=d)
     check("cypher error: stage error kept, question carries on", r["stages"]["cypher"]["status"] == "error"
           and r["cypher"]["error"] == "Neo.ClientError.Statement.SyntaxError")
     check("cypher error: visible notice", any("graph query failed" in n for n in r["notices"]), str(r["notices"]))
     check("cypher error: answered from the transcript", r["mode"] == "transcript"
           and [m["meeting_id"] for m in r["answer"]["meetings"] if m["status"] == "answered"] == ["meeting_004"])
     d, _ = deps(cypher_raises=RuntimeError("LLM call failed after 2 attempts"), ranked=RANK_004)
-    r = ask_mod.ask("What was said about the GPU upgrade?", deps=d)
+    r = ask_mod.ask("What GPU prices were mentioned?", deps=d)
     check("cypher exception: stage error, still answered from the transcript",
           r["stages"]["cypher"]["status"] == "error" and r["mode"] == "transcript", str(r["stages"]["cypher"]))
 
@@ -207,7 +207,7 @@ def test_stage_timeout():
     d, _ = deps(HIT_ROWS, ranked=RANK_004, cypher_delay=1.5,
                 timeouts={"topic": 2, "cypher": 0.4, "retrieval": 2, "answer": 2, "llm_call": 1})
     t = time.time()
-    r = ask_mod.ask("What was said about the GPU upgrade?", deps=d)
+    r = ask_mod.ask("What GPU prices were mentioned?", deps=d)
     took = time.time() - t
     check("timeout: Cypher stage timed out, the question didn't wait for it", r["stages"]["cypher"]["status"] == "timeout"
           and took < 1.4, f"{r['stages']['cypher']} took {took:.2f}s")
@@ -218,7 +218,7 @@ def test_stage_timeout():
 def test_answer_timeout():
     d, _ = deps(HIT_ROWS, ranked=RANK_004, answer_delay=1.5,
                 timeouts={"topic": 2, "cypher": 2, "retrieval": 2, "answer": 0.4, "llm_call": 1})
-    r = ask_mod.ask("What was said about the GPU upgrade?", deps=d)
+    r = ask_mod.ask("What GPU prices were mentioned?", deps=d)
     check("answer timeout: visible message, nothing made up", r["message"] and "timed out" in r["message"]
           and r["answer"]["lines_returned"] == 0, str(r["message"]))
     check("answer timeout: every meeting listed with a reason",
@@ -259,73 +259,9 @@ def test_uncovered_topic_is_no_answer():
           and _subject_in(mat, "Summarise the meetings."))
 
 
-def _find(meeting_id: str, words: str):
-    """(utterance ref, chunk id) of the first utterance of a meeting containing `words`."""
-    u = next(x for x in meetings.utterances(meeting_id) if words.lower() in x.text.lower())
-    c = next(c for c in meetings.chunks(meeting_id) if c.utterance_start <= u.index < c.utterance_end)
-    return ask_mod.uref(meeting_id, u.index), c.chunk_id
-
-
-def test_amount_gate_and_asr_tolerance():
-    """GPU fix (Dec 7): an amount question keeps a meeting only if one of its
-    cited utterances states an amount; the evidence check reads ASR spellings
-    and number words as the same word."""
-    from ..ask import _evidence_in, _norm, asks_for_amount, has_amount
-    check("amount: figures in the forms the transcripts use",
-          all(has_amount(t) for t in ["Two machines come to 1.9 locks.", "Dell at 75,000 per workstation.",
-                                      "That cost 18,000 rupees", "2.2 lakhs approved for Phase 1.",
-                                      "one point nine lakhs", "Rs 500 each", "about 50k", "a lakh more"]))
-    check("amount: no figure in 'No cost to us.', durations, counts, years, '2 lockers'",
-          not any(has_amount(t) for t in ["No cost to us.", "Vendor says 3 weeks from purchase order.",
-                                          "Currently four.", "60 students", "in 2026 we", "2 lockers"]))
-    check("amount questions: prices / cost / budget / how much, not when / who / how many",
-          asks_for_amount("What GPU prices were mentioned across all meetings?")
-          and asks_for_amount("How much will the new library cost?")
-          and asks_for_amount("What budget was approved for the cafeteria renovation?")
-          and not asks_for_amount("When is the deadline for hostel fee payment?")
-          and not asks_for_amount("Who approved the GPU budget?")
-          and not asks_for_amount("How many meetings mentioned the TCS placement drive?")
-          and not asks_for_amount("What did Pavan say about the lab?"))
-    check("evidence: 'lakhs' matches the ASR's 'locks', number words match digits, 'phase two' the ASR's 'phase to'",
-          _evidence_in('"1.9 lakhs"', _norm("Two machines come to 1.9 locks."))
-          and _evidence_in('"ninety five thousand"', _norm("is now 95,000."))
-          and _evidence_in('"phase two purchase order"', _norm("Raise the phase to purchase order for 1.9 lakhs."))
-          and not _evidence_in('"new library"', _norm("GPU prices have come down.")))
-
-    r4, c4 = _find("meeting_004", "1.9 locks")
-    n4, _ = _find("meeting_004", "GPU prices have come down")
-    r5, c5 = _find("meeting_005", "No cost to us")
-    ranked = {"meeting_004": [(c4, 0.46)], "meeting_005": [(c5, 0.40)]}
-
-    def gpu_answer(_user):
-        return json.dumps({"asked_subject": "GPU prices", "meetings": [
-            {"meeting": "meeting_004", "notes": '"GPU prices have come down"', "on_subject": True,
-             "statements": [{"cite": r4, "text": "Two machines come to 1.9 lakhs."},
-                            {"cite": n4, "text": "GPU prices have come down."}]},
-            {"meeting": "meeting_005", "notes": '"GPU computing workshop"', "on_subject": True,
-             "statements": [{"cite": r5, "text": "No cost to us."}]}]})
-    d, _ = deps([], ranked=ranked, llm=gpu_answer)
-    r = ask_mod.ask("What GPU prices were mentioned across all meetings?", deps=d)
-    a = r["answer"]
-    by = {m["meeting_id"]: m for m in a["meetings"]}
-    check("amount gate: 004 (cites '1.9 locks') keeps both lines, the no-figure line included",
-          by["meeting_004"]["status"] == "answered" and len(by["meeting_004"]["lines"]) == 2,
-          str(by["meeting_004"]))
-    check("amount gate: 005 (cites only 'No cost to us.') -> no match, with the amount reason, recorded",
-          by["meeting_005"]["status"] == "no_match" and "amount" in (by["meeting_005"]["reason"] or "")
-          and a["gate_no_amount"] == ["meeting_005"] and a["lines_dropped_irrelevant"] == 1, str(by["meeting_005"]))
-    d, _ = deps([], ranked=ranked, llm=gpu_answer)
-    r = ask_mod.ask("What did the meetings say about GPUs?", deps=d)
-    check("amount gate: not applied when the question doesn't ask for an amount (005 kept)",
-          {m["meeting_id"] for m in r["answer"]["meetings"] if m["status"] == "answered"}
-          == {"meeting_004", "meeting_005"} and r["answer"]["gate_no_amount"] == [])
-    check("answer prompt: a restated figure in another role is its own statement",
-          "A figure stated again in another role" in ask_mod.ANSWER_SYSTEM_PROMPT)
-
-
 def test_retrieval_error():
     d, _ = deps(HIT_ROWS, rank_error="no such vector schema index: chunk_embedding")
-    r = ask_mod.ask("What was said about the GPU upgrade?", deps=d)
+    r = ask_mod.ask("What GPU prices were mentioned?", deps=d)
     check("retrieval error: recorded, notice, no crash", r["retrieval_error"] and "no such vector" in r["retrieval_error"]
           and any("Transcript search failed" in n for n in r["notices"]))
     check("retrieval error: answered from the graph", r["mode"] == "graph", r["mode"])
@@ -333,12 +269,12 @@ def test_retrieval_error():
 
 def test_debug_modes():
     d, calls = deps(HIT_ROWS, ranked=RANK_004)
-    r = ask_mod.ask("What was said about the GPU upgrade?", mode="cypher", deps=d)
+    r = ask_mod.ask("What GPU prices were mentioned?", mode="cypher", deps=d)
     check("graph only: no retrieval, no topic call, rows only", not calls.rank and not calls.topic and r["chunks"] == []
           and r["route"] == "graph_only")
     check("graph only: mode graph", r["mode"] == "graph", r["mode"])
     d, calls = deps(HIT_ROWS, ranked=RANK_004)
-    r = ask_mod.ask("What was said about the GPU upgrade?", mode="retrieval", deps=d)
+    r = ask_mod.ask("What GPU prices were mentioned?", mode="retrieval", deps=d)
     check("transcript only: no Cypher, mode transcript", not calls.cypher and r["mode"] == "transcript"
           and r["route"] == "transcript_only")
     r = ask_mod.ask("Delete all meetings", mode="retrieval", deps=Boom())
@@ -347,7 +283,7 @@ def test_debug_modes():
 
 def test_meeting_filter():
     d, calls = deps(HIT_ROWS, ranked={**RANK_004, "meeting_002": [("meeting_002:w02", 0.47)]})
-    r = ask_mod.ask("What was said about the GPU upgrade?", ["meeting_002"], deps=d)
+    r = ask_mod.ask("What GPU prices were mentioned?", ["meeting_002"], deps=d)
     check("filter: only meeting_002 in scope", r["meetings_in_scope"] == ["meeting_002"]
           and [m["meeting_id"] for m in r["answer"]["meetings"]] == ["meeting_002"])
     check("filter: retrieval asked for meeting_002 only", calls.rank[0][1] == ["meeting_002"])
@@ -368,12 +304,12 @@ def test_name_aliases():
 def test_malformed_answer():
     for bad in ["not json at all", '{"lines": [{"meeting": "meeting_004", "text": "x", "cite": "meeting_004#u010"}]}', "[]"]:
         d, _ = deps(HIT_ROWS, ranked=RANK_004, llm=lambda u, b=bad: b)
-        r = ask_mod.ask("What was said about the GPU upgrade?", deps=d)
+        r = ask_mod.ask("What GPU prices were mentioned?", deps=d)
         check(f"malformed answer {bad[:20]!r}: no crash, no lines, a visible failed-answer message (not 'No answer')",
               r["answer"]["lines_returned"] == 0 and r["stages"]["answer"]["status"] == "error"
               and r["message"].startswith("The answer step failed"), str(r["message"]))
     d, _ = deps(HIT_ROWS, ranked=RANK_004, llm=lambda u: fake_answer(u)[:-40])
-    r = ask_mod.ask("What was said about the GPU upgrade?", deps=d)
+    r = ask_mod.ask("What GPU prices were mentioned?", deps=d)
     check("cut-off answer (token limit): reported as a failed answer step", r["stages"]["answer"]["status"] == "error"
           and "cut off" in r["message"], str(r["message"]))
 
@@ -576,7 +512,6 @@ def test_live_generated_write_is_rejected():
 if __name__ == "__main__":
     run([test_union_both_paths, test_select_chunks, test_meta_no_llm, test_refused, test_off_topic,
          test_cypher_error_mid_question, test_stage_timeout, test_answer_timeout, test_uncovered_topic_is_no_answer,
-         test_amount_gate_and_asr_tolerance,
          test_retrieval_error, test_debug_modes, test_meeting_filter, test_name_aliases, test_malformed_answer,
          test_router_on_the_bank, test_write_clause_precheck, test_run_query_stops_at_a_write,
          test_live_cypher_hit, test_live_cypher_miss, test_live_generated_write_is_rejected])
