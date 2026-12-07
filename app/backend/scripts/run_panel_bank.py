@@ -107,6 +107,15 @@ def main() -> int:
     if health.get("graph_name") != "demo copy" or not health.get("neo4j", {}).get("reachable"):
         print(f"REFUSED: the backend on :8000 is not on a reachable demo copy: {health}")
         return 2
+    t_wait = time.time()
+    while not health.get("retrieval_model_loaded", True):      # don't time the model load
+        if time.time() - t_wait > 900:
+            print("REFUSED: MiniLM still not loaded after 15 minutes")
+            return 2
+        time.sleep(5)
+        health = get("/health")
+    if time.time() - t_wait > 1:
+        print(f"waited {time.time() - t_wait:.0f} s for the backend to load MiniLM")
     bank = json.loads(BANK.read_text())
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     rows = []

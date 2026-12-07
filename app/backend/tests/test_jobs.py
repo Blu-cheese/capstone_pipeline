@@ -354,32 +354,38 @@ def test_flash_request_body():
 
 def test_ask_modes_and_feedback():
     from query import QueryRun
-    calls = {"cypher": 0, "retrieve": 0}
+    calls = {"cypher": 0, "retrieve": 0, "topic": 0}
 
     def run_query(q):
         calls["cypher"] += 1
         return QueryRun(cypher="MATCH (n) RETURN n LIMIT 0", rows=[], attempts=[])
 
-    def retrieve(q, ms, floor):
+    def rank(q, ms):
         calls["retrieve"] += 1
-        return {m: {"chunks": [], "best_similarity": 0.1} for m in ms}
+        return {m: [] for m in ms}
 
-    fake = ask_mod.AskDeps(run_query=run_query, retrieve=retrieve, llm=lambda s, u: '{"lines": []}', floor=0.3)
+    def topic(q):
+        calls["topic"] += 1
+        return "meetings"
+
+    fake = ask_mod.AskDeps(run_query=run_query, rank=rank, llm=lambda s, u: '{"meetings": []}', topic=topic, floor=0.3)
     real = ask_mod.default_deps
     ask_mod.default_deps = lambda: fake
     c = TestClient(main.app)
     try:
-        for mode, cy, rt, reported in [("graph", 1, 0, "cypher"), ("transcript", 0, 1, "retrieval"),
-                                       ("cypher", 1, 0, "cypher"), ("retrieval", 0, 1, "retrieval")]:
-            calls.update(cypher=0, retrieve=0)
+        for mode, cy, rt, route in [("graph", 1, 0, "graph_only"), ("transcript", 0, 1, "transcript_only"),
+                                    ("cypher", 1, 0, "graph_only"), ("retrieval", 0, 1, "transcript_only")]:
+            calls.update(cypher=0, retrieve=0, topic=0)
             r = c.post("/ask", json={"question": "who owns the GPU purchase?", "mode": mode}).json()
-            check(f"/ask mode {mode}: ran {'Cypher only' if cy else 'retrieval only'}, reported {reported}",
-                  (calls["cypher"], calls["retrieve"], r["mode"], r["mode_requested"]) == (cy, rt, reported, mode),
-                  f"{calls} {r.get('mode')}")
-        calls.update(cypher=0, retrieve=0)
+            check(f"/ask mode {mode}: ran {'Cypher only' if cy else 'retrieval only'}, route {route}",
+                  (calls["cypher"], calls["retrieve"], calls["topic"], r["route"], r["mode_requested"])
+                  == (cy, rt, 0, route, mode), f"{calls} {r.get('route')}")
+        calls.update(cypher=0, retrieve=0, topic=0)
         r = c.post("/ask", json={"question": "who owns the GPU purchase?"}).json()
-        check("/ask default is auto (Cypher, then retrieval on zero rows)",
-              r["mode_requested"] == "auto" and calls == {"cypher": 1, "retrieve": 1} and r["mode"] == "retrieval")
+        check("/ask default is auto (topic check, Cypher and retrieval together; nothing found -> mode none)",
+              r["mode_requested"] == "auto" and calls == {"cypher": 1, "retrieve": 1, "topic": 1}
+              and (r["route"], r["mode"]) == ("union", "none") and r["message"].startswith("No answer in these meetings"),
+              f"{calls} {r.get('route')} {r.get('mode')}")
         check("/ask scope: every meeting in the live graph", r["meetings_in_scope"] == meetings.meeting_ids())
         check("/ask bad mode: 422", c.post("/ask", json={"question": "x y z", "mode": "both"}).status_code == 422)
     finally:

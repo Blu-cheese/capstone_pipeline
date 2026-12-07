@@ -231,7 +231,7 @@ RULES:
 def call_llm(system_prompt: str, user_prompt: str, model: str = "", api_key: str = "",
              base_url: str = "", max_retries: int = 4,
              response_format: Optional[Dict] = None, max_tokens: int = 1000,
-             temperature: float = 0.1) -> str:
+             temperature: float = 0.1, timeout: float = 60) -> str:
     """
     Call LLM via OpenAI-compatible API. Same approach as the extractor.
 
@@ -241,7 +241,8 @@ def call_llm(system_prompt: str, user_prompt: str, model: str = "", api_key: str
 
     response_format (optional, e.g. a json_schema block like the extractor's)
     is only sent when given, and temperature defaults to the CLI's 0.1, so the
-    CLI's requests are unchanged.
+    CLI's requests are unchanged. timeout (seconds per HTTP attempt) defaults
+    to the CLI's 60; the Track A backend passes a shorter one (run 3).
     """
     import urllib.request
     import ssl
@@ -279,7 +280,7 @@ def call_llm(system_prompt: str, user_prompt: str, model: str = "", api_key: str
     for attempt in range(max_retries):
         req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
         try:
-            with urllib.request.urlopen(req, context=ctx, timeout=60) as resp:
+            with urllib.request.urlopen(req, context=ctx, timeout=timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             return data["choices"][0]["message"]["content"].strip()
         except urllib.error.HTTPError as e:
@@ -298,9 +299,10 @@ def call_llm(system_prompt: str, user_prompt: str, model: str = "", api_key: str
     raise RuntimeError(f"LLM call failed after {max_retries} attempts: {last_error}")
 
 
-def generate_cypher(question: str, **llm_kwargs) -> str:
-    """Generate a Cypher query from a natural language question."""
-    system = CYPHER_SYSTEM_PROMPT.format(schema=GRAPH_SCHEMA)
+def generate_cypher(question: str, system_prompt: Optional[str] = None, **llm_kwargs) -> str:
+    """Generate a Cypher query from a natural language question. system_prompt
+    replaces the CLI's prompt (the Track A backend's run 3 prompt)."""
+    system = system_prompt or CYPHER_SYSTEM_PROMPT.format(schema=GRAPH_SCHEMA)
     response = call_llm(system, question, **llm_kwargs)
 
     # Clean up: remove markdown fences if the LLM adds them
@@ -377,9 +379,9 @@ RULES:
 5. End with LIMIT 200. Extra rows are harmless; zero rows are not."""
 
 
-def broaden_cypher(question: str, narrow_query: str, **llm_kwargs) -> str:
+def broaden_cypher(question: str, narrow_query: str, schema: Optional[str] = None, **llm_kwargs) -> str:
     """Ask for a wider query when a valid one matched nothing."""
-    system = BROADEN_SYSTEM_PROMPT.format(schema=GRAPH_SCHEMA)
+    system = BROADEN_SYSTEM_PROMPT.format(schema=schema or GRAPH_SCHEMA)
     user = (f"Question: {question}\n\n"
             f"This query is valid but returned zero rows:\n{narrow_query}\n\n"
             f"Return a broader Cypher query.")
@@ -391,9 +393,10 @@ def broaden_cypher(question: str, narrow_query: str, **llm_kwargs) -> str:
     return response
 
 
-def repair_cypher(question: str, broken_query: str, error: str, **llm_kwargs) -> str:
+def repair_cypher(question: str, broken_query: str, error: str, schema: Optional[str] = None,
+                  **llm_kwargs) -> str:
     """Ask the model to fix a Cypher query the database rejected."""
-    system = REPAIR_SYSTEM_PROMPT.format(schema=GRAPH_SCHEMA)
+    system = REPAIR_SYSTEM_PROMPT.format(schema=schema or GRAPH_SCHEMA)
     user = (
         f"Question: {question}\n\n"
         f"Failed query:\n{broken_query}\n\n"
@@ -579,16 +582,19 @@ class AskResult:
         return self.answer
 
 
-def run_query(question: str, graph, verbose: bool = False, **llm_kwargs) -> QueryRun:
+def run_query(question: str, graph, verbose: bool = False, cypher_prompt: Optional[str] = None,
+              schema: Optional[str] = None, **llm_kwargs) -> QueryRun:
     """
     Question -> Cypher -> rows, with up to MAX_CYPHER_ATTEMPTS attempts.
 
     The generator occasionally emits SQL constructs or malformed Cypher. One
     bad generation used to kill the question outright, so a database error is
     fed back for a corrected attempt, and a valid query that matched nothing
-    is widened. Prints exactly what ask() always printed.
+    is widened. Prints exactly what ask() always printed. cypher_prompt and
+    schema (both optional) replace the CLI's generator prompt and the schema in
+    the repair / broaden prompts; the CLI passes neither.
     """
-    cypher = generate_cypher(question, **llm_kwargs)
+    cypher = generate_cypher(question, system_prompt=cypher_prompt, **llm_kwargs)
     results = None
     attempts: List[Dict] = []
 
@@ -610,7 +616,7 @@ def run_query(question: str, graph, verbose: bool = False, **llm_kwargs) -> Quer
             if attempt < MAX_CYPHER_ATTEMPTS - 1:
                 if verbose:
                     print(f"[Retry {attempt + 1}] Query failed: {error[:160]}\n")
-                cypher = repair_cypher(question, cypher, error, **llm_kwargs)
+                cypher = repair_cypher(question, cypher, error, schema=schema, **llm_kwargs)
             continue
 
         # A valid query that matched nothing usually means it was too
@@ -620,7 +626,7 @@ def run_query(question: str, graph, verbose: bool = False, **llm_kwargs) -> Quer
             attempts.append({"cypher": cypher, "outcome": "zero_rows", "rows": 0})
             if verbose:
                 print(f"[Retry {attempt + 1}] Zero rows — broadening\n")
-            cypher = broaden_cypher(question, cypher, **llm_kwargs)
+            cypher = broaden_cypher(question, cypher, schema=schema, **llm_kwargs)
             continue
 
         attempts.append({"cypher": cypher, "outcome": "rows" if results else "zero_rows",

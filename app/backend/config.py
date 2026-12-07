@@ -139,6 +139,27 @@ MAX_CYPHER_CHUNKS_PER_MEETING = 5   # cypher+chunks: cited chunks per meeting, m
 # (lowest 0.3025). It is a weak filter; see retrieval_tuning.json "finding".
 SIMILARITY_FLOOR = 0.30
 
+# --- /ask, run 3 (TRACK_A_UI_FINAL.md section 7): router, then a union of
+# read-only Cypher and transcript retrieval, one cited answer with a relevance gate.
+# Retrieval in the union: the top 3 chunks per meeting above the floor (the cut
+# the floor was tuned at, above) plus the top 8 overall above the floor.
+ASK_TOP_K_PER_MEETING = 3
+ASK_TOP_K_OVERALL = 8
+# Seconds. Topic check, Cypher and retrieval run in parallel from the start;
+# the answer call follows. Worst case about 9 + 10 = 19 s. llm_call bounds each
+# HTTP call to Gemini inside the Cypher stage (generate, repair, broaden).
+ASK_TIMEOUTS_S = {"topic": 6, "cypher": 9, "retrieval": 8, "answer": 10, "llm_call": 6}
+# Names as speech recognition wrote them -> the merged names the graph and the
+# speaker maps use (run 3: the transcripts have Pawan, Jaishree, Jai Sri, Mira;
+# the graph has "Qumar" for Kumar and "Dr. Tetna" for Chetana). Applied to the
+# question before Cypher and retrieval; the answer call sees both versions.
+NAME_ALIASES = {"pawan": "Pavan", "jaishree": "Jayashree", "jaishri": "Jayashree", "jai sri": "Jayashree",
+                "jai shree": "Jayashree", "jayshree": "Jayashree", "mira": "Meera", "qumar": "Kumar",
+                "tetna": "Chetana"}
+# Spellings the graph itself still stores as separate person nodes (the Cypher
+# prompt tells the generator to match them too).
+NAME_VARIANTS_IN_GRAPH = {"Meera": ["Mira"], "Kumar": ["Qumar"], "Chetana": ["Dr. Tetna"]}
+
 # --- /graph (spec §2.5)
 MAX_GRAPH_NODES = 500
 

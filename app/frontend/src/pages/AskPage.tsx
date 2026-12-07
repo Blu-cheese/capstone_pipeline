@@ -1,21 +1,34 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { api, type AskMode, type AskResp } from "../api";
+import { api, type AskMode, type AskResp, type MeetingAnswerMode } from "../api";
 import { errorKind, StatePanel } from "../components/Layout";
 import { useHealth } from "../components/health";
 
+// Run 3: the badge says what the kept lines came from.
 const MODE_BADGE: Record<AskMode, string> = {
-  "cypher+chunks": "Answered from graph facts + cited transcript",
-  retrieval: "Answered via transcript retrieval",
-  mixed: "Graph facts + transcript retrieval",
-  cypher: "Graph only (Cypher)",
+  "graph+transcript": "Answered from graph facts + transcript",
+  graph: "Answered from graph facts",
+  transcript: "Answered from transcript excerpts",
+  meta: "From the meeting list (no LLM)",
+  refused: "Refused: the graph is read-only",
+  none: "No answer",
 };
-const MODE_TAG: Record<AskMode, string> = {
-  "cypher+chunks": "graph + chunks",
-  retrieval: "retrieval",
-  mixed: "mixed",
-  cypher: "graph only",
+const MODE_TAG: Record<MeetingAnswerMode, string> = {
+  "graph+transcript": "graph + transcript",
+  graph: "graph",
+  transcript: "transcript",
+  none: "no match",
 };
+const STAGE_NAMES: Record<string, string> = { topic: "Topic check", cypher: "Cypher", retrieval: "Transcript search", answer: "Answer" };
+
+function cypherBadge(r: AskResp): string {
+  const st = r.stages?.cypher?.status;
+  if (!r.cypher && !st) return "Cypher: skipped";
+  if (st === "timeout") return "Cypher: timed out";
+  if (st === "rejected" || r.cypher?.rejected_write) return "Cypher: write rejected";
+  if (st === "error" || r.cypher?.error) return "Cypher: error";
+  return `Cypher: ${r.cypher?.row_count ?? 0} rows`;
+}
 
 // Recent questions: a per-browser convenience (localStorage), never sent anywhere.
 const RECENT_KEY = "meetingkg.recentQuestions";
@@ -147,7 +160,7 @@ export function AskPage() {
 
         {loading && (
           <article className="card pad stack" aria-busy="true">
-            <div className="small muted">Generating Cypher, then answering from cited graph facts and transcript chunks…</div>
+            <div className="small muted">Searching the graph and the transcripts together, then answering with a citation on every line…</div>
             <div className="progress indeterminate"><div /></div>
           </article>
         )}
@@ -158,25 +171,53 @@ export function AskPage() {
           </article>
         )}
 
-        {!loading && result && (
+        {!loading && result && (result.route === "refused" || result.route === "off_topic") && (
+          <article className="card pad stack answer-article" style={{ padding: 18, gap: 12 }}>
+            <div className="badges">
+              <span className="badge mode" data-mode={result.mode}>
+                {result.route === "off_topic" ? "Outside these meetings" : MODE_BADGE.refused}
+              </span>
+            </div>
+            <div className={`banner ${result.route === "refused" ? "warnbox" : "info"}`} role="status">{result.message}</div>
+          </article>
+        )}
+
+        {!loading && result && result.route === "meta" && (
+          <article className="card pad stack answer-article" style={{ padding: 18, gap: 12 }}>
+            <div className="badges"><span className="badge mode" data-mode="meta">{MODE_BADGE.meta}</span></div>
+            <h2 style={{ fontSize: 18 }}>About the meetings</h2>
+            {result.message && <p className="small muted" style={{ margin: 0 }}>{result.message}</p>}
+            {result.answer.meta_lines.map((l, i) => (
+              <div key={i} className="answer-line">
+                <Link className="mid" to={`/meetings/${l.meeting_id}`}><strong>{l.meeting_id}</strong></Link>
+                <span className="txt">{l.text.replace(`${l.meeting_id} `, "").replace(`${l.meeting_id}: `, "")}</span>
+              </div>
+            ))}
+          </article>
+        )}
+
+        {!loading && result && !["refused", "off_topic", "meta"].includes(result.route) && (
           <article className="card pad stack answer-article" style={{ padding: 18, gap: 14 }}>
             <div className="badges">
-              <span className="badge mono">
-                {result.cypher ? (result.cypher.error ? "Cypher: error" : `Cypher: ${result.cypher.row_count} rows`) : "Cypher: skipped"}
-              </span>
-              <span className="badge mode" data-mode={result.mode}>
-                {MODE_BADGE[result.mode]}
-                {result.mode === "mixed" && ` (${result.fallback_meetings.length} meeting${result.fallback_meetings.length === 1 ? "" : "s"} by retrieval)`}
-              </span>
+              <span className="badge mono">{cypherBadge(result)}</span>
+              <span className="badge mode" data-mode={result.mode}>{MODE_BADGE[result.mode] ?? result.mode}</span>
               <span className="badge">
                 {answered.length} of {result.meetings_in_scope.length} meetings matched
               </span>
             </div>
+            {result.notices?.length > 0 && (
+              <div className="banner warnbox" role="status">
+                {result.notices.map((n, i) => <div key={i}>{n}</div>)}
+              </div>
+            )}
             <h2 style={{ fontSize: 18 }}>Answer by meeting</h2>
-            {answered.length === 0 && (
+            {answered.length === 0 && result.stages?.answer?.status && ["timeout", "error"].includes(result.stages.answer.status) && (
+              <div className="banner bad" role="alert">{result.message}</div>
+            )}
+            {answered.length === 0 && !(result.stages?.answer?.status && ["timeout", "error"].includes(result.stages.answer.status)) && (
               <div className="banner info">
-                No answer in these meetings ({result.meetings_in_scope.join(", ")}). Nothing is made up: every line must cite an
-                utterance, and none did.
+                {result.message ?? `No answer in these meetings: ${result.meetings_in_scope.join(", ")}.`} Nothing is made up:
+                every line must cite an utterance about the subject asked, and none did.
               </div>
             )}
             {answered.map((m) => (
@@ -202,15 +243,23 @@ export function AskPage() {
                 <ul style={{ margin: 0, paddingLeft: 18 }}>
                   {noMatch.map((m) => (
                     <li key={m.meeting_id}>
-                      {m.meeting_id} ({MODE_TAG[m.mode]}): {m.reason}
+                      {m.meeting_id}: {m.reason}
                     </li>
                   ))}
                 </ul>
               </div>
             )}
-            {result.answer.lines_dropped_uncited > 0 && (
+            {(result.answer.lines_dropped_uncited > 0 || (result.answer.lines_dropped_irrelevant ?? 0) > 0) && (
               <p className="xsmall muted" style={{ margin: 0 }}>
-                {result.answer.lines_dropped_uncited} answer line(s) without a valid citation were dropped.
+                {result.answer.lines_dropped_uncited > 0 && `${result.answer.lines_dropped_uncited} line(s) without a valid citation dropped. `}
+                {(result.answer.lines_dropped_irrelevant ?? 0) > 0 &&
+                  `${result.answer.lines_dropped_irrelevant} line(s) from meetings whose material is about something else dropped.`}
+              </p>
+            )}
+            {Object.entries(result.stages ?? {}).some(([, st]) => st && st.status !== "ok") && (
+              <p className="xsmall muted" style={{ margin: 0 }}>
+                {Object.entries(result.stages).filter(([, st]) => st && st.status !== "ok")
+                  .map(([k, st]) => `${STAGE_NAMES[k] ?? k}: ${st!.status}`).join(" · ")}
               </p>
             )}
             {result.retrieval_error && <div className="banner bad">Transcript retrieval failed: {result.retrieval_error}</div>}
@@ -234,7 +283,8 @@ export function AskPage() {
                   {result.cypher.attempts.map((a, i) => (
                     <div key={i} className="stack" style={{ gap: 4 }}>
                       <span className="xsmall muted">
-                        Attempt {i + 1}: {a.outcome === "rows" ? `${a.rows} rows` : a.outcome === "zero_rows" ? "0 rows, broadened" : `error, repaired: ${a.error?.slice(0, 160)}`}
+                        Attempt {i + 1}: {a.outcome === "rows" ? `${a.rows} rows` : a.outcome === "zero_rows" ? "0 rows, broadened"
+                          : a.outcome === "rejected_write" ? "write clause, rejected before running" : `error, repaired: ${a.error?.slice(0, 160)}`}
                       </span>
                       <pre>{a.cypher}</pre>
                     </div>
@@ -247,8 +297,9 @@ export function AskPage() {
 
         {!loading && !result && !error && !empty && (
           <article className="card pad small muted">
-            Ask a question. The answer comes from the knowledge graph first (Cypher), with the transcript chunks the facts were
-            extracted from; meetings the graph has nothing on fall back to transcript retrieval. Every line cites a speaker and time.
+            Ask a question about the meetings. The graph (Cypher) and the transcripts are searched together; each meeting is
+            answered only if its material is about what you asked, and every line cites a speaker and time. Questions about the
+            meetings themselves (how many, who attended, dates, lengths) are answered from the meeting list.
           </article>
         )}
       </section>

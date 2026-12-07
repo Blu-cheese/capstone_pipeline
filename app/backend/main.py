@@ -23,6 +23,25 @@ from . import ask as ask_mod  # noqa: E402
 from . import config, ingest, jobs, labels, meetings as meetings_mod, read_api  # noqa: E402
 
 app = FastAPI(title="Meeting KG backend", version="0.1")
+
+
+@app.on_event("startup")
+def _warm_up_embeddings():
+    """Load MiniLM in the background at startup (run 3): the first question
+    otherwise pays the model load (about 8 s) inside its retrieval stage."""
+    import threading
+
+    def warm():
+        import sys
+        import time
+        t = time.time()
+        try:
+            from . import embeddings
+            embeddings.embed(["warm up"])
+            print(f"[warm-up] MiniLM loaded in {time.time() - t:.1f} s", file=sys.stderr, flush=True)
+        except Exception as e:           # retrieval loads it on first use instead
+            print(f"[warm-up] MiniLM not loaded: {type(e).__name__}", file=sys.stderr, flush=True)
+    threading.Thread(target=warm, name="embed-warmup", daemon=True).start()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -202,7 +221,14 @@ def ask(req: AskRequest):
     mode = ASK_MODES[req.mode]
     if config.SIMILARITY_FLOOR is None and mode != "cypher":
         raise HTTPException(503, "similarity floor not tuned yet")
-    out = ask_mod.ask(req.question, _check_meetings(req.meetings), mode)
+    try:
+        out = ask_mod.ask(req.question, _check_meetings(req.meetings), mode)
+    except HTTPException:
+        raise
+    except (ServiceUnavailable, SessionExpired, AuthError):
+        raise                            # the Neo4j handler: "Neo4j is not reachable"
+    except Exception as e:               # never a bare 500 or a stack trace on the Ask screen
+        raise HTTPException(500, f"The question could not be answered ({type(e).__name__}). Try again.")
     out["mode_requested"] = req.mode
     return out
 

@@ -276,8 +276,11 @@ def audio_path(meeting_id: str):
 
 def health() -> Dict:
     version = db.ping()
+    from . import embeddings
     out = {"backend": "ok", "graph_name": config.GRAPH_NAME,
-           "neo4j": {"reachable": version is not None, "version": version}}
+           "neo4j": {"reachable": version is not None, "version": version},
+           # Run 3: transcript search needs MiniLM in memory; loading it can take minutes on this Mac.
+           "retrieval_model_loaded": embeddings.loaded()}
     if version:
         try:
             out["graph"] = db.read("MATCH (e:Entity) WITH count(e) AS ent "

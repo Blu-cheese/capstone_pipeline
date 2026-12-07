@@ -23,7 +23,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       // A FormData upload sets its own multipart Content-Type.
       headers: isForm ? { ...(init?.headers ?? {}) } : { "Content-Type": "application/json", ...(init?.headers ?? {}) },
     });
-  } catch {
+  } catch (e) {
+    // A request the page stopped itself (api.ask's time limit) is not a dead backend.
+    if (e instanceof DOMException && e.name === "AbortError") {
+      throw new ApiError("http", 0, "The question took too long (over 45 s) and was stopped. Try again.", "timeout");
+    }
     throw new ApiError("backend_down", 0, "The backend could not be reached.");
   }
   const text = await res.text();
@@ -239,13 +243,23 @@ export interface AskChunk {
   utterances: { utterance: string; index: number; speaker: string; timestamp: string; text: string }[];
 }
 
-export type AskMode = "cypher+chunks" | "retrieval" | "mixed" | "cypher";
+// What contributed to the answer (run 3): the kept lines cite graph facts,
+// transcript excerpts or both; meta = the meeting list; refused = write attempt.
+export type AskMode = "graph+transcript" | "graph" | "transcript" | "meta" | "refused" | "none";
+export type AskRoute = "refused" | "meta" | "off_topic" | "union" | "graph_only" | "transcript_only";
+export type MeetingAnswerMode = "graph+transcript" | "graph" | "transcript" | "none";
+export interface AskStage { status: "ok" | "timeout" | "error" | "rejected" | "skipped"; error?: string | null }
 
 export interface AskResp {
   question: string;
   mode_requested?: string;
   meetings_in_scope: string[];
   mode: AskMode;
+  route: AskRoute;
+  message: string | null;
+  notices: string[];
+  stages: Partial<Record<"topic" | "cypher" | "retrieval" | "answer", AskStage>>;
+  question_for_search?: string;
   fallback_reason: string | null;
   fallback_meetings: string[];
   similarity_floor: number;
@@ -255,6 +269,7 @@ export interface AskResp {
     row_count: number;
     truncated: boolean;
     error: string | null;
+    rejected_write?: boolean;
   };
   rows: { row_id: string; values: Record<string, unknown>; triple_ids: string[]; sources: Citation[] }[];
   chunks: AskChunk[];
@@ -262,14 +277,17 @@ export interface AskResp {
   answer: {
     meetings: {
       meeting_id: string;
-      mode: AskMode;
+      mode: MeetingAnswerMode;
       status: "answered" | "no_match";
       reason: string | null;
-      lines: { text: string; citation: Citation }[];
+      lines: { text: string; source?: "graph" | "transcript"; citation: Citation }[];
     }[];
     no_match: string[];
     lines_returned: number;
     lines_dropped_uncited: number;
+    lines_dropped_irrelevant?: number;
+    meta_lines: { meeting_id: string; text: string }[];
+    searched: string[];
   };
   timing: Record<string, number>;
 }
@@ -351,8 +369,14 @@ export const api = {
     return request<GraphResp>(`/graph?${q}`);
   },
   entity: (name: string) => request<EntityResp>(`/entities/${encodeURIComponent(name)}`),
-  ask: (question: string, meetings: string[] | null, mode: string) =>
-    request<AskResp>("/ask", { method: "POST", body: JSON.stringify({ question, meetings, mode }) }),
+  // The backend answers within about 20 s; 45 s is the page's own limit, so a
+  // hung request ends in a message instead of a spinner that never stops.
+  ask: (question: string, meetings: string[] | null, mode: string) => {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 45_000);
+    return request<AskResp>("/ask", { method: "POST", body: JSON.stringify({ question, meetings, mode }), signal: ctl.signal })
+      .finally(() => clearTimeout(timer));
+  },
   labelOptions: () => request<LabelOptions>("/labels/options"),
   models: () => request<{ models: ModelInfo[] }>("/models"),
   upload: (form: FormData) => request<Job>("/meetings", { method: "POST", body: form }),
