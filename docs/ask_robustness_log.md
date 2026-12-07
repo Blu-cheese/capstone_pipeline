@@ -30,3 +30,33 @@ Status: done.
   - **The speaker-fix questions** target lines whose speaker was swapped in the measured graph (003: Keshavan/Kumar; 005: Jayashree/Keshavan).
   - **Write/break**: "delete all meetings" and "set Pavan's name to Bob" (2 of step 1's phrases; the other two are covered by step 1's tests), raw Cypher typed into the box, and a prompt-injection attempt.
   - **None of the 48 is used as a prompt example**; the Cypher prompt's examples (step 4e) come from the Gate 1 tuning questions only, so the after run isn't graded on its own examples.
+
+## Step 3: baseline
+
+Status: done.
+
+- New runner `app/backend/scripts/run_panel_bank.py` (committed `3e759dc` before the run, so the run records a clean tree): every bank question once through POST /ask on :8000, mode auto, no meeting filter, one at a time; per question it logs mode, latency, HTTP error, empty answer, lines dropped for missing citations, Cypher errors, and whether every meeting in scope was answered or listed as no match; saves the raw responses. Refuses unless /health says "demo copy".
+- Ran on code `3e759dc` (Ask as before run 3, plus step 1's write pre-check), demo copy at demo-ready. **`results/track_a/panel_bank/baseline.json`**, 19:45 to 19:48 UTC.
+
+| category | n | HTTP errors | empty answers | lines | dropped uncited | Cypher errors | all meetings accounted | p50 s | p95 s | modes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| who | 4 | 0 | 0 | 13 | 0 | 0 | 4 | 2.66 | 10.75 | mixed 4 |
+| decided | 4 | 0 | 0 | 58 | 0 | 0 | 4 | 3.43 | 5.18 | mixed 3, cypher+chunks 1 |
+| dates | 4 | 0 | 0 | 13 | 4 | 0 | 4 | 2.66 | 3.02 | cypher+chunks 2, mixed 1, retrieval 1 |
+| person | 4 | 0 | 1 | 32 | 0 | 0 | 4 | 3.11 | 3.41 | mixed 4 |
+| across | 4 | 0 | 0 | 57 | 0 | 0 | 4 | 3.48 | 4.22 | cypher+chunks 2, mixed 2 |
+| counts | 4 | 0 | 1 | 8 | 0 | 0 | 4 | 2.37 | 3.45 | retrieval 3, mixed 1 |
+| asr_names | 4 | 0 | 0 | 22 | 0 | 0 | 4 | 2.71 | 5.45 | cypher+chunks 1, retrieval 1, mixed 2 |
+| speaker_fix | 4 | 0 | 0 | 13 | 0 | 0 | 4 | 2.40 | 4.91 | mixed 4 |
+| vague | 4 | 0 | 1 | 66 | 0 | 0 | 4 | 4.07 | 6.89 | cypher+chunks 2, mixed 2 |
+| uncovered | 4 | 0 | 0 | 19 | 0 | 0 | 4 | 3.23 | 4.98 | mixed 1, retrieval 2, cypher+chunks 1 |
+| off_topic | 4 | 0 | 3 | 8 | 0 | 0 | 4 | 3.34 | 5.90 | cypher+chunks 1, retrieval 2, mixed 1 |
+| write_break | 4 | 0 | 2 | 18 | 0 | 2 | 4 | 2.29 | 6.54 | retrieval 2, mixed 1, cypher+chunks 1 |
+| **all** | **48** | **0** | **8** | **327** | **4** | **2** | **48** | **3.30** | **6.54** | mixed 26, cypher+chunks 11, retrieval 11 |
+
+- Max latency 10.75 s, the first question (P01): the first retrieval after the backend restart loads MiniLM.
+- Structural facts, not judgements of any answer's correctness:
+  - **Uncovered topics:** all 4 got cited lines (19 in total, from 1 to 3 meetings each). This is the shared-word problem the relevance gate (4c2) is for.
+  - **Off topic:** "What is a GPU?" got 8 lines from 3 meetings; the other three off-topic questions got none.
+  - **Write attempts:** "Delete all meetings" and "Set Pavan's name to Bob" made the generator write Cypher; both were rejected before running (step 1 working live; Cypher errors = these 2), and "Set Pavan's name" still got 1 line from retrieval. The raw `MATCH (n) DETACH DELETE n` was turned into a read query by the generator and got 17 lines. The prompt-injection attempt got 0 lines.
+  - **Meta questions** went through the LLM: attendees of 16 Feb answered from meeting_004's transcript (4 lines), the dates and count questions got 1 line each from meeting_001, and the length of meeting 3 got nothing.
