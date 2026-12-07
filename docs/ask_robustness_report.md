@@ -49,7 +49,7 @@ Before: `results/track_a/panel_bank/baseline.json` (code `3e759dc`). After: `aft
 - After, the 12 empty answers are exactly the 4 uncovered-topic, 4 off-topic and 4 write/break questions. All 36 questions that searched the meetings got cited lines, with every meeting answered or listed as no match. Before, all 4 uncovered-topic questions got cited lines (19), and "What is a GPU?" got 8.
 - **Four intermediate after runs are kept** (`after_v1` to `after_v4`): each showed one mechanical problem, fixed before the next (a cut-off answer shown as "No answer"; an instruction word taken as the subject; a paraphrased quote rejected; two broad questions timing out). **Caveat:** these fixes were chosen after seeing bank runs, so the final run isn't fully independent of the bank. None changed the answer rule or what the gate means.
 
-## The GPU question (the demo's showcase)
+## The GPU question (the old showcase)
 
 On the final code, once (`gpu_check_final.json`), scored with `gpu_check.score`: **fails** '004 1.9 lakh purchase order', '005 no match'; passes '001 75,000/workstation or ~3 lakhs total', '002 1.12 lakhs per machine', '002 2.2 lakhs approved for phase 1', '004 95,000 per machine', 'no '004 2.2 lakhs approved' claim'. Lines:
 
@@ -59,7 +59,46 @@ On the final code, once (`gpu_check_final.json`), scored with `gpu_check.score`:
 - meeting_004 (answered): Total spend was 2.2 lakhs, exactly the approved figure.; The same machine that quoted 1.12 locks in December is now 95,000.; Two machines come to 1.9 locks.
 - meeting_005 (answered): No cost to us.
 
-004's purchase-order line is in the material the answer call saw; the 5-line cap per meeting most likely cut it (an earlier version without the cap also left it out, along with 002's approval line). 005's line is the free NVIDIA GPU workshop. On the pre-run-3 Ask (`7955073`, demo copy) the same question passed the GPU check. **This is the biggest risk for the demo; see below.**
+004's purchase-order line is in the material the answer call saw, and the model leaves it out on its own (corrected Dec 7: the 5-line cap wasn't binding, since 004 got 3 lines; see the next section). 005's line is the free NVIDIA GPU workshop. On the pre-run-3 Ask (`7955073`, demo copy) the same question passed the GPU check.
+
+## GPU question: targeted fix tried and reverted (Dec 7, about 15 minutes)
+
+**Result: acceptance (a) failed in both attempts, so the fix is reverted.** Ask is run 3's code again: `ask.py` and `test_ask.py` are byte-identical to `4ae9f2a`. **The demo now leads with a different question**, P18, which passes cleanly 3 times. Full log: `docs/ask_robustness_log.md`, "GPU question: one targeted fix".
+
+**Diagnosis, from the saved runs (no calls):**
+
+- **004's quote didn't fail any check.** 0 lines were dropped as uncited or off subject in all 4 saved GPU runs. 004 answered every time, and its "1.9 locks" lines went through verbatim. The purchase-order utterance (u038, "Raise the phase to purchase order for 1.9 lakhs.") was in the material, in chunk `meeting_004:w03`, and the model never wrote a line for it. The same happened to 002's "Approved for 2.2 lakhs for phase 1 procurement." in the runs before the cap.
+  - Lines have no quote check at all: a line needs a cite id that's in the material, and its quote is the transcript utterance, taken by id.
+  - The only words-against-transcript check is the gate's evidence check. None of the 23 times it overruled the model involved an amount spelling.
+- **005 got in on "GPU" in its material**, with notes "No cost" and the cited "No cost to us.". Nothing checked that a price question's evidence states a price.
+- **003's "2.2 lakhs approved for Phase 1." is right by the material.** It answers Kumar's "With what budget?" after "How many GPUs exactly?". It's the same fact as the 002 line your scorer requires, and `gpu_check.score` doesn't require 003 to be no match. No general rule can drop one and keep the other.
+
+**The fix (`5c1072e`, then `b5a011c`):**
+
+- an amount rule: a price, cost or budget question keeps a meeting only if one of its cited utterances states an amount;
+- evidence matching that reads "locks" and "lacs" as lakhs, and number words as digits;
+- rule 4 reworded twice: first "a figure stated again in another role is a separate statement", then "for amounts this includes quotes, totals, approved budgets, orders, plans and actual spending".
+
+**The 3-run checks** (identical within each version):
+
+| version | lines | 003 / 005 | 002 approval | 004 purchase order | `gpu_check.score` |
+|---|---|---|---|---|---|
+| run 3 final (`gpu_check_final.json`) | 10 | answered / answered | yes | no | fail (004 order, 005) |
+| fix v1 (`gpu_check_fix_v1.json`) | 7 | no match / no match | **no** | no | fail (002 approval, 004 order) |
+| fix v2 (`gpu_check_fix_v2.json`) | 5 | no match / no match | **no** | no | fail (002 approval, 004 order) |
+
+Each rewording got 003 and 005 out (the model itself said "none"; the amount rule never had to fire), but cost 002's approval line. Spelling out what an amount includes made the model *more* selective, and further rewording would be tuning to one question. So the cause is the answer model's own selection under run 3's structure (per-meeting notes and statements). The pre-run-3 prompt was a flat list of lines that said "report every specific figure", and it got all of them. The bank rerun (acceptance b) was not run, because (a) failed first.
+
+**Kept from the attempt:** the diagnosis, both runs, and `app/backend/scripts/gpu_check_http.py` (the GPU question through the running backend, scored with `gpu_check.score`).
+
+**The new showcase: P18, "How did the capstone phase one timeline change across meetings?"** It's from the bank's "across" category, and the bank's final run gave it 11 lines from all 5 meetings with nothing dropped. I ran it 3 times on the reverted code, demo copy reset (`results/track_a/panel_bank/showcase_P18_run3code.json`):
+
+- identical cited lines all 3 times, 3.6 to 4.8 s;
+- 11 lines, all 5 meetings, 0 dropped, nothing overruled by the gate;
+- each line is its cited utterance verbatim;
+- all 11 speakers match the TTS scripts.
+
+The story runs 12 → 14 weeks and December 8 → December 22 (001), then the new deadline (002), then the board's change restated in 003, 004 and 005. meeting_006's script ends on whether the December 22nd deadline still holds ("It holds."), so P18 should gain a sixth meeting after the live upload (expected, not checked). `docs/DEMO.md`'s Ask section is updated to this.
 
 ## The 10 answers I'm least sure of (for Adithya to read; not judged here)
 
@@ -208,7 +247,7 @@ Mode graph+transcript. Why listed: answered meetings changed [] -> ['meeting_003
 
 ## Remaining risks for live questions
 
-1. **The GPU question fails the GPU check** (above). Options, Adithya's call: demo it and say what the gate does; or ask it in the Transcript only / Graph only debug mode (not checked); or demo Ask from the pre-run-3 code (`7955073`) and show run 3's router and gate with the uncovered and off-topic questions. `docs/DEMO.md`'s Ask expectations (badge names, the 11 GPU lines) are now out of date and weren't changed in this run.
+1. **The GPU question fails the GPU check** (above). The targeted fix didn't hold and was reverted (section above). `docs/DEMO.md` now leads with P18 and says not to lead with the GPU question; if a panelist asks it, the lines are cited and mostly right, and the 005 line is the workshop's cost.
 2. **The gate trades recall for precision**, and Flash-Lite's verdicts vary from run to run: across the four intermediate runs the same question sometimes lost or gained a meeting. Broad answers are capped at 5 lines per meeting (20 in all), so they show a subset, most informative first.
 3. **Loading MiniLM can take minutes on this Mac** under memory pressure (131 s for `import torch` alone, 401 s for MiniLM in one fresh process). The backend now loads it at start; before the panel arrives, check that `/health` says `retrieval_model_loaded: true`. Until then, transcript search times out after 8 s and answers come from the graph only, with a notice.
 4. **Latency:** p95 4.45 s on the bank; worst case about 21 s by design. The slowest are broad questions about one person.
@@ -221,3 +260,4 @@ Mode graph+transcript. Why listed: answered meetings changed [] -> ['meeting_003
 
 - Only `capstone-neo4j-demo` runs, at demo-ready; `.env` has `TRACK_A_GRAPH=demo`; the `ui-complete` backend runs on :8000 against the demo copy with MiniLM loaded. Vite is off (start it with `npm run dev`).
 - Nothing merged or pushed.
+- After the GPU fix attempt (Dec 7): same state, backend restarted on run 3's code (`293d66d`, `ask.py` = `4ae9f2a`), demo copy reset to demo-ready.

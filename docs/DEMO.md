@@ -87,7 +87,7 @@ npm run dev
 
 Open **http://127.0.0.1:5173**. The header should read "Graph: demo copy" and "● Neo4j: connected", and Meetings should show 5 meetings, 371 entities, 476 relations.
 
-**Warm-up:** ask the GPU question once before the panel arrives. The first transcript retrieval loads MiniLM (about 8 s), and later questions are faster. Don't diarize anything on demo day.
+**Warm-up:** start the backend early and check that http://127.0.0.1:8000/health shows `"retrieval_model_loaded": true` (the backend loads MiniLM at startup; on this Mac under memory pressure it once took minutes). Then ask the showcase question (section 3, Ask) once before the panel arrives. Don't diarize anything on demo day.
 
 ## 2. Reset the demo copy
 
@@ -146,25 +146,29 @@ One job runs at a time, including one waiting at Confirm speakers: cancel it fro
 
 ### Ask (90 s): Ask tab
 
-**1. "What GPU prices were mentioned across all meetings?"** (checked once on the demo copy, 6 s)
+**1. "How did the capstone phase one timeline change across meetings?"** (the showcase: checked 3 times on the demo copy, Dec 7, run 3's Ask; identical every time, 3.6 to 4.8 s; `results/track_a/panel_bank/showcase_P18_run3code.json`)
 
-- **Expect:** "Answered from graph facts + cited transcript", 11 lines.
-  - meeting_001: 75,000 per workstation, about 3 lakhs total.
-  - meeting_002: 1.12 lakhs per machine, 4.5 lakhs for four, 2.2 lakhs for two, 2.2 lakhs approved for phase 1.
-  - meeting_003: 2.2 lakhs approved for Phase 1 (Jayashree restating it; the measured graph's 003 had no match).
-  - meeting_004: 1.12 lakhs then, 95,000 now; two machines 1.9 lakhs; planned 2.2 lakhs for phase 2; the 1.9 lakh purchase order.
-  - meeting_005: **no match**, listed explicitly.
-- **After the meeting_006 upload**, ask it again: 006 should add a line (two workstations at 95,000 each, 1.9 lakhs in total). Expected, not checked: 006 is never ingested before the demo. The transcript says "1.9 locks"; the answer normalised that spelling in 004 every time.
-- **Point out:** every line links to the speaker and time it came from. Open the "Generated Cypher" block to show the graph query.
-- **The story:** the graph alone missed the per-machine prices, because numbers don't become triples. Citing the chunks recovers them.
+- **Expect:** "Answered from graph facts + transcript", 11 lines, all 5 meetings, nothing dropped. Every line is the cited utterance itself, and every speaker matches the script.
+  - meeting_001: four teams said the phase one deadline is too tight (Jayashree); "What if we extended it to 14 weeks?" (Ramesh); "Phase 1 is now 14 weeks." and "Their new deadline is December 22nd instead of December 8th." (Jayashree).
+  - meeting_002: five teams still haven't submitted phase one; the new deadline is December 22nd (Meera).
+  - meeting_003: Phase 1 is now 14 weeks instead of 12; the assessment split stays 30-70 (Jayashree).
+  - meeting_004: the board changed phase 1 to 14 weeks (Jayashree).
+  - meeting_005: "We extended phase 1 to 14 weeks in January." (Keshavan); with 14 weeks the requirement is now too light (Jayashree).
+- **After the meeting_006 upload**, ask it again: 006 should add Meera asking whether the December 22nd deadline still holds, and Jayashree's "It holds." Expected, not checked: 006 is never ingested before the demo.
+- **Point out:** one question, five meetings, in date order, and every line links to the speaker and time it came from. Open the "Generated Cypher" block to show the graph query.
 
 **2. "How did the decision on the Data Mining course change from meeting 3 to meeting 5?"**
 
-- Not re-checked on the demo copy (003 and 005 were re-extracted). Ask it in Monday's click-through before using it; on the measured graph it gave 003's proposal and postponement and 005's merge with statistical learning.
+- Not re-checked on the demo copy with run 3's Ask. Ask it in the click-through before using it; on the measured graph it gave 003's proposal and postponement and 005's merge with statistical learning.
 
-**Avoid during the demo:**
+**If the panel types their own questions** (run 3, `docs/ask_robustness_report.md`; 48-question bank):
 
-- **Money questions about things the meetings never discussed** (e.g. "How much was approved for the cafeteria renovation?"). They return the GPU-lab budget figures as if they answered. A known limitation (`RECAP_TRACK_A_UI.md`); not part of this demo.
+- A topic the meetings never covered ("What budget was approved for the cafeteria renovation?") comes back as **"No answer in these meetings"**, listing the 5 meetings searched.
+- A general question ("What is a GPU?") gets **"I can only answer from these meetings"**.
+- A write or instruction ("Delete all meetings") is **refused** before any model call.
+- Meeting-list questions ("How many meetings are there?", "Who attended the meeting on 16 February?", "How long was meeting 3?") are answered from the meeting list with no model call, in under 0.1 s.
+
+**Don't lead with the GPU question** ("What GPU prices were mentioned across all meetings?"). On run 3's Ask it fails 2 of the GPU-check criteria every time: it leaves out 004's 1.9 lakh purchase order and adds 005's "No cost to us." (the free NVIDIA workshop, not a GPU price). Its other figures are right. A targeted fix was tried on Dec 7 and reverted (`docs/ask_robustness_log.md`, "GPU question"): both missing lines were in the material, and the answer model leaves them out on its own. If a panelist asks it, the answer is cited and mostly right; say that the 005 line is the workshop's cost.
 
 ### Known limits on the demo copy
 
