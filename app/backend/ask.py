@@ -354,15 +354,20 @@ def _content_words(text: str) -> set:
 
 
 def _evidence_in(notes: str, material: str) -> bool:
-    """Some phrase the model quoted as evidence really occurs in that meeting's
-    material (quotes are split into fragments; unquoted notes count as one)."""
+    """Some phrase the model quoted as evidence is really in that meeting's
+    material: every word of one quoted fragment (of 3+ letters, singular or
+    plural) occurs in the material. Quotes are split into fragments; unquoted
+    notes count as one. Word-level, not verbatim: the model paraphrases
+    ("NVIDIA workshops" for "NVIDIA ... GPU computing workshop"), and the check
+    is there to catch invented evidence, not wording."""
     quotes = [a or b for a, b in _QUOTE_RE.findall(notes or "")]
     if not quotes and notes and notes.strip().strip('"').lower() not in ("none", "nothing", "nothing about it"):
         quotes = [notes]
+    have = {_stem(w) for w in material.split()}
     for q in quotes:
         for frag in re.split(r"[.,;:!?]|\band\b", q):
-            nf = _norm(frag)
-            if len(nf) >= 2 and nf in material:
+            words = {_stem(w) for w in re.findall(r"[a-z0-9]+", frag.lower()) if len(w) > 2}
+            if words and words <= have:
                 return True
     return False
 
