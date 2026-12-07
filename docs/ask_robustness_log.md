@@ -141,3 +141,11 @@ Status: done.
 - Read as counts, not correctness: the 12 empty answers after are exactly the 4 uncovered, 4 off-topic and 4 write/break questions; all 36 questions that searched the meetings got lines, with every meeting answered or listed as no match; the 4 meta questions are answered from the meeting list in about 30 ms; no HTTP or Cypher errors, no stage timeouts.
 - **GPU question on the final code** (once, `gpu_check_final.json`, scored with `gpu_check.score`): **fails 2 criteria**: '004 1.9 lakh purchase order' (004 got 3 lines; the 5-statement cap likely cut it) and '005 no match' (005 answers 'No cost to us.', the free NVIDIA GPU workshop). Passes 001 (75,000 per workstation), 002 (1.12 lakhs, 2.2 lakhs approved for phase 1, 4.5 lakhs), 004 (95,000), no '004 2.2 approved' claim. On the pre-run-3 Ask (`7955073`) it passed.
 - **The 10 answers I'm least sure of** (ranked by stated signals only; full lines and citations in `compare.json` → `least_sure` and in the report): P35 (vague), P33 (vague), P30 (speaker_fix), P31 (speaker_fix), P29 (speaker_fix), P32 (speaker_fix), P39 (uncovered), P02 (who), P09 (dates), P16 (person).
+
+## Step 6: wrap-up
+
+Status: done.
+
+- Suites, one at a time: on the demo copy `test_ask` 190 (all functions, live part included), `test_parser_checks` 39, `test_labels` 29; graph-independent pipeline suites 39 / 87 / 59 / 54 / 16 / 116 / 120 / 59; then switched to the measured graph (`docker stop capstone-neo4j-demo`, demo line out of `.env`, `docker start capstone-neo4j`; frozen check holds) for `test_frozen_stats` 16, `test_guards` 61, `test_jobs` 94, `test_api` 25; then back (`docker stop -t 60 capstone-neo4j`, demo started by hand, demo line back, reset, backend restarted). 0 failures at the end. `test_pipeline_fixes` first failed on one bare `open()` in the new `test_ask` code; fixed.
+- Demo copy matches demo-ready; both label files `d5615186…938e`; backend on the demo copy, MiniLM loaded.
+- `docs/ask_robustness_report.md` written.

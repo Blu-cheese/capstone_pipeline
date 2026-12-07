@@ -315,7 +315,7 @@ def test_malformed_answer():
 
 
 def test_router_on_the_bank():
-    bank = json.load(open(config.REPO / "docs" / "panel_questions.json"))["questions"]
+    bank = json.loads((config.REPO / "docs" / "panel_questions.json").read_text(encoding="utf-8"))["questions"]
     ids = meetings.meeting_ids()
     for q in bank:
         r = ask_router.route(q["question"], ids)
