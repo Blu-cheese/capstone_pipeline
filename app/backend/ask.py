@@ -93,7 +93,7 @@ RULES for statements:
 1. Use only the provided material. Never use outside knowledge and never guess.
 2. One statement per fact: one short sentence that answers the question.
 3. Every statement cites exactly one utterance id from the material, written exactly as given (for example meeting_002#u021), and that utterance must support it. A graph fact's id is the utterance it was extracted from. Statements without a valid id are discarded.
-4. When the question asks about amounts, prices, dates, counts or durations, report every specific figure in the material that answers it, with what it refers to. Keep numbers as stated.
+4. When the question asks about amounts, prices, dates, counts or durations, give every specific figure in this meeting's material that answers it, each as its own statement with what it refers to, including figures that were approved, planned, ordered or changed. Keep numbers as stated.
 5. Graph facts are automatically extracted and can be wrong. When a graph fact and the transcript disagree, follow the transcript.
 6. The transcripts come from speech recognition and contain errors in names and words. Do not invent corrections beyond the obvious.
 
@@ -351,23 +351,30 @@ def _content_words(text: str) -> set:
     return {_stem(w) for w in re.findall(r"[a-z0-9]+", (text or "").lower()) if len(w) > 2 and w not in _GENERIC}
 
 
-def _evidence_in(notes: str, material: str, subject: str = "") -> bool:
-    """The relevance gate's evidence check. Some phrase the model quoted as
-    naming the subject must (1) really occur in that meeting's material and
-    (2) share a content word with the asked subject, unless the subject has
-    only generic words (then (1) alone)."""
+def _evidence_in(notes: str, material: str) -> bool:
+    """Some phrase the model quoted as evidence really occurs in that meeting's
+    material (quotes are split into fragments; unquoted notes count as one)."""
     quotes = [a or b for a, b in _QUOTE_RE.findall(notes or "")]
     if not quotes and notes and notes.strip().strip('"').lower() not in ("none", "nothing", "nothing about it"):
         quotes = [notes]
-    subj = _content_words(subject)
     for q in quotes:
         for frag in re.split(r"[.,;:!?]|\band\b", q):
             nf = _norm(frag)
-            if len(nf) < 2 or nf not in material:
-                continue
-            if not subj or (_content_words(frag) & subj):
+            if len(nf) >= 2 and nf in material:
                 return True
     return False
+
+
+def _subject_in(material: str, subject: str) -> bool:
+    """The meeting's material mentions a distinctive word of the asked subject
+    (generic words like budget, cost, deadline, lab, website don't count). A
+    subject with only generic words passes. This is what stops a meeting from
+    answering a question about a thing it never names (a library, a hostel)
+    with lines about something else that shares a word."""
+    subj = _content_words(subject)
+    if not subj:
+        return True
+    return bool(subj & {_stem(w) for w in material.split()})
 
 
 # ------------------------------------------------------------------ retrieval
@@ -578,8 +585,8 @@ def ask(question: str, meeting_ids: Optional[List[str]] = None, mode: str = "aut
                 m_id = str(obj.get("meeting", "")).strip()
                 if _MEETING_RE.match(m_id):
                     said = bool(obj.get("on_subject"))
-                    ok = said and _evidence_in(notes.get(m_id, ""), material.get(m_id, ""),
-                                               resp["answer"].get("asked_subject") or question)
+                    ok = (said and _evidence_in(notes.get(m_id, ""), material.get(m_id, ""))
+                          and _subject_in(material.get(m_id, ""), resp["answer"].get("asked_subject") or question))
                     if said and not ok:
                         gate_unverified.append(m_id)
                     on_subject[m_id] = on_subject.get(m_id, False) or ok

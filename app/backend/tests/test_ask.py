@@ -29,25 +29,28 @@ REF = re.compile(r"meeting_\d{3}#u\d{3}")
 SEARCHED = re.compile(r"Meetings searched, in date order: (.*)")
 
 
-def fake_answer(user: str, on_subject=lambda m: True, extra=None, quote=None):
+def fake_answer(user: str, on_subject=lambda m: True, extra=None, quote=None, subject=None):
     """Per meeting searched: on_subject(m), notes quoting the last words of the
     first line the prompt offers for that meeting (so the gate's evidence check
     finds them), and one statement citing that line. `extra` adds statements
-    (used to check dropping); `quote` replaces the quoted evidence."""
+    (used to check dropping); `quote` replaces the quoted evidence; `subject`
+    replaces asked_subject (by default the quoted words, so they share words)."""
     refs = {}
     for ref in REF.findall(user):
         refs.setdefault(ref.split("#")[0], ref)
     m_line = SEARCHED.search(user)
     searched = re.findall(r"meeting_\d{3}", m_line.group(1)) if m_line else list(refs)
-    out = []
+    out, quoted = [], []
     for m in searched:
         st = [{"cite": refs[m], "text": f"fact from {refs[m]}"}] if m in refs else []
         st += (extra or {}).get(m, [])
         line = next((l for l in user.splitlines() if m in refs and refs[m] in l), "")
-        words = " ".join(re.findall(r"[A-Za-z0-9]+", line)[-3:])
-        notes = f'"{quote if quote is not None else words}"' if m in refs and on_subject(m) else "none"
+        words = quote if quote is not None else " ".join(re.findall(r"[A-Za-z0-9]+", line)[-3:])
+        notes = f'"{words}"' if m in refs and on_subject(m) else "none"
+        if notes != "none":
+            quoted.append(words)
         out.append({"meeting": m, "notes": notes, "on_subject": bool(on_subject(m)), "statements": st})
-    return json.dumps({"asked_subject": "the subject", "meetings": out})
+    return json.dumps({"asked_subject": subject if subject is not None else " ".join(quoted), "meetings": out})
 
 
 class Calls:
@@ -125,8 +128,10 @@ def test_union_both_paths():
     check("union: per-meeting mode by what the lines cite",
           modes["meeting_004"] == "transcript" and modes["meeting_002"] in ("graph", "graph+transcript"), str(modes))
     sys_prompt, user = calls.llm[0]
-    check("union: one answer call, with graph facts and transcript excerpts",
-          len(calls.llm) == 1 and "GRAPH FACTS" in user and "TRANSCRIPT EXCERPTS" in user)
+    check("union: one answer call, with graph facts and transcript excerpts grouped by meeting",
+          len(calls.llm) == 1 and "GRAPH FACTS" in user and "TRANSCRIPT (chunks" in user
+          and user.index("=== meeting_002") < user.index("=== meeting_004")
+          and "meeting_004:w01" in user[user.index("=== meeting_004"):])
     check("union: the answer prompt keeps the rule (only the material, cite)",
           "ONLY the material" in sys_prompt and "cites exactly one utterance id" in sys_prompt)
     check("union: relevance gate asked for each meeting first, with quoted evidence",
@@ -241,6 +246,16 @@ def test_uncovered_topic_is_no_answer():
           r["answer"]["lines_returned"] == 0 and set(r["answer"]["gate_unverified"]) >= {"meeting_002", "meeting_004"},
           str(r["answer"].get("gate_unverified")))
     check("gate evidence: the model's notes kept per meeting", all("gate_notes" in m for m in r["answer"]["meetings"]))
+    d, _ = deps(HIT_ROWS, ranked=RANK_004,
+                llm=lambda u: fake_answer(u, quote="Approved for 2.2 lakhs", subject="cafeteria renovation"))
+    r = ask_mod.ask("What budget was approved for the cafeteria renovation?", deps=d)
+    check("gate: a real quote, but the meeting never names the subject's distinctive words -> dropped",
+          r["answer"]["lines_returned"] == 0, str([m["meeting_id"] for m in r["answer"]["meetings"] if m["lines"]]))
+    from ..ask import _norm, _subject_in
+    mat = _norm("meeting_001#u028 Pavan: we'll need at least 4 more GPU-enabled machines. Dell at 75,000 per workstation.")
+    check("gate: subject words found anywhere in the meeting's material (GPU prices -> 'GPU-enabled')",
+          _subject_in(mat, "GPU prices") and not _subject_in(mat, "new library cost")
+          and not _subject_in(mat, "cafeteria renovation budget") and _subject_in(mat, "the budget"))
 
 
 def test_retrieval_error():
