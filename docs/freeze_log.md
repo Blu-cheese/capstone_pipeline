@@ -104,4 +104,15 @@ The browser sends the same request as the API checks (`meetings: null`, mode aut
 - **Now:** Meetings → Ask (P18, Data Mining) → live upload 006 → Meeting view → Graph → P18 again (expected to add 006, unchecked) → the panel's own questions.
 - This is also what TRACK_A_UI_FINAL decision 15 meant: the cross-meeting answer "visibly grows" when 006 is uploaded.
 
-**Merge, tag, push** (below, after the commit).
+**Merge, tag, push.**
+- **Merge:** `track-a-ui` was at `63b1588` (= `demo-safe-dec6`), an ancestor of `ui-complete`, so the merge is a fast-forward. It was done with `git fetch . ui-complete:track-a-ui`, which refuses anything but a fast-forward and doesn't check out the old tree under the running backend; then `track-a-ui` was checked out (same commit, no file changes).
+- **Tag:** `demo-final` (annotated) goes on the commit that adds this paragraph, the tip of both branches.
+- **Push:** `track-a-ui` and the tags `demo-safe-dec6` and `demo-final`. `master` and `ui-complete` are not pushed. Results are in the chat report and CLAUDE.md, since a later commit here would move past the tag.
+
+**End state:**
+- only `capstone-neo4j-demo` runs, at demo-ready (checked);
+- `.env` has `TRACK_A_GRAPH=demo`;
+- the backend on :8000 is on the demo copy with MiniLM loaded;
+- Vite is off;
+- both label files are unchanged;
+- the failed smoke job shows in the tracker until about 01:25 IST.
