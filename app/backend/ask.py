@@ -93,7 +93,7 @@ RULES for statements:
 1. Use only the provided material. Never use outside knowledge and never guess.
 2. One statement per fact: one short sentence that answers the question.
 3. Every statement cites exactly one utterance id from the material, written exactly as given (for example meeting_002#u021), and that utterance must support it. A graph fact's id is the utterance it was extracted from. Statements without a valid id are discarded.
-4. When the question asks about amounts, prices, dates, counts or durations, give every specific figure in this meeting's material that answers it, each as its own statement with what it refers to, including figures that were approved, planned, ordered or changed. Keep numbers as stated.
+4. When the question asks about amounts, prices, dates, counts or durations, give every specific figure in this meeting's material that answers it, each as its own statement with what it refers to, including figures that were approved, planned, ordered or changed. A figure stated again in another role (first quoted, then approved, ordered, planned or spent) is a separate statement. Keep numbers as stated.
 5. Graph facts are automatically extracted and can be wrong. When a graph fact and the transcript disagree, follow the transcript.
 6. The transcripts come from speech recognition and contain errors in names and words. Do not invent corrections beyond the obvious.
 
@@ -353,23 +353,72 @@ def _content_words(text: str) -> set:
     return {_stem(w) for w in re.findall(r"[a-z0-9]+", (text or "").lower()) if len(w) > 2 and w not in _GENERIC}
 
 
+# Speech recognition spellings and number words, mapped to one form before the
+# evidence check compares words (GPU fix, Dec 7): the transcripts have "1.9 locks"
+# for "1.9 lakhs", and the scripts spell numbers in words where the ASR wrote digits.
+_ASR_WORDS = {"lock": "lakh", "locks": "lakh", "lac": "lakh", "lacs": "lakh", "lakhs": "lakh"}
+_NUMBER_WORDS = {w: str(i) for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+    "seventeen eighteen nineteen".split())}
+_NUMBER_WORDS.update({"twenty": "20", "thirty": "30", "forty": "40", "fifty": "50", "sixty": "60",
+                      "seventy": "70", "eighty": "80", "ninety": "90", "hundred": "100", "thousand": "000"})
+
+
+def _canon(w: str) -> str:
+    return _stem(_ASR_WORDS.get(w, _NUMBER_WORDS.get(w, w)))
+
+
 def _evidence_in(notes: str, material: str) -> bool:
     """Some phrase the model quoted as evidence is really in that meeting's
     material: every word of one quoted fragment (of 3+ letters, singular or
     plural) occurs in the material. Quotes are split into fragments; unquoted
     notes count as one. Word-level, not verbatim: the model paraphrases
     ("NVIDIA workshops" for "NVIDIA ... GPU computing workshop"), and the check
-    is there to catch invented evidence, not wording."""
+    is there to catch invented evidence, not wording. Both sides go through
+    _canon, so ASR spellings (locks / lakhs) and number words / digits
+    (two / 2) match; a number word that becomes a 1- or 2-digit number is
+    skipped like any short word ("phase two" vs the ASR's "phase to")."""
     quotes = [a or b for a, b in _QUOTE_RE.findall(notes or "")]
     if not quotes and notes and notes.strip().strip('"').lower() not in ("none", "nothing", "nothing about it"):
         quotes = [notes]
-    have = {_stem(w) for w in material.split()}
+    have = {_canon(w) for w in material.split()}
     for q in quotes:
         for frag in re.split(r"[.,;:!?]|\band\b", q):
-            words = {_stem(w) for w in re.findall(r"[a-z0-9]+", frag.lower()) if len(w) > 2}
+            words = {c for w in re.findall(r"[a-z0-9]+", frag.lower()) if len(w) > 2
+                     for c in [_canon(w)] if len(c) > 2}
             if words and words <= have:
                 return True
     return False
+
+
+# A question that asks for an amount (a price, cost, budget, spend), and not
+# for when or who. Its meetings must cite at least one utterance that states an
+# amount (GPU fix, Dec 7: meeting_005 answered "What GPU prices..." with "No
+# cost to us.", about a free workshop that shares the word GPU). Amounts only:
+# a count question like "How many meetings mentioned X?" is answered by
+# mentions, not by a number in the evidence.
+_AMOUNT_Q = re.compile(r"\b(prices?|priced|pricing|costs?|costing|costed|budgets?|budgeted|how much|amounts?|"
+                       r"spend|spent|spending|expenses?|expenditure)\b", re.I)
+_NOT_AMOUNT_Q = re.compile(r"\b(when|deadline|due|what date|which date|who|whom)\b", re.I)
+_UNIT = r"(?:lakhs?|lacs?|locks?|crores?|thousand|rupees?|rs|inr|k)\b"
+_NUMW = (r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|"
+         r"sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)")
+_AMOUNT_TEXT = re.compile(
+    rf"(?:₹|\brs\.?|\binr)\s*\d"                                   # Rs 500, ₹500
+    rf"|\b\d[\d,]*(?:\.\d+)?\s*{_UNIT}"                                  # 1.9 locks, 18,000 rupees, 50k
+    rf"|\b{_NUMW}(?:[\s-]+(?:{_NUMW}|point))*\s+{_UNIT}"                 # one point nine lakhs
+    rf"|\ba\s+(?:lakh|crore|thousand)"                                   # a lakh
+    rf"|\b\d{{1,3}}(?:,\d{{2,3}})+\b"                                    # 95,000 / 1,90,000
+    rf"|\b(?!(?:19|20)\d\d\b)\d{{4,}}\b",                                # 95000, not a year
+    re.I)
+
+
+def asks_for_amount(question: str) -> bool:
+    return bool(_AMOUNT_Q.search(question or "")) and not _NOT_AMOUNT_Q.search(question or "")
+
+
+def has_amount(text: str) -> bool:
+    return bool(_AMOUNT_TEXT.search(text or ""))
 
 
 def _subject_in(material: str, subject: str) -> bool:
@@ -565,6 +614,7 @@ def ask(question: str, meeting_ids: Optional[List[str]] = None, mode: str = "aut
     on_subject: Dict[str, bool] = {}
     notes: Dict[str, str] = {}
     gate_unverified: List[str] = []           # said on subject, but its quoted words aren't in its material
+    gate_no_amount: List[str] = []            # amount question, but no cited utterance states an amount
     dropped = dropped_irrelevant = 0
     answer_status = "skipped"
     if allowed:
@@ -619,6 +669,14 @@ def ask(question: str, meeting_ids: Optional[List[str]] = None, mode: str = "aut
                     seen.add((text, ref))
                     lines_out[m_id].append({"text": text, "source": "graph" if ref in row_refs else "transcript",
                                             "citation": _citation(m_id, int(mm.group(2)), allowed[ref])})
+            # Amount questions: a meeting stays only if one of its cited utterances
+            # (the transcript text, never the model's wording) states an amount.
+            if asks_for_amount(question):
+                for m_id in list(lines_out):
+                    if not any(has_amount(l["citation"]["quote"]) for l in lines_out[m_id]):
+                        dropped_irrelevant += len(lines_out.pop(m_id))
+                        on_subject[m_id] = False
+                        gate_no_amount.append(m_id)
         else:
             resp["message"] = (f"The answer step {'timed out after %d s' % to['answer'] if st == 'timeout' else 'failed'}"
                                f"{' (' + err + ')' if st == 'error' and err else ''}. "
@@ -642,6 +700,8 @@ def ask(question: str, meeting_ids: Optional[List[str]] = None, mode: str = "aut
             best = best_sim.get(m)
             reason = ("nothing in the graph, and no transcript excerpt above the similarity floor"
                       + (f" (best {best:.2f} < {deps.floor})" if best is not None else ""))
+        elif m in gate_no_amount:
+            reason = "the question asks for an amount, and none of its cited lines states one"
         elif on_subject.get(m) is False and m in on_subject:
             reason = "its graph facts and excerpts are about something else"
         else:
@@ -654,6 +714,7 @@ def ask(question: str, meeting_ids: Optional[List[str]] = None, mode: str = "aut
                     contributed.pop() if contributed else "none")
     n_lines = sum(len(p["lines"]) for p in per_meeting)
     resp["answer"]["gate_unverified"] = gate_unverified
+    resp["answer"]["gate_no_amount"] = gate_no_amount
     resp["answer"].update(meetings=per_meeting, no_match=no_match, lines_returned=n_lines,
                           lines_dropped_uncited=dropped, lines_dropped_irrelevant=dropped_irrelevant,
                           searched=scope, material_meetings=material_meetings)
